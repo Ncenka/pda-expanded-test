@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.7
+
+- Faction patches and mutant hides have a little blood and dust.
+- Weapons and several items show light wear; the metal magazines are more worn.
+- Upgrade kits no longer have the yellow tier arrows.
+- New models: sleeping pills, chlortetracycline blister, joint (unlit), marijuana (a bag of buds), mirror.
+- PDAs have a working screen; bandage and gun oils are smoother; beer glass is darker and shinier; the expert toolkit is bigger.
+- The chimera hunt picture is new and crouches.
+
 ## 0.7.6
 
 - Mutant hides (all but boar and chimera) are new: flat furred or leathery pelts made from each mutant's own skin.
