@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.10
+
+- Much less wear on the duct tape, the grease jar and the sausage.
+
 ## 0.7.9
 
 - Less wear on the caffeine box, duct tape, grease jar, stimpack, Rusak gun oil, sausage casing, the three sewing kits and the solvent bottle.
