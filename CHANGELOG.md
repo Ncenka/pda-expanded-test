@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.9
+
+- Less wear on the caffeine box, duct tape, grease jar, stimpack, Rusak gun oil, sausage casing, the three sewing kits and the solvent bottle.
+- New smooth anti-rad capsules in clear blister pockets.
+
+## 0.7.8
+
+- Blood on mutant hides is darker, like dried blood; on faction patches a little darker.
+- Tea and mineral water are larger; antibiotic, anti-rad, cigar, antidote, jar and joint pictures are smaller.
+- New models: cyan tablet strip, fracture hand and lurker tail. The sewing kit has more detail.
+- Sausage has a textured casing, the battery has a Russian label, the marijuana bag has no blood.
+- More wear on several items that looked new; less on the tobacco box, injector and sleeping bag.
+
 ## 0.7.7
 
 - Faction patches and mutant hides have a little blood and dust.
