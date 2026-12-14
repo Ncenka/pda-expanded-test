@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>HD PDA Icons Overhaul 0.5.0 by Expand</moduleName>
+  <moduleName>HD PDA Icons Overhaul 0.5.1 by Expand</moduleName>
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
@@ -41,13 +41,13 @@
               <typeDescriptor><type name="Recommended" /></typeDescriptor>
             </plugin>
             <plugin name="NPC portraits fix / Исправление портретов NPC">
-              <description>NPCs from Dux's Innemurable Characters Kit that show a faction emblem get a similar face of the same faction. Needs base GAMMA's Dux's Innemurable Characters Kit and Better Portraits Icons. Shows after a game restart.
+              <description>NPCs from Dux's Innemurable Characters Kit that show a faction emblem get a similar face of the same faction. Needs base GAMMA's Dux's Innemurable Characters Kit; does nothing without it. Shows after a game restart.
 
-NPC из Dux's Innemurable Characters Kit, у которых вместо портрета эмблема группировки, получают похожее лицо той же группировки. Нужны Dux's Innemurable Characters Kit и Better Portraits Icons из базовой GAMMA. Действует после перезапуска игры.</description>
+NPC из Dux's Innemurable Characters Kit, у которых вместо портрета эмблема группировки, получают похожее лицо той же группировки. Нужен Dux's Innemurable Characters Kit из базовой GAMMA, без него ничего не меняется. Действует после перезапуска игры.</description>
               <files>
                 <folder source="08 NPC portraits fix\gamedata" destination="gamedata" priority="0" />
               </files>
-              <typeDescriptor><type name="Optional" /></typeDescriptor>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
             </plugin>
           </plugins>
         </group>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1
+
+- NPC portraits fix is on by default.
+- Corrected its requirement: only Dux's Innemurable Characters Kit, not Better Portraits Icons.
+
 ## 0.5.0
 
 - New installer option, off by default: NPC portraits fix (from NPC Portraits Fix 1.0.0).

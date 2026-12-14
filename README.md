@@ -10,7 +10,7 @@ See the [English instructions](src/README_EN.txt) or the [Russian instructions](
 
 Report issues with the MO2 profile, engine build, installed parts and the `[HPIO]`, `[QIP]` or `[TROP]` lines from the X-Ray log.
 
-By Expand. Built for PDA Taskboard Redesign and G.A.M.M.A. (Dux's Innemurable Characters Kit, Better Portraits Icons,
+By Expand. Built for PDA Taskboard Redesign and G.A.M.M.A. (Dux's Innemurable Characters Kit,
 Tasks QoL Pack); HD pictures made with Real-ESRGAN and renders of S.T.A.L.K.E.R. Anomaly models.
 
 ## По-русски

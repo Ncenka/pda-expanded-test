@@ -4,7 +4,7 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 
 ## Decisions
 
-- FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05, 08.
+- FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05 (08 on since 2026-12-14).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
   `offline_portraits`, `frames`, `notify_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
@@ -26,8 +26,9 @@ regenerating there, copy the result into the option folder.
 ## Dependencies and conflicts
 
 - 03, 05 and 06 need PDA Taskboard Redesign (v1.3-test); 04 frames notifications without it. Not in base GAMMA 0.9.5.
-- 08 needs `29- Dux's Innemurable Characters Kit` (its NPCs and 108 of the 390 portraits used) and
-  `251- Better Portraits Icons` (127); both base GAMMA, both disabled in profile `Claude Test` (2026-12-14).
+- 08 needs only `29- Dux's Innemurable Characters Kit` (base GAMMA; its NPCs and 248 of the 390 portraits, the
+  rest vanilla); disabled in profile `Claude Test` (2026-12-14). Without it, another mod's emblem NPC could get one
+  of the 10 Dux portraits in the fallback lists (missing picture; no such mod known).
 - Replaces the six merged mods (the four PDA picture mods, PDA Message Portrait Size, NPC Portraits Fix): disable them.
 - 07 uses DXML (modded exes); it scales whatever layout other mods leave.
 

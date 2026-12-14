@@ -1,12 +1,12 @@
-HD PDA Icons Overhaul 0.5.0 by Expand
+HD PDA Icons Overhaul 0.5.1 by Expand
 
 Better pictures in the PDA. Pick the parts you want in the installer:
 - HD PDA icons and task pictures: sharper notification, achievement, money, item and task pictures.
 - Exact quest item pictures: "bring item" quests show the item the quest asks for, kill-mutant quests the mutant.
   Covered so far: weapons, artefacts, some other items and 18 mutant species.
 - Larger NPC portraits in HUD PDA messages, size set in MCM.
-- NPC portraits fix (off by default): NPCs that show a faction emblem get a similar face of the same faction.
-  Needs base GAMMA's Dux's Innemurable Characters Kit and Better Portraits Icons. Shows after a game restart.
+- NPC portraits fix: NPCs that show a faction emblem get a similar face of the same faction.
+  Needs base GAMMA's Dux's Innemurable Characters Kit. Shows after a game restart.
 
 Add-ons for PDA Taskboard Redesign (not part of base GAMMA):
 - Portraits for offline quest givers fix.
