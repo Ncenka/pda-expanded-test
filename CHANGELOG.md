@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2
+
+- Sniper picture of kill quests: a hooded stalker with a masked mouth, standing without a weapon.
+
 ## 0.8.1
 
 - New sniper picture for kill quests: a clean render of a stalker aiming, in place of the damaged old picture.
