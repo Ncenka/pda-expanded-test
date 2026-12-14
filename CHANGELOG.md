@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Quest item pictures: many more "bring item" quests show the requested item: all mutant parts and hides,
+  drinks and smokes, repair supplies and kits, devices, tools and upgrade kits (chevrons show the kit tier).
+
 ## 0.5.1
 
 - NPC portraits fix is on by default.
