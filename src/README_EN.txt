@@ -1,15 +1,15 @@
-HD PDA Icons Overhaul 0.1.0 by Expand
+HD PDA Icons Overhaul 0.2.0 by Expand
 
 Better pictures in the PDA. Pick the parts you want in the installer:
 - HD PDA icons and task pictures: sharper notification, achievement, money, item and task pictures.
 - Exact quest item pictures: "bring item" quests show the item the quest asks for, kill-mutant quests the mutant.
-  Covered so far: weapons, artefacts, some other items and 18 mutant species. The face of a kill target on
-  PDA Taskboard Redesign also gets a scope reticle.
+  Covered so far: weapons, artefacts, some other items and 18 mutant species.
 
 Add-ons for PDA Taskboard Redesign (not part of base GAMMA):
 - Portraits for offline quest givers fix.
 - Icon frames on task cards and HUD PDA notifications (the notification frames work without the Redesign).
 - Black and white kill targets (DirectX 10/11).
+- Kill target crosshair over the target's face.
 
 Install: MO2, after PDA Taskboard Redesign if you use it. To change the parts, install the mod again.
 This mod replaces HD PDA Notification Icons, Quest Item Pictures, Taskboard Redesign Icon Frames and

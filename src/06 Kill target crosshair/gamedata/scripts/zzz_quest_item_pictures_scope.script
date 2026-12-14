@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 0.1.0 by Expand: quest item pictures: a scope reticle over the face of a kill target on the cards of
+-- HD PDA Icons Overhaul 0.2.0 by Expand: kill target crosshair: a scope reticle over the face of a kill target on the cards of
 -- "PDA Taskboard Redesign". The reticle's aim point is the middle of the task picture (tools/scope.py).
 -- Wraps pda_taskboard_tab:DrawTaskList and task_list_element:RefreshCard (variant switch). Never per frame, no save
 -- data. Does nothing without that taskboard.
@@ -51,14 +51,14 @@ end
 local function wrap(cls, method, after)
 	local original = cls[method]
 	if type(original) ~= "function" then
-		printf("![QIP] %s not found, no scope on kill targets", method)
+		printf("![HPIO] %s not found, no scope on kill targets", method)
 		return
 	end
 	local function finish(self, ...)
 		local ok, err = pcall(after, self)
 		if not ok and not failed then
 			failed = true
-			printf("![QIP] scope after %s failed: %s", method, tostring(err))
+			printf("![HPIO] scope after %s failed: %s", method, tostring(err))
 		end
 		return ...
 	end

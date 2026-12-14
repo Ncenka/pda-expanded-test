@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>HD PDA Icons Overhaul 0.1.0 by Expand</moduleName>
+  <moduleName>HD PDA Icons Overhaul 0.2.0 by Expand</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
     <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
@@ -24,6 +24,7 @@
               <description>&quot;Bring item&quot; quests show a picture of the exact item the quest asks for, and kill-mutant quests show the mutant. Quests without such a picture keep their own.
 
 В заданиях «принеси предмет» показывается именно тот предмет, который требуется, а в заданиях на охоту за мутантами показан сам мутант. Если картинки нет, остаётся обычная.</description>
+              <image path="fomod\images\quest_items.jpg" />
               <files>
                 <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
               </files>
@@ -50,6 +51,7 @@
               <description>A thin frame with a bevelled corner around portraits and task pictures on task cards and around HUD PDA notification icons. The notification frames work without PDA Taskboard Redesign.
 
 Тонкая рамка со скошенным углом вокруг портретов и картинок на карточках заданий и вокруг значков уведомлений КПК. Рамки уведомлений работают и без PDA Taskboard Redesign.</description>
+              <image path="fomod\images\frames.jpg" />
               <files>
                 <folder source="04 Icon frames\gamedata" destination="gamedata" priority="0" />
               </files>
@@ -59,10 +61,21 @@
               <description>The picture of a kill target on task cards is shown in black and white (DirectX 10/11 only).
 
 Картинка цели на убийство на карточке задания становится чёрно-белой (только DirectX 10/11).</description>
+              <image path="fomod\images\gray.jpg" />
               <files>
                 <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
               </files>
               <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+            <plugin name="Kill target crosshair / Прицел на цели">
+              <description>A sniper scope crosshair over the face of a kill target on task cards.
+
+Прицельная сетка на лице цели на карточках заказов на убийство.</description>
+              <image path="fomod\images\crosshair.jpg" />
+              <files>
+                <folder source="06 Kill target crosshair\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
             </plugin>
           </plugins>
         </group>

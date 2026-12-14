@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- The kill target crosshair is its own installer option (it was part of the quest item pictures).
+- Demo pictures in the installer for quest item pictures, icon frames, black-and-white targets and the crosshair.
+
 ## 0.1.0
 
 - First version: HD PDA Notification Icons 1.2.4, Quest Item Pictures 0.3.1, Taskboard Redesign Icon Frames 0.5.0

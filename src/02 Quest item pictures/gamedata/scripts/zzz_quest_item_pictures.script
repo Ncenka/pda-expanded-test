@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 0.1.0 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
+-- HD PDA Icons Overhaul 0.2.0 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
 -- Pictures: textures ids "qip_<item section>" or "qip_hunt_<species>", listed in configs\items\settings\qip_pictures.ltx.
 -- Items not listed there keep the quest's own picture.
 
