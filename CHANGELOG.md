@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.7.6
+
+- Mutant hides (all but boar and chimera) are new: flat furred or leathery pelts made from each mutant's own skin.
+- The cat mutant stands upright instead of lunging.
+
+## 0.7.5
+
+- Cleaning kits are laid out like their inventory icons: open tins, a deep tool box with a handle and a canvas ramrod case. Much less wear, no rust stains.
+
+## 0.7.4
+
+- Cleaning kits look used: dirt, rust, scratches, stained patches and rags, worn labels, spare rods and instructions in the lid.
+
+## 0.7.3
+
+- Cleaning kits and the ramrod set are open cases and a pouch with solid rods, brushes, oil and patches.
+- The flashlight has a reflector, a bulb and a glossy glass lens.
+- Pills sit in clear plastic blister pockets; the radioprotector strip is smaller.
+
+## 0.7.2
+
+- The cooking kit is shown as a portable gas stove.
+- The poltergeist picture has no body: lightning and lifted things in a dark room.
+
+## 0.7.1
+
+- Quest item pictures: many item pictures redone: bottles and cans stand, small kits are larger and laid across the picture, no more
+  ground or asphalt under items.
+- New models for pills, the injector, sewing kit, sleeping bag, tape, canteen, steel wool, bread, cards and the cat thyroid.
+- Mutant hides are thick folded pelts; lurker and psysucker hides have their own pictures.
+- The poltergeist is shown as a creature, like the other mutants.
+
 ## 0.7.0
 
 - Quest item pictures: medicine, food, junk, backpacks and the rest of the requestable items have pictures now.

@@ -182,9 +182,7 @@
 		<texture id="qip_gun_oil_ru_d" x="1026" y="1522" width="252" height="143" />
 		<texture id="qip_hand_rolling_tobacco" x="1282" y="1522" width="252" height="143" />
 		<texture id="qip_hide_bloodsucker" x="1538" y="1522" width="252" height="143" />
-		<texture id="qip_hide_psysucker" x="1538" y="1522" width="252" height="143" />
 		<texture id="qip_hide_boar" x="1794" y="1522" width="252" height="143" />
-		<texture id="qip_hide_lurker" x="1794" y="1522" width="252" height="143" />
 		<texture id="qip_hide_burer" x="2050" y="1522" width="252" height="143" />
 		<texture id="qip_hide_chimera" x="2306" y="1522" width="252" height="143" />
 		<texture id="qip_hide_controller" x="2562" y="1522" width="252" height="143" />
@@ -347,5 +345,7 @@
 		<texture id="qip_water_drink" x="3586" y="2130" width="252" height="143" />
 		<texture id="qip_yadylin" x="3586" y="2130" width="252" height="143" />
 		<texture id="qip_welding_goggles" x="3842" y="2130" width="252" height="143" />
+		<texture id="qip_hide_lurker" x="2" y="2282" width="252" height="143" />
+		<texture id="qip_hide_psysucker" x="258" y="2282" width="252" height="143" />
 	</file>
 </w>

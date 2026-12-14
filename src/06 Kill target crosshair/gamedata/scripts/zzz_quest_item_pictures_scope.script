@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 0.7.0 by Expand: kill target crosshair: a scope reticle over the face of a kill target on the cards of
+-- HD PDA Icons Overhaul 0.7.6 by Expand: kill target crosshair: a scope reticle over the face of a kill target on the cards of
 -- "PDA Taskboard Redesign". The reticle's aim point is the middle of the task picture (tools/scope.py).
 -- Wraps pda_taskboard_tab:DrawTaskList and task_list_element:RefreshCard (variant switch). Never per frame, no save
 -- data. Does nothing without that taskboard.
