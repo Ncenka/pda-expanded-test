@@ -2,6 +2,7 @@
 # The reticle of HD PDA Notification Icons' sniper picture (its tools/compose.py), coordinates on its 664 x 376
 # canvas, moved down so the aim point (tip of the top chevron) is in the middle of the task picture. solid white over a
 # soft shadow; the script sets the opacity (MCM, default 60 %). Texture: 2x the task icon (83 x 60 units).
+# The sniper task picture (hd-pda-notification-icons/tools/compose.py) bakes in this same texture at 60 %.
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -10,7 +11,7 @@ W, H, SS = 664, 376, 8
 AIM = (332, 86)                  # aim point of the source reticle
 DY = H / 2 - AIM[1]              # moves it to the middle of the canvas
 
-def scope(out, size=(166, 120), alpha=1.0, shadow=.58):
+def scope(size=(166, 120), alpha=1.0, shadow=.58):
     mask = Image.new('L', (size[0] * SS, size[1] * SS), 0)
     d = ImageDraw.Draw(mask)
     def line(w, *p):   # w is in canvas units
@@ -30,6 +31,7 @@ def scope(out, size=(166, 120), alpha=1.0, shadow=.58):
     under.putalpha(m.filter(ImageFilter.GaussianBlur(1)).point(lambda v: round(v * shadow)))
     top = Image.new('RGBA', size, (226, 228, 225, 0))
     top.putalpha(m.point(lambda v: round(v * alpha)))
-    Image.alpha_composite(under, top).save(out)
+    return Image.alpha_composite(under, top)
 
-scope(sys.argv[1] if len(sys.argv) > 1 else OUT)
+if __name__ == '__main__':
+    scope().save(sys.argv[1] if len(sys.argv) > 1 else OUT)

@@ -2,7 +2,9 @@
 # taskboard_shot.png is a game screenshot of the taskboard with the icon frames drawn on it; the black-and-white and
 # crosshair demos apply the mod's own effect to its two kill-target pictures.
 import os, re
+import numpy as np
 from PIL import Image, ImageDraw
+from scanlines import style
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 OUT = os.path.join(ROOT, 'src', 'fomod', 'images')
@@ -50,3 +52,14 @@ for i, key in enumerate(PICKS):
     pic.alpha_composite(sheet.crop((x, y, x + w, y + h)))
     grid.paste(pic.convert('RGB').resize((W, H), Image.LANCZOS), (GAP + i % 3 * (W + GAP), GAP + i // 3 * (H + GAP)))
 save(grid, 'quest_items')
+
+# scanlines and softer colours: the same pictures without (left) and with (right) the option
+LOOK = ['vodka', 'dolg_patch', 'hunt_boar', 'af_gold_fish']
+pairs = Image.new('RGB', (2 * W + 3 * GAP, len(LOOK) * H + (len(LOOK) + 1) * GAP), BG)
+for i, key in enumerate(LOOK):
+    x, y, w, h = rect[key]
+    pic = sheet.crop((x, y, x + w, y + h)).convert('RGB')
+    styled = Image.fromarray(style(np.asarray(pic, float), h).round().astype(np.uint8))  # phase off by the gutter only
+    for n, p in enumerate((pic, styled)):
+        pairs.paste(p.resize((W, H), Image.LANCZOS), (GAP + n * (W + GAP), GAP + i * (H + GAP)))
+save(pairs, 'scanlines')

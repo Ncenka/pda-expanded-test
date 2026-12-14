@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0
+
+- New installer option "Scanlines and softer colours" for the mod's icons, task and quest item pictures (off by default).
+- The sniper picture of kill quests has the same crosshair as real targets: same place, same thickness.
+
 ## 0.7.10
 
 - Much less wear on the duct tape, the grease jar and the sausage.

@@ -4,7 +4,9 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 
 ## Decisions
 
-- FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05 (08 on since 2026-12-14).
+- FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05, 09 (08 on since 2026-12-14).
+- 09 Scanline style: KVMA-like scanlines and saturation .65 baked into copies of the 01 and 02 sheets (`tools/scanlines.py`,
+  run again after either sheet changes). The sniper picture's reticle is the 06 overlay texture at 60 % (Expand, 2026-12-15).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
   `offline_portraits`, `frames`, `notify_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
@@ -18,6 +20,7 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 
 00 Core (required), 01 HD pictures, 02 Quest item pictures, 03 Offline portraits fix, 04 Icon frames,
 05 Black and white targets, 06 Kill target crosshair, 07 Larger message portraits,
+09 Scanline style (no MCM switch),
 08 NPC portraits fix (no MCM switch: a change needs a game restart; map tool in `mods/npc-portraits-fix`). Demo pictures: `tools/demo.py` (screenshot
 `tools/taskboard_shot.png`); the reticle texture: `tools/scope.py`. Code is maintained here; picture and texture generators and the art decisions stay in
 the old mod folders (`hd-pda-notification-icons`, `quest-item-pictures`, `taskboard-redesign-icon-frames`): after
