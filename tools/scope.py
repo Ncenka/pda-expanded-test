@@ -1,7 +1,7 @@
 # Draws the scope reticle shown over a kill target's face: python tools/scope.py [out.dds]
 # The reticle of HD PDA Notification Icons' sniper picture (its tools/compose.py), coordinates on its 664 x 376
-# canvas, moved down so the aim point (tip of the top chevron) is in the middle of the task picture. 60 % white over
-# a soft shadow. Texture: 2x the task icon (83 x 60 units).
+# canvas, moved down so the aim point (tip of the top chevron) is in the middle of the task picture. solid white over a
+# soft shadow; the script sets the opacity (MCM, default 60 %). Texture: 2x the task icon (83 x 60 units).
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -10,7 +10,7 @@ W, H, SS = 664, 376, 8
 AIM = (332, 86)                  # aim point of the source reticle
 DY = H / 2 - AIM[1]              # moves it to the middle of the canvas
 
-def scope(out, size=(166, 120), alpha=.6, shadow=.35):
+def scope(out, size=(166, 120), alpha=1.0, shadow=.58):
     mask = Image.new('L', (size[0] * SS, size[1] * SS), 0)
     d = ImageDraw.Draw(mask)
     def line(w, *p):   # w is in canvas units

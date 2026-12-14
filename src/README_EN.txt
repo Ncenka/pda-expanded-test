@@ -1,4 +1,4 @@
-HD PDA Icons Overhaul 0.3.0 by Expand
+HD PDA Icons Overhaul 0.4.0 by Expand
 
 Better pictures in the PDA. Pick the parts you want in the installer:
 - HD PDA icons and task pictures: sharper notification, achievement, money, item and task pictures.
@@ -15,8 +15,8 @@ Add-ons for PDA Taskboard Redesign (not part of base GAMMA):
 Install: MO2, after PDA Taskboard Redesign if you use it. To change the parts, install the mod again.
 This mod replaces PDA Message Portrait Size, HD PDA Notification Icons, Quest Item Pictures, Taskboard Redesign Icon Frames and
 Taskboard Redesign Offline Portraits: disable those.
-Settings: parts are chosen in the installer. MCM > HD PDA Icons Overhaul: message portrait size (1 to 3,
-default 2; with the larger portraits part; without MCM the size is 2).
+Settings: MCM > HD PDA Icons Overhaul has a switch for every installed part except the HD pictures, plus message
+portrait size, frame brightness and crosshair opacity. Without MCM every installed part is on.
 Mid-playthrough: safe to add. Removing it with a picture quest active has not been tested.
 
 HD pictures are made from the original Anomaly pictures with Real-ESRGAN (AI upscaler) and new renders;

@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 0.3.0 by Expand: icon frames
+-- HD PDA Icons Overhaul 0.4.0 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
 -- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and
@@ -10,7 +10,6 @@ local TAG = "[HPIO]"
 local type, pcall, tostring = type, pcall, tostring
 
 -- Fixed values
-local BRIGHTNESS = 140               -- frame line, 0-255
 local PAD = 1                        -- overlay overhang around the icon (UI units), as in the frame textures
 local CARD_COLOR = { 47, 49, 51 }    -- colour of a task card as seen in game: hides the picture's cut corner
 local BLOCKED_COLOR = { 64, 30, 32 } -- the same for a blocked (red) card
@@ -44,7 +43,7 @@ end
 -- card picture only when it changes (which restores the full picture), so each picture is cut once.
 local function trim_picture(row)
 	local texture = row.current_task_icon
-	if not (row.icon and texture) or row.hpio_trimmed == texture then return end
+	if not (row.icon and texture and hpio_mcm and hpio_mcm.get("frames")) or row.hpio_trimmed == texture then return end
 	row.hpio_trimmed = texture
 	-- only a texture id has its own rect; after a file path the engine keeps the previous one
 	if texture:find("\\", 1, true) then return end
@@ -67,12 +66,13 @@ local function color(c)
 end
 
 local function line_color()
-	return GetARGB(255, BRIGHTNESS, BRIGHTNESS, BRIGHTNESS)
+	local b = hpio_mcm.get("brightness")
+	return GetARGB(255, b, b, b)
 end
 
 local function add_frames(tab)
 	local items = tab.task_items
-	if type(items) ~= "table" or #items == 0 then return end
+	if type(items) ~= "table" or #items == 0 or not (hpio_mcm and hpio_mcm.get("frames")) then return end
 
 	load_xml()
 	local line = line_color()
@@ -111,7 +111,7 @@ end
 
 -- The frame statics are direct children of the message, so the engine fades them together with it.
 local function on_news_received(message, time_text, caption_text, msg_text, icon)
-	if not (message and icon) then return end
+	if not (message and icon and hpio_mcm and hpio_mcm.get("notify_frames")) then return end
 	local ok, err = pcall(function()
 		load_xml()
 		add_frame(message, icon, "news", 0, color(NOTICE_COLOR), line_color())

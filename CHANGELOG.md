@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- MCM settings for every installed part except the HD pictures: on/off switches, frame brightness, crosshair
+  opacity and message portrait size.
+
 ## 0.3.0
 
 - New installer option: larger NPC portraits in HUD PDA messages (from PDA Message Portrait Size), size slider in

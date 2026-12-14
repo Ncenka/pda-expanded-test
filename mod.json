@@ -1,11 +1,11 @@
 {
   "name": "HD PDA Icons Overhaul",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "zip": "HD_PDA_Icons_Overhaul_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
     "src/07 Larger message portraits/gamedata/scripts/modxml_zzz_pdamps_portrait.script",
-    "src/07 Larger message portraits/gamedata/scripts/hpio_mcm.script",
+    "src/00 Core/gamedata/scripts/hpio_mcm.script",
     "src/README_RU.txt",
     "src/fomod/info.xml",
     "src/fomod/ModuleConfig.xml",

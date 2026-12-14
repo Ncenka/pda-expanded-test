@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 0.3.0 by Expand: offline portraits fix
+-- HD PDA Icons Overhaul 0.4.0 by Expand: offline portraits fix
 -- PDA Taskboard Redesign reads a quest giver's portrait only from the online object
 -- (level.object_by_id); for offline givers it draws ui_noise. Fill it from the A-Life object.
 -- Taken assassination tasks (cancel list) also show the chosen target instead of the task picture.
@@ -32,7 +32,7 @@ function on_game_start()
 	local build_task_card = pda_taskboard_cards.build_task_card
 	pda_taskboard_cards.build_task_card = function(task_info, ...)
 		local card = build_task_card(task_info, ...)
-		if card then
+		if card and hpio_mcm and hpio_mcm.get("offline_portraits") then
 			if card.npc_icon == NOISE then
 				card.npc_icon = server_icon(card.npc_id) or NOISE
 			end

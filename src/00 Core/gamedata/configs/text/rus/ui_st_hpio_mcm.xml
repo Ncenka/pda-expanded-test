@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_hpio">
+		<text>HD PDA Icons Overhaul</text>
+	</string>
+	<string id="ui_mcm_hpio_title">
+		<text>HD PDA Icons Overhaul от Expand</text>
+	</string>
+	<string id="ui_mcm_hpio_portrait_scale">
+		<text>Размер портрета в сообщениях</text>
+	</string>
+	<string id="ui_mcm_hpio_portrait_scale_desc">
+		<text>Размер портрета NPC в сообщениях КПК на экране: 1 = исходный, 2 = вдвое больше. Действует на новые сообщения.</text>
+	</string>
+	<string id="ui_mcm_hpio_quest_pictures">
+		<text>Картинки нужных предметов</text>
+	</string>
+	<string id="ui_mcm_hpio_quest_pictures_desc">
+		<text>В заданиях показан нужный предмет или мутант. Уже взятые задания изменятся после загрузки сохранения.</text>
+	</string>
+	<string id="ui_mcm_hpio_offline_portraits">
+		<text>Портреты далёких заказчиков</text>
+	</string>
+	<string id="ui_mcm_hpio_offline_portraits_desc">
+		<text>На карточках заданий портрет вместо серого шума. Действует при следующем открытии списка заданий.</text>
+	</string>
+	<string id="ui_mcm_hpio_frames">
+		<text>Рамки на карточках заданий</text>
+	</string>
+	<string id="ui_mcm_hpio_frames_desc">
+		<text>Рамки вокруг портретов и картинок заданий. Действует при следующем открытии списка заданий.</text>
+	</string>
+	<string id="ui_mcm_hpio_notify_frames">
+		<text>Рамки в уведомлениях</text>
+	</string>
+	<string id="ui_mcm_hpio_notify_frames_desc">
+		<text>Рамки вокруг значков уведомлений КПК на экране. Действует на новые уведомления.</text>
+	</string>
+	<string id="ui_mcm_hpio_brightness">
+		<text>Яркость рамок</text>
+	</string>
+	<string id="ui_mcm_hpio_brightness_desc">
+		<text>Яркость линии рамки на карточках заданий и в уведомлениях. Чем больше, тем ярче.</text>
+	</string>
+	<string id="ui_mcm_hpio_gray_targets">
+		<text>Чёрно-белые цели</text>
+	</string>
+	<string id="ui_mcm_hpio_gray_targets_desc">
+		<text>Картинка цели на убийство на карточке задания чёрно-белая. Только DirectX 10/11.</text>
+	</string>
+	<string id="ui_mcm_hpio_crosshair">
+		<text>Прицел на цели</text>
+	</string>
+	<string id="ui_mcm_hpio_crosshair_desc">
+		<text>Прицельная сетка на лице цели на карточках заданий.</text>
+	</string>
+	<string id="ui_mcm_hpio_crosshair_opacity">
+		<text>Непрозрачность прицела (%)</text>
+	</string>
+	<string id="ui_mcm_hpio_crosshair_opacity_desc">
+		<text>Насколько плотная прицельная сетка. Чем больше, тем она заметнее и сильнее закрывает лицо.</text>
+	</string>
+</string_table>

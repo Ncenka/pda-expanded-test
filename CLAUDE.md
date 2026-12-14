@@ -5,15 +5,18 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 ## Decisions
 
 - FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05.
-- **MCM** `hpio/portrait_scale`, 1-3 step 0.25, default 2 (Expand, 2026-12-14). Script `hpio_mcm` ships with 07.
+- **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
+  `offline_portraits`, `frames`, `notify_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
+  `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
+  the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only, no Clean style for now.
-- **Fixed**: frame line brightness 140, frame corner colours (`taskboard_icon_frames.script`).
+- **Fixed**: frame corner colours (`taskboard_icon_frames.script`).
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
 
 ## Parts (`src/<option>/gamedata`)
 
-01 HD pictures, 02 Quest item pictures, 03 Offline portraits fix, 04 Icon frames,
+00 Core (required), 01 HD pictures, 02 Quest item pictures, 03 Offline portraits fix, 04 Icon frames,
 05 Black and white targets, 06 Kill target crosshair, 07 Larger message portraits. Demo pictures: `tools/demo.py` (screenshot
 `tools/taskboard_shot.png`); the reticle texture: `tools/scope.py`. Code is maintained here; picture and texture generators and the art decisions stay in
 the old mod folders (`hd-pda-notification-icons`, `quest-item-pictures`, `taskboard-redesign-icon-frames`): after

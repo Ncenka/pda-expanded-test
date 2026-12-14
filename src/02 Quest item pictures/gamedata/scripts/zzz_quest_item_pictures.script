@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 0.3.0 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
+-- HD PDA Icons Overhaul 0.4.0 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
 -- Pictures: textures ids "qip_<item section>" or "qip_hunt_<species>", listed in configs\items\settings\qip_pictures.ltx.
 -- Items not listed there keep the quest's own picture.
 
@@ -85,7 +85,7 @@ local function squad_species(task_id)
 end
 
 local function picture(task_id)
-	if not (db.actor and task_id) then
+	if not (db.actor and task_id and hpio_mcm and hpio_mcm.get("quest_pictures")) then
 		return
 	end
 	local pic = texture(load_var(db.actor, task_id .. "_fetch"))
@@ -122,7 +122,8 @@ local function patch_talk_message()
 		return
 	end
 	tasks_fetch.postpone_fetch_for_next_frame = function(task_id, section, amount, ...)
-		if not (task_id and section and ini:line_exist("pictures", section)) then
+		if not (task_id and section and ini:line_exist("pictures", section)
+				and hpio_mcm and hpio_mcm.get("quest_pictures")) then
 			return original(task_id, section, amount, ...)
 		end
 		local real = task_manager.task_ini

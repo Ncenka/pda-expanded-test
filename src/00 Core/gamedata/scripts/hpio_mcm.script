@@ -1,0 +1,50 @@
+-- HD PDA Icons Overhaul 0.4.0 by Expand: MCM page and settings
+-- Installed with every choice. The page shows only the settings of the parts installed (by their scripts).
+
+local defaults = {
+	portrait_scale = 2,
+	quest_pictures = true,
+	offline_portraits = true,
+	frames = true,
+	notify_frames = true,
+	brightness = 140,
+	gray_targets = true,
+	crosshair = true,
+	crosshair_opacity = 60,
+}
+
+function get(key)
+	local v = ui_mcm and ui_mcm.get("hpio/" .. key)
+	if v == nil then return defaults[key] end
+	return v
+end
+
+local function check(id)
+	return { id = id, type = "check", val = 1, def = defaults[id] }
+end
+
+local function track(id, min, max, step, prec)
+	return { id = id, type = "track", val = 2, min = min, max = max, step = step, prec = prec, def = defaults[id] }
+end
+
+function on_mcm_load()
+	local gr = { { id = "title", type = "title", text = "ui_mcm_hpio_title" } }
+	local function add(option)
+		gr[#gr + 1] = option
+	end
+	if modxml_zzz_pdamps_portrait then add(track("portrait_scale", 1, 3, 0.25, 2)) end
+	if zzz_quest_item_pictures then add(check("quest_pictures")) end
+	if trop_offline_portraits then add(check("offline_portraits")) end
+	if taskboard_icon_frames then
+		add(check("frames"))
+		add(check("notify_frames"))
+		add(track("brightness", 60, 220, 5))
+	end
+	if taskboard_gray_targets then add(check("gray_targets")) end
+	if zzz_quest_item_pictures_scope then
+		add(check("crosshair"))
+		add(track("crosshair_opacity", 20, 100, 5))
+	end
+	if #gr == 1 then return end
+	return { id = "hpio", sh = true, gr = gr }
+end

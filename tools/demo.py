@@ -30,6 +30,7 @@ save(rows(gray, 525, 1000), 'gray')
 
 cross = shot.convert('RGBA')
 scope = Image.open(SCOPE).convert('RGBA')
+scope.putalpha(scope.getchannel('A').point(lambda v: round(v * .6)))  # the default opacity
 for x1, y1, x2, y2 in TARGETS:
     cross.alpha_composite(scope.resize((x2 - x1, y2 - y1), Image.LANCZOS), (x1, y1))
 save(rows(cross.convert('RGB'), 525, 1000), 'crosshair')
