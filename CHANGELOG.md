@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0
+
+- New installer option, off by default: NPC portraits fix (from NPC Portraits Fix 1.0.0).
+
 ## 0.4.0
 
 - MCM settings for every installed part except the HD pictures: on/off switches, frame brightness, crosshair

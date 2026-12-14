@@ -1,10 +1,13 @@
-HD PDA Icons Overhaul 0.4.0 by Expand
+HD PDA Icons Overhaul 0.5.0 by Expand
 
 Более качественные картинки в КПК. Нужные части выбираются в установщике:
 - HD иконки и картинки заданий: чёткие картинки уведомлений, достижений, денег, предметов и заданий.
 - Картинки нужных предметов: в заданиях «принеси предмет» показан именно требуемый предмет, в заданиях
   на мутантов - сам мутант. Пока есть оружие, артефакты, часть других предметов и 18 видов мутантов.
 - Крупные портреты NPC в сообщениях КПК, размер настраивается в MCM.
+- Исправление портретов NPC (по умолчанию выключено): NPC с эмблемой группировки вместо портрета получают
+  похожее лицо той же группировки. Нужны Dux's Innemurable Characters Kit и Better Portraits Icons из базовой
+  GAMMA. Действует после перезапуска игры.
 
 Дополнения для PDA Taskboard Redesign (не входит в базовую GAMMA):
 - Исправление портретов далёких заказчиков.
@@ -13,7 +16,7 @@ HD PDA Icons Overhaul 0.4.0 by Expand
 - Прицельная сетка на лице цели.
 
 Установка: MO2, после PDA Taskboard Redesign, если он у вас есть. Чтобы изменить набор, установите мод заново.
-Этот мод заменяет PDA Message Portrait Size, HD PDA Notification Icons, Quest Item Pictures, Taskboard Redesign Icon Frames и
+Этот мод заменяет NPC Portraits Fix, PDA Message Portrait Size, HD PDA Notification Icons, Quest Item Pictures, Taskboard Redesign Icon Frames и
 Taskboard Redesign Offline Portraits: отключите их.
 Настройки: MCM > HD PDA Icons Overhaul - переключатель для каждой установленной части, кроме HD картинок,
 а также размер портрета, яркость рамок и непрозрачность прицела. Без MCM все установленные части включены.

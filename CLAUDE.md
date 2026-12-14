@@ -4,7 +4,7 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 
 ## Decisions
 
-- FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05.
+- FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05, 08.
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
   `offline_portraits`, `frames`, `notify_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
@@ -17,7 +17,8 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 ## Parts (`src/<option>/gamedata`)
 
 00 Core (required), 01 HD pictures, 02 Quest item pictures, 03 Offline portraits fix, 04 Icon frames,
-05 Black and white targets, 06 Kill target crosshair, 07 Larger message portraits. Demo pictures: `tools/demo.py` (screenshot
+05 Black and white targets, 06 Kill target crosshair, 07 Larger message portraits,
+08 NPC portraits fix (no MCM switch: a change needs a game restart; map tool in `mods/npc-portraits-fix`). Demo pictures: `tools/demo.py` (screenshot
 `tools/taskboard_shot.png`); the reticle texture: `tools/scope.py`. Code is maintained here; picture and texture generators and the art decisions stay in
 the old mod folders (`hd-pda-notification-icons`, `quest-item-pictures`, `taskboard-redesign-icon-frames`): after
 regenerating there, copy the result into the option folder.
@@ -25,7 +26,9 @@ regenerating there, copy the result into the option folder.
 ## Dependencies and conflicts
 
 - 03, 05 and 06 need PDA Taskboard Redesign (v1.3-test); 04 frames notifications without it. Not in base GAMMA 0.9.5.
-- Replaces the five merged mods (the four PDA picture mods and PDA Message Portrait Size): disable them.
+- 08 needs `29- Dux's Innemurable Characters Kit` (its NPCs and 108 of the 390 portraits used) and
+  `251- Better Portraits Icons` (127); both base GAMMA, both disabled in profile `Claude Test` (2026-12-14).
+- Replaces the six merged mods (the four PDA picture mods, PDA Message Portrait Size, NPC Portraits Fix): disable them.
 - 07 uses DXML (modded exes); it scales whatever layout other mods leave.
 
 ## Related installed mods
@@ -39,4 +42,4 @@ regenerating there, copy the result into the option folder.
 
 - Not tested in game (nor was the installer in MO2). Not tested before the merge either: offline portraits,
   icon frames, quest pictures 0.3.x.
-- GitHub repository not created (ask Expand: public or private).
+- GitHub: public `expand0501/hd-pda-icons-overhaul`; no release yet.
