@@ -1,0 +1,36 @@
+# HD PDA Icons Overhaul
+
+Goal: one mod with installer options instead of four PDA picture mods (Expand, 2026-12-14).
+
+## Decisions
+
+- FOMOD, no MCM (Expand, 2026-12-14): **fixed** by the installed option. Defaults on: 01-04; off: 05.
+- Painted HD pictures only, no Clean style for now.
+- **Fixed**: frame line brightness 140, frame corner colours (`taskboard_icon_frames.script`).
+- Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
+- 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
+
+## Parts (`src/<option>/gamedata`)
+
+01 HD pictures, 02 Quest item pictures (incl. the scope reticle), 03 Offline portraits fix, 04 Icon frames,
+05 Black and white targets. Code is maintained here; picture and texture generators and the art decisions stay in
+the old mod folders (`hd-pda-notification-icons`, `quest-item-pictures`, `taskboard-redesign-icon-frames`): after
+regenerating there, copy the result into the option folder.
+
+## Dependencies and conflicts
+
+- 03 and 05 need PDA Taskboard Redesign (v1.3-test); 04 frames notifications without it. Not in base GAMMA 0.9.5.
+- Replaces the four merged mods: disable them.
+
+## Related installed mods
+
+- PDA_Taskboard_Redesign_v1.3-test: the taskboard scripts patched by 02-05.
+- 463- Tasks QoL Pack: `tasks_fetch.script`, patched by 02.
+- Taskboard Redesign Text Fit (ours): wraps the same `DrawTaskList`.
+- PDA Message Portrait Size (ours): size of the notification icon.
+
+## Open items
+
+- Not tested in game (nor was the installer in MO2). Not tested before the merge either: offline portraits,
+  icon frames, quest pictures 0.3.x.
+- GitHub repository not created (ask Expand: public or private).

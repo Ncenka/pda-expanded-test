@@ -1,0 +1,81 @@
+-- HD PDA Icons Overhaul 0.1.0 by Expand: quest item pictures: a scope reticle over the face of a kill target on the cards of
+-- "PDA Taskboard Redesign". The reticle's aim point is the middle of the task picture (tools/scope.py).
+-- Wraps pda_taskboard_tab:DrawTaskList and task_list_element:RefreshCard (variant switch). Never per frame, no save
+-- data. Does nothing without that taskboard.
+
+local TARGET_CATEGORY = "setup_bounty_task" -- task cards whose picture shows the person to kill
+
+local xml
+local patched, failed = false, false
+
+local function has_face(row)
+	local card = row.card
+	local id, texture = card.task_id, row.current_task_icon
+	if not (id and texture) or texture == "ui\\ui_noise" or texture:find("^qip_") then
+		return false
+	end
+	-- the quest's own picture is not a face (the sniper picture already has a scope)
+	local ini = task_manager and task_manager.task_ini
+	return not (ini and ini:r_string_ex(id, "icon") == texture)
+end
+
+local function update_row(row)
+	if row.qip_scope then
+		row.qip_scope:Show(has_face(row))
+	end
+end
+
+local function add_scopes(tab)
+	local items = tab.task_items
+	if type(items) ~= "table" then
+		return
+	end
+	for i = 1, #items do
+		local row = items[i]
+		if row and row.frame and row.icon and row.card and row.card.category == TARGET_CATEGORY then
+			if not xml then
+				xml = CScriptXmlInit()
+				xml:ParseFile("qip_scope.xml")
+			end
+			local pos = row.icon:GetWndPos()
+			local scope = xml:InitStatic("scope", row.frame)
+			scope:SetWndPos(vector2():set(pos.x, pos.y))
+			scope:SetWndSize(vector2():set(row.icon:GetWidth(), row.icon:GetHeight()))
+			row.qip_scope = scope
+			update_row(row)
+		end
+	end
+end
+
+-- The original first with all arguments, all its results returned, then ours.
+local function wrap(cls, method, after)
+	local original = cls[method]
+	if type(original) ~= "function" then
+		printf("![QIP] %s not found, no scope on kill targets", method)
+		return
+	end
+	local function finish(self, ...)
+		local ok, err = pcall(after, self)
+		if not ok and not failed then
+			failed = true
+			printf("![QIP] scope after %s failed: %s", method, tostring(err))
+		end
+		return ...
+	end
+	cls[method] = function(self, ...)
+		return finish(self, original(self, ...))
+	end
+end
+
+function on_game_start()
+	if patched then
+		return
+	end
+	patched = true
+	local tab = ui_pda_taskboard_tab
+	if not (tab and tab.pda_taskboard_tab and tab.task_list_element) then
+		return
+	end
+	wrap(tab.pda_taskboard_tab, "DrawTaskList", add_scopes)
+	wrap(tab.task_list_element, "RefreshCard", update_row)
+end

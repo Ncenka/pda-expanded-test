@@ -1,0 +1,9 @@
+# Changelog
+
+## 0.1.0
+
+- First version: HD PDA Notification Icons 1.2.4, Quest Item Pictures 0.3.1, Taskboard Redesign Icon Frames 0.5.0
+  and Taskboard Redesign Offline Portraits 0.2.0 merged into one mod with installer options.
+- Painted picture style only (the Clean style is not included).
+- No MCM menu: parts are chosen in the installer; frame brightness is fixed at 140.
+- Icon frames and black-and-white kill targets are separate options.

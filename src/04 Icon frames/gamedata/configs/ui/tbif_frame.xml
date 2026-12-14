@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<w>
+	<!-- Template only: the script sets position, size and texture from the icon it frames. -->
+	<overlay x="0" y="0" width="1" height="1" stretch="1">
+		<texture>ui\tbif_npc_line</texture>
+	</overlay>
+</w>

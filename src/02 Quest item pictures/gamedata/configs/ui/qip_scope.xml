@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<w>
+	<!-- The script sets position and size from the task picture it covers. -->
+	<scope x="0" y="0" width="1" height="1" stretch="1">
+		<texture>ui\qip_scope</texture>
+	</scope>
+</w>

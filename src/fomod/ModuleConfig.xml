@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>HD PDA Icons Overhaul 0.1.0 by Expand</moduleName>
+  <requiredInstallFiles>
+    <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
+    <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="PDA pictures / Картинки КПК">
+      <optionalFileGroups order="Explicit">
+        <group name="Pictures / Картинки" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="HD PDA icons and task pictures / HD иконки и картинки заданий">
+              <description>Sharper versions of the game's pictures: notifications, achievements, money, items and tasks.
+
+Чёткие версии картинок игры: уведомления, достижения, деньги, предметы и задания.</description>
+              <image path="fomod\images\hd.jpg" />
+              <files>
+                <folder source="01 HD pictures\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Exact quest item pictures / Картинки нужных предметов">
+              <description>&quot;Bring item&quot; quests show a picture of the exact item the quest asks for, and kill-mutant quests show the mutant. Quests without such a picture keep their own.
+
+В заданиях «принеси предмет» показывается именно тот предмет, который требуется, а в заданиях на охоту за мутантами показан сам мутант. Если картинки нет, остаётся обычная.</description>
+              <files>
+                <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="PDA Taskboard Redesign add-ons / Дополнения для PDA Taskboard Redesign">
+      <optionalFileGroups order="Explicit">
+        <group name="Need PDA Taskboard Redesign / Нужен PDA Taskboard Redesign" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Portraits for offline quest givers fix / Исправление портретов далёких заказчиков">
+              <description>Task cards show the portrait of quest givers who are far away instead of a gray noise square, and taken assassination quests show the target.
+
+На карточках заданий вместо серого шума показывается портрет далёкого заказчика, а во взятых заказах на убийство показана цель.</description>
+              <files>
+                <folder source="03 Offline portraits fix\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Icon frames / Рамки для картинок">
+              <description>A thin frame with a bevelled corner around portraits and task pictures on task cards and around HUD PDA notification icons. The notification frames work without PDA Taskboard Redesign.
+
+Тонкая рамка со скошенным углом вокруг портретов и картинок на карточках заданий и вокруг значков уведомлений КПК. Рамки уведомлений работают и без PDA Taskboard Redesign.</description>
+              <files>
+                <folder source="04 Icon frames\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Black and white kill targets / Чёрно-белые цели">
+              <description>The picture of a kill target on task cards is shown in black and white (DirectX 10/11 only).
+
+Картинка цели на убийство на карточке задания становится чёрно-белой (только DirectX 10/11).</description>
+              <files>
+                <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor><type name="Optional" /></typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

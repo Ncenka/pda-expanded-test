@@ -1,0 +1,44 @@
+-- HD PDA Icons Overhaul 0.1.0 by Expand: offline portraits fix
+-- PDA Taskboard Redesign reads a quest giver's portrait only from the online object
+-- (level.object_by_id); for offline givers it draws ui_noise. Fill it from the A-Life object.
+-- Taken assassination tasks (cancel list) also show the chosen target instead of the task picture.
+
+local NOISE = "ui\\ui_noise" -- the taskboard's own "no portrait" texture
+
+local function server_icon(id)
+	local se = id and alife_object(id)
+	if not se then return nil end
+	-- not every server class has character_icon
+	local ok, icon = pcall(function() return se:character_icon() end)
+	if ok and icon and icon ~= "" then return icon end
+end
+
+-- cancel cards only: available ones already get the target face from the taskboard
+local function target_icon(task_info)
+	if not (task_info and task_info.is_cancel_task and task_info.category == "setup_bounty_task") then return nil end
+	local bounties = axr_task_manager and axr_task_manager.bounties_by_id
+	return bounties and server_icon(bounties[task_info.task_id])
+end
+
+local patched = false
+
+function on_game_start()
+	if patched then return end
+	if not (pda_taskboard_cards and pda_taskboard_cards.build_task_card) then
+		printf("[TROP] PDA Taskboard Redesign not found, nothing patched")
+		return
+	end
+
+	local build_task_card = pda_taskboard_cards.build_task_card
+	pda_taskboard_cards.build_task_card = function(task_info, ...)
+		local card = build_task_card(task_info, ...)
+		if card then
+			if card.npc_icon == NOISE then
+				card.npc_icon = server_icon(card.npc_id) or NOISE
+			end
+			card.icon = target_icon(task_info) or card.icon
+		end
+		return card
+	end
+	patched = true
+end

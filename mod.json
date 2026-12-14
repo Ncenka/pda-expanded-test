@@ -1,0 +1,16 @@
+{
+  "name": "HD PDA Icons Overhaul",
+  "version": "0.1.0",
+  "zip": "HD_PDA_Icons_Overhaul_by_Expand_{version}",
+  "versionFiles": [
+    "src/README_EN.txt",
+    "src/README_RU.txt",
+    "src/fomod/info.xml",
+    "src/fomod/ModuleConfig.xml",
+    "src/02 Quest item pictures/gamedata/scripts/zzz_quest_item_pictures.script",
+    "src/02 Quest item pictures/gamedata/scripts/zzz_quest_item_pictures_scope.script",
+    "src/03 Offline portraits fix/gamedata/scripts/trop_offline_portraits.script",
+    "src/04 Icon frames/gamedata/scripts/taskboard_icon_frames.script",
+    "src/05 Black and white targets/gamedata/scripts/taskboard_gray_targets.script"
+  ]
+}
