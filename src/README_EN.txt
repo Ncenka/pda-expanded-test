@@ -1,4 +1,4 @@
-HD PDA Icons Overhaul 0.6.0 by Expand
+HD PDA Icons Overhaul 0.7.0 by Expand
 
 Better pictures in the PDA. Pick the parts you want in the installer:
 - HD PDA icons and task pictures: sharper notification, achievement, money, item and task pictures.

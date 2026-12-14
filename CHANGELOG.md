@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- Quest item pictures: medicine, food, junk, backpacks and the rest of the requestable items have pictures now.
+- Item pictures redone: many more surfaces and lights, soft backgrounds, sharper models.
+- Mutant hides are shown as real pelts.
+
 ## 0.6.0
 
 - Quest item pictures: many more "bring item" quests show the requested item: all mutant parts and hides,
