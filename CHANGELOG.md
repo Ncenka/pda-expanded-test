@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- New installer option: larger NPC portraits in HUD PDA messages (from PDA Message Portrait Size), size slider in
+  MCM (1-3, default 2).
+
 ## 0.2.0
 
 - The kill target crosshair is its own installer option (it was part of the quest item pictures).

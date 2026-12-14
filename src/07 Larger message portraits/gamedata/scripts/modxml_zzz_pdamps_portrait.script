@@ -1,0 +1,39 @@
+-- HD PDA Icons Overhaul 0.3.0 by Expand: larger message portraits
+-- Scales the NPC portrait of HUD PDA messages. The message list clips everything left of its own edge, so the
+-- portrait cannot grow to the left: it keeps x and grows right and down, and the three text elements move right by
+-- the added width (their size and font are untouched).
+-- Named modxml_zzz_* so it runs after other mods that set this layout (DXML sorts by name).
+-- The scale is the MCM setting hpio/portrait_scale (hpio_mcm.script). The engine loads this XML anew for every message,
+-- so a changed setting applies to the next one.
+
+local FILES = {
+	[ [[ui\maingame_pda_msg.xml]] ]    = true,
+	[ [[ui\maingame_pda_msg_16.xml]] ] = true,
+	[ [[ui\maingame_pda_msg_21.xml]] ] = true,
+}
+
+local TEXTS = { "time_static", "caption_static", "msg_static" }
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		if not FILES[xml_file_name] then return end
+		local res = xml_obj:query("icon_static")
+		local el = res and res[1]
+		if not el then return end
+		local a = xml_obj:getElementAttr(el)
+		local w, h = tonumber(a and a.width), tonumber(a and a.height)
+		if not (w and h) then
+			printf("[HPIO] icon_static size missing in %s, left unchanged", xml_file_name)
+			return
+		end
+		local scale = hpio_mcm.get_portrait_scale()
+		local add = w * (scale - 1)
+		xml_obj:setElementAttr(el, {width = w * scale, height = h * scale})
+		for _, name in ipairs(TEXTS) do
+			local r = xml_obj:query(name)
+			local t = r and r[1]
+			local x = t and tonumber(xml_obj:getElementAttr(t).x)
+			if x then xml_obj:setElementAttr(t, {x = x + add}) end
+		end
+	end)
+end

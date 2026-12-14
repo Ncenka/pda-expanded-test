@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_hpio">
+		<text>HD PDA Icons Overhaul</text>
+	</string>
+	<string id="ui_mcm_hpio_title">
+		<text>HD PDA Icons Overhaul by Expand</text>
+	</string>
+	<string id="ui_mcm_hpio_portrait_scale">
+		<text>Message portrait size</text>
+	</string>
+	<string id="ui_mcm_hpio_portrait_scale_desc">
+		<text>Size of the NPC portrait in HUD PDA messages: 1 = original, 2 = twice as big. Applies to new messages.</text>
+	</string>
+</string_table>

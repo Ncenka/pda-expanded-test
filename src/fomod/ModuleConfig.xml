@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>HD PDA Icons Overhaul 0.2.0 by Expand</moduleName>
+  <moduleName>HD PDA Icons Overhaul 0.3.0 by Expand</moduleName>
   <requiredInstallFiles>
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
     <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
@@ -27,6 +27,15 @@
               <image path="fomod\images\quest_items.jpg" />
               <files>
                 <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
+              </files>
+              <typeDescriptor><type name="Recommended" /></typeDescriptor>
+            </plugin>
+            <plugin name="Larger PDA message portraits / Крупные портреты в сообщениях КПК">
+              <description>The NPC portrait in HUD PDA messages is bigger (twice by default), the text keeps its size. The size is a slider in MCM.
+
+Портрет NPC в сообщениях КПК на экране крупнее (по умолчанию вдвое), размер текста не меняется. Размер настраивается ползунком в MCM.</description>
+              <files>
+                <folder source="07 Larger message portraits\gamedata" destination="gamedata" priority="0" />
               </files>
               <typeDescriptor><type name="Recommended" /></typeDescriptor>
             </plugin>
