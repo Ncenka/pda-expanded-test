@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- New sniper picture for kill quests: a clean render of a stalker aiming, in place of the damaged old picture.
+
 ## 0.8.0
 
 - New installer option "Scanlines and softer colours" for the mod's icons, task and quest item pictures (off by default).
