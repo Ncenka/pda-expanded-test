@@ -44,6 +44,6 @@ regenerating there, copy the result into the option folder.
 
 ## Open items
 
-- Not tested in game (nor was the installer in MO2). Not tested before the merge either: offline portraits,
-  icon frames, quest pictures 0.3.x.
-- GitHub: public `expand0501/hd-pda-icons-overhaul`; no release yet.
+- 1.0.0 confirmed tested by Expand and released (2026-12-15).
+- After 1.0.0: 23 pictures of the 01 and 09 sheets fixed after Expand's notes (2026-12-16, generator `marked2.py` in the old mod); not released, not checked in game.
+- GitHub: public `expand0501/hd-pda-icons-overhaul`; stable release v1.0.0.
