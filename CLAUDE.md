@@ -11,7 +11,7 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
   `offline_portraits`, `frames`, `notify_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
-- Painted HD pictures only, no Clean style for now.
+- Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
 - **Fixed**: frame corner colours (`taskboard_icon_frames.script`).
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
@@ -22,9 +22,9 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 05 Black and white targets, 06 Kill target crosshair, 07 Larger message portraits,
 09 Scanline style (no MCM switch),
 08 NPC portraits fix (no MCM switch: a change needs a game restart; map tool in `mods/npc-portraits-fix`). Demo pictures: `tools/demo.py` (screenshot
-`tools/taskboard_shot.png`); the reticle texture: `tools/scope.py`. Code is maintained here; picture and texture generators and the art decisions stay in
-the old mod folders (`hd-pda-notification-icons`, `quest-item-pictures`, `taskboard-redesign-icon-frames`): after
-regenerating there, copy the result into the option folder.
+`tools/taskboard_shot.png`); the reticle texture: `tools/scope.py`. Code is maintained here. The generators of the 01 and 09 sheets (Blender renders, `compose.py`, `pack.py`, ...) are in `tools/` since 2026-12-16
+(`hd-pda-notification-icons` is retired and archived); `pack.py` writes into `src/01 HD pictures`. The generators of the 02 sheet and the frames stay in
+`quest-item-pictures` and `taskboard-redesign-icon-frames`: after regenerating there, copy the result into the option folder.
 
 ## Dependencies and conflicts
 
@@ -45,5 +45,12 @@ regenerating there, copy the result into the option folder.
 ## Open items
 
 - 1.0.0 confirmed tested by Expand and released (2026-12-15).
-- After 1.0.0: 23 pictures of the 01 and 09 sheets fixed after Expand's notes (2026-12-16, generator `marked2.py` in the old mod); not released, not checked in game.
+- After 1.0.0: 23 pictures of the 01 and 09 sheets fixed after Expand's notes (2026-12-16, generator `tools/marked2.py`); not released, not checked in game.
 - GitHub: public `expand0501/hd-pda-icons-overhaul`; stable release v1.0.0.
+- Other mods' windows that draw the vanilla picture ids unstretched would show them 3x too big. Not checked: a non-GAMMA mod redefining the same ids
+  (ours wins by file name unless its name sorts later); gamma-main and dev2 spot-checked, none redefine them.
+
+## More detail
+
+- `docs/notes.md`: art decisions of the 01 pictures (renders, composites, painted look, per-picture choices) and the full rebuild steps.
+- `docs/history.md`: changelog of the retired mod HD PDA Notification Icons (1.0.x-1.2.4).

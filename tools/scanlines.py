@@ -15,7 +15,7 @@ LINES = 43.5       # line pairs per picture height, as in KVMA (2 rows of an 87 
 GUTTER = 2         # repeated edge texels round every picture in the sheets
 
 # the DXT1 encoder of HD PDA Icons
-pack = open(os.path.join(SRC, '..', '..', 'hd-pda-notification-icons', 'tools', 'pack.py'), encoding='utf-8').read()
+pack = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pack.py'), encoding='utf-8').read()
 ns = {'np': np}
 exec(pack[pack.index('def bc1'):pack.index('if __name__')], ns)
 

@@ -2,7 +2,7 @@
 # The reticle of HD PDA Notification Icons' sniper picture (its tools/compose.py), coordinates on its 664 x 376
 # canvas, moved down so the aim point (tip of the top chevron) is in the middle of the task picture. solid white over a
 # soft shadow; the script sets the opacity (MCM, default 60 %). Texture: 2x the task icon (83 x 60 units).
-# The sniper task picture (hd-pda-notification-icons/tools/compose.py) bakes in this same texture at 60 %.
+# The sniper task picture (tools/compose.py) bakes in this same texture at 60 %.
 import os, sys
 from PIL import Image, ImageDraw, ImageFilter
 

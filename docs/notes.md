@@ -1,0 +1,59 @@
+# Notes: picture generators and art decisions
+
+Moved here from the retired mod `hd-pda-notification-icons` on 2026-12-16 (its tools are in `tools/`, its git history in the
+archive folder `D:\Claude Mods\hd-pda-notification-icons\retired-mod-folder-2026-12-16`). Paths below are relative to this mod; `pack.py` writes the Painted sheet
+and `zzzz_hdpni_icons.xml` straight into `src/01 HD pictures/gamedata`. After changing a sheet, run `tools/scanlines.py` (09).
+
+## Art decisions (from HD PDA Notification Icons)
+- No scripts, no MCM, no replaced files: one new sheet `textures/ui/ui_hdpni_icons.dds` and one description
+  `configs/ui/textures_descr/zzzz_hdpni_icons.xml` that redefines the vanilla texture ids. The engine loads every
+  `textures_descr/*.xml` (`MainMenu.cpp`) and the last definition of an id wins (`UITextureMaster.cpp`), hence `zzzz_`.
+- Covers the 83x47 ids of `ui_actor_newsmanager_icons` and `ui_icon_news_trx`, 9 achievement ids (121x121, square), 5
+  `ui_iconsTotal` ids and 41 task picture ids of `ui_npc_unique_4` / `ui_icons_mlr` (`tools/task_ids.json`, made by `tools/task_ids.py`
+  from the task ltx of vanilla and gamma-main; task icons of installed mods were not collected). Left out: `ui_inGame2_upgrade_unavailable` (not a picture), blank ids `ui_icon_news_deth` / `_all`,
+  the faction ids `ui_inGame3_ico_*` / `4_ico_*` themselves, Meeker and Griffith (portrait mods).
+- **One mip level on purpose**: with mips, `texture_lod` >= 2 halves the loaded size while the rects stay in full-size
+  pixels, so every icon would show the wrong area. Because of that the size is 3x (252x143), not 4x: less aliasing at 1080p.
+- Achievement and faction pictures are cut from the larger versions the game has (121x121, 127x56). No corner brackets or frames
+  on any picture (Expand, 2026-12-13, 1.2.0: our frame mod draws its own); the originals' frames are inpainted or cropped (`lib.py`).
+
+- 25 item ids too blurry to upscale are Blender renders of vanilla Anomaly models on game textures (`tools/render_items.py`,
+  scene per picture; `SAME` in `tools/sheet.py` = ids that share one). Same subject as the original where a model exists;
+  changed: Radiotechnika (radio, wire, boards), leatherman (the game's model is the closed pouch), PDA (Anomaly's model).
+- The renders get a painted look in `tools/style.py` (2D): background moved towards the colours of the original's border (`TINT` in `sheet.py`), item in
+  its own hue with strokes and dark contours (Expand's request 2026-12-13: closer to the original pictures).
+- Each item scene has its own background surface, a game texture close to what the original shows (Expand's request
+  2026-12-13); only money, case and PDA pictures share one between their ids.
+- Suit pictures: actor models frozen in the game motion `cut_scene_idle_0` (crossed arms, Expand's pick 2026-12-13).
+- 33 pictures Expand marked as bad (2026-12-13) are not upscales any more: `tools/render_people.py` (cut-out renders of characters,
+  Mi-24, bloodsucker, hill) + `tools/compose.py` (backgrounds from game pictures, larger versions of the subject, level maps, all per id).
+  `sheet.py` takes `render/comp/<id>.png` first. Recognizable faces matter most: use the character's own model, painted look kept light
+  (`art()` in `compose.py`: strokes, contours, colours towards the original; a quarter of the unpainted picture stays. Expand's request 2026-12-13).
+  Vano and Flint have no model in Anomaly (their `ui_actor_portrets` pictures, half upscaler, half plain). The drone has no model: built in the script.
+  Who is who was matched by eye (Uncle Yar in `Zamanchiviy_biznes`, Garik in `Razgovor_s_glazu_na_glaz` are the least sure).
+- **One style only** (Painted). The old mod also had a Clean style (unpainted, `--clean`); removed on 2026-12-16 with its code. Its sheet and code are in the archive `D:\Claude Mods\hd-pda-notification-icons\retired-mod-folder-2026-12-16`.
+- 23 task pictures Expand crossed out in 1.2.1 were made anew in 1.2.2: game models (`render_people.py`, `render_items.py`) or larger
+  game pictures; signs, outlines and arrows are drawn after the painting (`TOP` in `compose.py`). The originals' pseudo-text and
+  green status dots are dropped on them.
+- `Odin_vistrel` (sniper task): own render, hooded stalker in a half mask, standing, no weapon (Expand, 2026-12-15), painted, with the
+  kill-target overlay reticle of HD PDA Icons Overhaul drawn after the painting.
+- "ГРЕХ" on the Absolver picture is drawn with a font in `compose.py`.
+- Names on the Freedom, Duty, Monolith, Army and Renegades patches are drawn with fonts in `tools/patches.py` (Expand's request
+  2026-12-13: readable text); the first two and Renegades take the emblem from `act_faction_badges_tfw*.dds` (textures_act).
+  Freedom reads "ВОЛЯ" as on the game's own patch (Expand's pick).
+
+- Touch-ups after Expand's 12 notes on the Overhaul 1.0.0 sheet (2026-12-16; he wants the old pictures kept and only the marked flaw fixed, not rebuilt): `tools/marked2.py` draws over the old picture
+  (`base()` = old compose / item render / upscale): two straight steel bars crossing at the vault door's hub, leaflet and trunk-ring lines on the palms, compass cards drawn on the dial plane (homography `dial_H`, in perspective; the papers' compass gets a clean face and needle), seams between the
+  tools of the Swiss knife, bushes and grass on the hill, the old housing block behind the target silhouette carried on from its own straight lower floors with a broken edge, the word centred on the Sin patch. Supplied by Expand and used as they are
+  (`<work>/given`): Otryad_Skat, Evakuatsiya, PD_WishfulThinking, the 12 patches (light painted look). Sakharov = the model of `yan_stalker_sakharov` (`render_people.py`, `sakharov_task`).
+  Not confirmed: the red "12" on his sheet stands on `ui_icons_face_controller4`, not on the patches.
+
+## Rebuild
+Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` (textures_ui.db0) and `external/realesrgan`.
+1. `python tools/prep.py`  2. in the work folder: `realesrgan-ncnn-vulkan.exe -i in -o out -n realesrgan-x4plus -s 4 -m <models>`
+3. Item renders: `external/blender/blender.exe --background --python tools/render_items.py -- <picture name>`, one per run;
+   then once with the name `masks` (item silhouettes, light run; names after it = only those). `python tools/stamp.py` first for `bar_darklab_documents`.
+   Needs `external/unpacked/anomaly` (meshes (only `meshes/monsters`), meshes_weapons/dynamics/actors, textures, textures_actors/concrete/metal/stone/weapons dbs).
+   Keep the denoiser off (Expand says the PC crashes are fixed, 2026-12-13).
+4. Marked pictures: `blender.exe --background --python tools/render_people.py -- <names>` (dict `S`, several per run), then `python tools/compose.py [id part]`; faction patches: `python tools/patches.py [id part]`; 2026-12-16 touch-ups: `python tools/marked2.py` (needs `render/masks/swiss_knife.png`).
+5. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets), then `python tools/scanlines.py`.
