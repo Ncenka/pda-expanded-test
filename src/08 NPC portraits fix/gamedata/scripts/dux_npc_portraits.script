@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 0.8.2 by Expand: NPC portraits fix
+-- HD PDA Icons Overhaul 1.0.0 by Expand: NPC portraits fix
 -- NPC profiles that use a faction emblem as their portrait (ui_inGame3_ico_*, Dux's Innemurable Characters Kit)
 -- get the closest existing portrait of the same faction instead.
 --

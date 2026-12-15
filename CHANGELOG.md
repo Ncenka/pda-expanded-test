@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- First public release. Same content as 0.8.2.
+
 ## 0.8.2
 
 - Sniper picture of kill quests: a hooded stalker with a masked mouth, standing without a weapon.
