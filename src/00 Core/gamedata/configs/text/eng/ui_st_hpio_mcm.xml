@@ -36,11 +36,17 @@
 	<string id="ui_mcm_hpio_notify_frames_desc">
 		<text>Frames around the icons of HUD PDA notifications. Applies to new notifications.</text>
 	</string>
+	<string id="ui_mcm_hpio_pda_frames">
+		<text>Frames on contacts and articles</text>
+	</string>
+	<string id="ui_mcm_hpio_pda_frames_desc">
+		<text>Frames around the portraits in the PDA Contacts tab and the pictures in the Encyclopedia. Applies when the contacts are refreshed or an article is selected.</text>
+	</string>
 	<string id="ui_mcm_hpio_brightness">
 		<text>Frame brightness</text>
 	</string>
 	<string id="ui_mcm_hpio_brightness_desc">
-		<text>Brightness of the frame line, on task cards and notifications. Higher is brighter.</text>
+		<text>Brightness of the frame line, on task cards, notifications, contacts and articles. Higher is brighter.</text>
 	</string>
 	<string id="ui_mcm_hpio_gray_targets">
 		<text>Black and white kill targets</text>

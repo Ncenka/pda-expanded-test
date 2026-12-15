@@ -8,11 +8,14 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 - 09 Scanline style: KVMA-like scanlines and saturation .65 baked into copies of the 01 and 02 sheets (`tools/scanlines.py`,
   run again after either sheet changes). The sniper picture's reticle is the 06 overlay texture at 60 % (Expand, 2026-12-15).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
-  `offline_portraits`, `frames`, `notify_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
+  `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
 - **Fixed**: frame corner colours (`taskboard_icon_frames.script`).
+- 04 also frames the Contacts portraits (NPC frame) and Encyclopedia pictures (double line; achievement articles: notches at two
+  opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. Leaderboard,
+  achievement and message-history pictures are built by the engine from XML templates (no hook for a frame): not framed.
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
 

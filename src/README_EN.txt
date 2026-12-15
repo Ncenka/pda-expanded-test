@@ -1,4 +1,4 @@
-HD PDA Icons Overhaul 1.0.1 by Expand
+HD PDA Icons Overhaul 1.0.2 by Expand
 
 Better pictures in the PDA. Pick the parts you want in the installer:
 - HD PDA icons and task pictures: sharper notification, achievement, money, item and task pictures.
@@ -11,7 +11,7 @@ Better pictures in the PDA. Pick the parts you want in the installer:
 
 Add-ons for PDA Taskboard Redesign (not part of base GAMMA):
 - Portraits for offline quest givers fix.
-- Icon frames on task cards and HUD PDA notifications (the notification frames work without the Redesign).
+- Icon frames on task cards and HUD PDA notifications (the notification frames work without the Redesign), on the portraits of the PDA Contacts tab and on the pictures of the Encyclopedia.
 - Black and white kill targets (DirectX 10/11).
 - Kill target crosshair over the target's face.
 

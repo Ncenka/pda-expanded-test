@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>HD PDA Icons Overhaul 1.0.1 by Expand</moduleName>
+  <moduleName>HD PDA Icons Overhaul 1.0.2 by Expand</moduleName>
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
@@ -81,9 +81,9 @@ NPC из Dux's Innemurable Characters Kit, у которых вместо пор
               <typeDescriptor><type name="Recommended" /></typeDescriptor>
             </plugin>
             <plugin name="Icon frames / Рамки для картинок">
-              <description>A thin frame with a bevelled corner around portraits and task pictures on task cards and around HUD PDA notification icons. The notification frames work without PDA Taskboard Redesign.
+              <description>A thin frame with a bevelled corner around portraits and task pictures on task cards and around HUD PDA notification icons, on the portraits of the PDA Contacts tab and on the Encyclopedia pictures. The notification, contacts and Encyclopedia frames work without PDA Taskboard Redesign.
 
-Тонкая рамка со скошенным углом вокруг портретов и картинок на карточках заданий и вокруг значков уведомлений КПК. Рамки уведомлений работают и без PDA Taskboard Redesign.</description>
+Тонкая рамка со скошенным углом вокруг портретов и картинок на карточках заданий и вокруг значков уведомлений КПК, на портретах вкладки КПК «Контакты» и на картинках справочника. Эти рамки работают и без PDA Taskboard Redesign.</description>
               <image path="fomod\images\frames.jpg" />
               <files>
                 <folder source="04 Icon frames\gamedata" destination="gamedata" priority="0" />

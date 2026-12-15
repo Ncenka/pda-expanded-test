@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 1.0.1 by Expand: MCM page and settings
+-- HD PDA Icons Overhaul 1.0.2 by Expand: MCM page and settings
 -- Installed with every choice. The page shows only the settings of the parts installed (by their scripts).
 
 local defaults = {
@@ -7,6 +7,7 @@ local defaults = {
 	offline_portraits = true,
 	frames = true,
 	notify_frames = true,
+	pda_frames = true,
 	brightness = 140,
 	gray_targets = true,
 	crosshair = true,
@@ -38,6 +39,7 @@ function on_mcm_load()
 	if taskboard_icon_frames then
 		add(check("frames"))
 		add(check("notify_frames"))
+		add(check("pda_frames"))
 		add(track("brightness", 60, 220, 5))
 	end
 	if taskboard_gray_targets then add(check("gray_targets")) end

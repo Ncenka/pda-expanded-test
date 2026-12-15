@@ -36,11 +36,17 @@
 	<string id="ui_mcm_hpio_notify_frames_desc">
 		<text>Рамки вокруг значков уведомлений КПК на экране. Действует на новые уведомления.</text>
 	</string>
+	<string id="ui_mcm_hpio_pda_frames">
+		<text>Рамки у контактов и статей</text>
+	</string>
+	<string id="ui_mcm_hpio_pda_frames_desc">
+		<text>Рамки вокруг портретов на вкладке КПК «Контакты» и картинок в справочнике. Действуют после обновления контактов или выбора статьи.</text>
+	</string>
 	<string id="ui_mcm_hpio_brightness">
 		<text>Яркость рамок</text>
 	</string>
 	<string id="ui_mcm_hpio_brightness_desc">
-		<text>Яркость линии рамки на карточках заданий и в уведомлениях. Чем больше, тем ярче.</text>
+		<text>Яркость линии рамки на карточках заданий, в уведомлениях, у контактов и статей. Чем больше, тем ярче.</text>
 	</string>
 	<string id="ui_mcm_hpio_gray_targets">
 		<text>Чёрно-белые цели</text>

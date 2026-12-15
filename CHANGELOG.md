@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Icon frames (part 4) also on the portraits of the PDA Contacts tab and on the Encyclopedia pictures: a double line, and notches at two opposite corners on achievement articles. New MCM option "Frames on contacts and articles".
+- Not framed: leaderboard, achievements and message-history pictures (built by the engine, no way to attach a frame).
+
 ## 1.0.1
 
 - 23 pictures of the HD pictures and Scanline style sheets redrawn after player notes.
