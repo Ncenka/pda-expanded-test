@@ -14,8 +14,9 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
 - **Fixed**: frame corner colours (`taskboard_icon_frames.script`).
 - 04 also frames the Contacts portraits (NPC frame) and Encyclopedia pictures (double line; achievement articles: notches at two
-  opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. Leaderboard,
-  achievement and message-history pictures are built by the engine from XML templates (no hook for a frame): not framed.
+  opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. The statistics tab of our `soc-style-pda` (leaderboard: NPC frame, achievements: notched ring) is framed too
+  (2026-12-16, wraps `socpda_stats_tab:InitControls/OnOpen`; not tested in game). The engine's own Statistics tab and the
+  message history are built from XML: not framed.
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
 

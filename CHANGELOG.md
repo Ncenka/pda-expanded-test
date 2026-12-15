@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Icon frames (part 4) also on the Statistics tab of SoC style PDA: the leaderboard portraits get the NPC frame, the achievement pictures the notched ring. Follows the MCM option "Frames on contacts and articles". Needs SoC style PDA (the engine's own Statistics tab stays unframed).
+- Not framed: message-history pictures (built by the engine, no way to attach a frame).
+
 ## 1.0.2
 
 - Icon frames (part 4) also on the portraits of the PDA Contacts tab and on the Encyclopedia pictures: a double line, and notches at two opposite corners on achievement articles. New MCM option "Frames on contacts and articles".

@@ -1,12 +1,12 @@
--- HD PDA Icons Overhaul 1.0.2 by Expand: icon frames
+-- HD PDA Icons Overhaul 1.0.3 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
 -- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and
 -- task_list_element:RefreshCard; it does nothing with other taskboard versions, the notification part works without it.
 -- The PDA part frames the portraits of the Contacts tab (wraps pda_contacts_tab:Reset; the frame statics are children of
 -- each portrait) and the picture of an Encyclopedia article (wraps pda_encyclopedia_tab:SelectArticle): a double line
--- for ordinary pictures, notches at two opposite corners for achievement articles. The other PDA pictures (leaderboard,
--- achievements, message history) are built by the engine from the XML template with no way to attach anything.
+-- for ordinary pictures, notches at two opposite corners for achievement articles. The Statistics tab of our soc-style-pda (leaderboard, achievements) is framed too; message history
+-- is built by the engine from the XML template with no way to attach anything.
 -- Runs only when the task list is rebuilt, a task variant is switched, a notification appears, the contacts are
 -- refreshed or an article is selected, never per frame.
 
@@ -208,6 +208,56 @@ local function frame_article(tab)
 	end
 end
 
+-- Statistics tab of "SoC style PDA statistic window" (our own mod builds its lists in script): the leaderboard portraits
+-- get the NPC frame like Contacts, the achievement pictures the notched ring like Encyclopedia achievements. The frames
+-- are created once with the tab; every opening shows, hides and tints them by the current settings. The engine's own
+-- Statistics tab (the SoC tab switched off) builds its lists from XML and stays unframed.
+local function frame_stats_init(tab)
+	if type(tab.ach) ~= "table" or type(tab.coc) ~= "table" or not tab.xml then return end
+	load_xml()
+	local set = { npc = {}, rings = {} }
+	for _, t in ipairs(tab.coc) do
+		local icon = t.icon
+		if icon then
+			local w, h = icon:GetWidth(), icon:GetHeight()
+			set.npc[#set.npc + 1] = {
+				add_static(icon, "ui\\tbif_npc_corner", GetARGB(255, 255, 255, 255), 0, 0, w, h),
+				add_static(icon, "ui\\tbif_npc_line", GetARGB(255, 255, 255, 255), 0, 0, w, h),
+			}
+		end
+	end
+	for _, a in ipairs(tab.ach) do
+		if a.item then
+			-- the picture static is created by the tab itself; a second, empty one from the same XML node gives its place
+			local geo = tab.xml:InitStatic("achievements_itm:icon", a.item)
+			local ring = new_ring(geo)
+			for _, s in ipairs(ring.fills) do s:SetTextureColor(color(PANEL_COLOR)) end
+			set.rings[#set.rings + 1] = { ring = ring, geo = geo }
+		end
+	end
+	tab.hpio_stats = set
+end
+
+local function frame_stats_open(tab)
+	local set = tab.hpio_stats
+	if not set then return end
+	local on = pda_frames_on()
+	local line, corner = line_color(), color(PANEL_COLOR)
+	for _, f in ipairs(set.npc) do
+		f[1]:Show(on)
+		f[2]:Show(on)
+		f[1]:SetTextureColor(corner)
+		f[2]:SetTextureColor(line)
+	end
+	for _, r in ipairs(set.rings) do
+		if on then
+			place_ring(r.ring, 0, 0, r.geo:GetWidth(), r.geo:GetHeight(), true, true, line)
+		else
+			hide_ring(r.ring)
+		end
+	end
+end
+
 -- Wraps cls[method]: the original first with all arguments, all its results returned, then ours.
 local function wrap(cls, method, after)
 	local orig = cls[method]
@@ -256,6 +306,12 @@ local function install()
 
 	wrap_tab("ui_pda_contacts_tab", "pda_contacts_tab", "Reset", frame_contacts)
 	wrap_tab("ui_pda_encyclopedia_tab", "pda_encyclopedia_tab", "SelectArticle", frame_article)
+
+	-- optional: only when SoC style PDA is installed (its script exists)
+	if getFS():exist("$game_scripts$", "socpda_stats_tab.script") then
+		wrap_tab("socpda_stats_tab", "socpda_stats_tab", "InitControls", frame_stats_init)
+		wrap_tab("socpda_stats_tab", "socpda_stats_tab", "OnOpen", frame_stats_open)
+	end
 
 	local m = ui_pda_taskboard_tab
 	if not (type(m) == "table" and m.pda_taskboard_tab and m.task_list_element) then
