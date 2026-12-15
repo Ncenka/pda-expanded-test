@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- 23 pictures of the HD pictures and Scanline style sheets redrawn after player notes.
+
 ## 1.0.0
 
 - First public release. Same content as 0.8.2.

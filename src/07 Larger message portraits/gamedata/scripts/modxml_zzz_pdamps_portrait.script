@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 1.0.0 by Expand: larger message portraits
+-- HD PDA Icons Overhaul 1.0.1 by Expand: larger message portraits
 -- Scales the NPC portrait of HUD PDA messages. The message list clips everything left of its own edge, so the
 -- portrait cannot grow to the left: it keeps x and grows right and down, and the three text elements move right by
 -- the added width (their size and font are untouched).
