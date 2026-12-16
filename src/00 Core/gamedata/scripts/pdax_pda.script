@@ -1,9 +1,10 @@
--- PDA Expanded 2.1.1 by Expand: small changes to the PDA itself
--- 1. MCM hpio/esc_lowers_pda: the first Esc lowers a 3D PDA that has the cursor, the second puts it away.
+-- PDA Expanded 2.1.2 by Expand: small changes to the PDA itself
+-- 1. MCM hpio/esc_lowers_pda: the first press of Esc or the PDA key lowers a 3D PDA that has the cursor, the second
+-- puts it away. Each such press with the PDA up logs its state.
 -- 2. Relations tab: the button that switches between words and numbers has no caption.
 
 local TAG = "[PDAX]"
-local PDA_SLOT = 14
+local PDA_SLOTS = { [8] = true, [14] = true } -- PDA_SLOT, and the slot of the 3D PDA items
 
 -- The engine has no script call that lowers the PDA, so the key the player would use is pressed for them
 -- (CPda::Action): kWPN_RELOAD with the simple PDA controls, kWPN_FUNC without them. Both also turn the cursor off.
@@ -11,7 +12,7 @@ local function lower(menu)
 	local bind = get_console_cmd(1, "g_simple_pda") and key_bindings.kWPN_RELOAD or key_bindings.kWPN_FUNC
 	local key = bind_to_dik(bind)
 	if not key or key == 0 or dik_to_bind(key) ~= bind then
-		return false -- not bound: Esc works as usual
+		return false -- not bound: the key works as usual
 	end
 	level.press_action(key)
 	level.release_action(key)
@@ -19,18 +20,24 @@ local function lower(menu)
 end
 
 local function on_before_key_press(_, bind, _, flags)
-	if bind ~= key_bindings.kQUIT or flags.ret_value == false then
+	if (bind ~= key_bindings.kQUIT and bind ~= key_bindings.kACTIVE_JOBS) or flags.ret_value == false then
 		return
 	end
-	if not (hpio_mcm.get("esc_lowers_pda") and db.actor and db.actor:active_slot() == PDA_SLOT and get_console_cmd(1, "g_3d_pda")) then
+	if not (hpio_mcm.get("esc_lowers_pda") and db.actor) then
 		return
 	end
 	local menu = ActorMenu.get_pda_menu()
-	if not (menu and menu:IsShown() and menu:IsEnabled()) then
+	if not (menu and menu:IsShown()) then
+		return
+	end
+	local slot, is_3d, has_cursor = db.actor:active_slot(), get_console_cmd(1, "g_3d_pda"), menu:IsEnabled()
+	printf("%s PDA key: slot=%s 3d=%s cursor=%s", TAG, tostring(slot), tostring(is_3d), tostring(has_cursor))
+	if not (PDA_SLOTS[slot] and is_3d and has_cursor) then
 		return
 	end
 	-- press_action runs this callback again with the same flags table: ret_value is set after it
 	local lowered = lower(menu)
+	printf("%s PDA lowered=%s", TAG, tostring(lowered))
 	flags.ret_value = not lowered
 end
 

@@ -67,8 +67,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - **Fixed**: frame corner colours (`taskboard_icon_frames.script`).
 - 04 also frames the Contacts portraits (NPC frame) and Encyclopedia pictures (double line; achievement articles: notches at two
   opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. The statistics tab of our `soc-style-pda` (leaderboard: NPC frame, achievements: notched ring) is framed too
-  (2026-12-16, wraps `socpda_stats_tab:InitControls/OnOpen`; not tested in game). The engine's own Statistics tab and the
-  message history are built from XML: not framed.
+  (2026-12-16, wraps `socpda_stats_tab:InitControls/OnOpen`; not tested in game). The engine's own Statistics tab is built from XML: not framed. Message history: `modxml_zzz_hpio_log_frames.script`
+  adds the notification frame as `auto_static` children of the picture node (DXML; MCM `pda_frames`, applies after a load).
 - 04 also frames the task cards of PDA My Tasks (`ui_pda_map_tasks`, wraps `pda_map_tasks_row:Fill`; MCM `frames`), and 03's idea applies there: a squad giver gets its first member's portrait (`offline_portraits`). Not tested in game (2026-12-16).
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.

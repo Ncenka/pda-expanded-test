@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.2
+
+Not tested in game.
+
+- Icon frames (part 4) also on the pictures of the PDA message history (Messages tab), with the option "Frames on contacts, articles and messages".
+- Better Tasklist shows the quest item and mutant pictures (part 2) instead of the task's stock picture. A task without a picture shows the full-size compass instead of the game's tiny
+  default one.
+- The PDA key lowers a 3D PDA first, like Esc. Each such press with the PDA up logs its state (`[PDAX]`).
+- Relations: the view button is now a "Show numbers" checkbox; the auto-update label of the companions is no longer cut off.
+
 ## 2.1.1
 
 Not tested in game.

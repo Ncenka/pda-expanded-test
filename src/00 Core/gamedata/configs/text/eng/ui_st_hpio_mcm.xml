@@ -37,10 +37,10 @@
 		<text>Frames around the icons of HUD PDA notifications. Applies to new notifications.</text>
 	</string>
 	<string id="ui_mcm_hpio_pda_frames">
-		<text>Frames on contacts and articles</text>
+		<text>Frames on contacts, articles and messages</text>
 	</string>
 	<string id="ui_mcm_hpio_pda_frames_desc">
-		<text>Frames around the portraits in the PDA Contacts tab and the pictures in the Encyclopedia. Applies when the contacts are refreshed or an article is selected.</text>
+		<text>Frames around the portraits in the PDA Contacts tab and the pictures in the Encyclopedia, and in the message history. Contacts and articles change when refreshed or selected, the message history after loading a save.</text>
 	</string>
 	<string id="ui_mcm_hpio_brightness">
 		<text>Frame brightness</text>
@@ -67,9 +67,9 @@
 		<text>How close you can zoom the PDA map: higher = closer. The unmodded game uses 6. Applies after a game restart.</text>
 	</string>
 	<string id="ui_mcm_hpio_esc_lowers_pda">
-		<text>Esc lowers the PDA first</text>
+		<text>Esc and PDA key lower the PDA first</text>
 	</string>
 	<string id="ui_mcm_hpio_esc_lowers_pda_desc">
-		<text>While you use the 3D PDA, the first Esc lowers it so you can walk, the second puts it away. When off, the first Esc puts it away.</text>
+		<text>The first press of Esc or the PDA key lowers the 3D PDA, the second puts it away.</text>
 	</string>
 </string_table>

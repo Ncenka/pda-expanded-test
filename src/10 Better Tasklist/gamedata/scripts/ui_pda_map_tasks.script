@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.1.1 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.1.2 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -1379,8 +1379,14 @@ function pda_map_tasks_row:Fill(task)
 	self.giver_icon:InitTexture(giver_icon or "ui\\ui_noise")
 	self.giver_info:SetText(giver_str or tr("st_pmap_giver_none"))
 
-	-- Task icon, target location, time since taken
-	local icon = t:get_icon_name() or obj.icon
+	-- Task icon, target location, time since taken. The Lua task's icon first: quest picture mods replace it there, the
+	-- engine task keeps the one from the task's ltx.
+	local icon = obj.get_icon_name and obj:get_icon_name() or t:get_icon_name() or obj.icon
+	-- A task without an icon gets the engine's 42x37 default, blurry at this size: show the full-size compass picture.
+	if icon == "ui_pda2_mtask_overlay" then
+		icon = "ui_inGame2_kompas"
+	end
+	self.icon_texture = icon
 	self.task_icon:InitTexture((icon and icon ~= "") and icon or "ui\\ui_noise")
 
 	local meta = get_target_info(obj.current_target)

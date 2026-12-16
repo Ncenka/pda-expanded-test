@@ -1,6 +1,6 @@
 {
   "name": "PDA Expanded",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "zip": "PDA_Expanded_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -12,6 +12,7 @@
     "src/02 Quest item pictures/gamedata/scripts/zzz_quest_item_pictures.script",
     "src/03 Offline portraits fix/gamedata/scripts/trop_offline_portraits.script",
     "src/04 Icon frames/gamedata/scripts/taskboard_icon_frames.script",
+    "src/04 Icon frames/gamedata/scripts/modxml_zzz_hpio_log_frames.script",
     "src/05 Black and white targets/gamedata/scripts/taskboard_gray_targets.script",
     "src/06 Kill target crosshair/gamedata/scripts/zzz_quest_item_pictures_scope.script",
     "src/07 Larger message portraits/gamedata/scripts/modxml_zzz_pdamps_portrait.script",

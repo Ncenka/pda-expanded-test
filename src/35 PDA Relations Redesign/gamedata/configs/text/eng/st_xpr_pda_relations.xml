@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="us-ascii"?>
 <string_table>
-	<string id="st_xpr_rel_mode_marks">
-		<text>View: symbols</text>
-	</string>
-	<string id="st_xpr_rel_mode_numbers">
-		<text>View: numbers</text>
+	<string id="st_xpr_rel_numbers">
+		<text>Show numbers</text>
 	</string>
 	<string id="st_xpr_rel_enemy">
 		<text>Enemy</text>

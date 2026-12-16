@@ -1,4 +1,4 @@
-PDA Expanded 2.1.1 by Expand
+PDA Expanded 2.1.2 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -17,7 +17,7 @@ One mod for the PDA. Pick the parts in the installer:
   DirectX 10/11. The global map comes in two sizes: Sharp 8192x16384 (64 MB of video memory) or Light 4096x8192 (16 MB).
 - HD PDA pictures: icons, task pictures, quest items, larger message portraits, NPC portraits fix.
 - Patches for Fatal Error 1.7.9.6, and a glow fix that needs the mod Living Devices v1.6.
-- With the 3D PDA the first Esc lowers the PDA so you can walk, the second puts it away (switch in MCM).
+- With the 3D PDA the first press of Esc or the PDA key lowers the PDA so you can walk, the second puts it away (switch in MCM).
 - The RF receiver app is in the app launcher of Fatal Error (Mod App Creator). Without a launcher the PDA has no RF
   receiver and the Radio tab stays as it is; the handheld receiver always works.
 

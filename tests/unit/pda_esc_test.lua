@@ -1,12 +1,12 @@
 local T = require("harness")
 
 -- keys: 1 = Esc, 2 = reload; the fake engine runs the callback again for a pressed key, as level_input does
-local function setup(reload_key, setting, enabled)
+local function setup(reload_key, setting, enabled, bind)
 	local callbacks, pressed, flags = {}, {}, {}
 	local menu = { on = enabled, IsShown = function() return true end, IsEnabled = function(self) return self.on end }
 	T.load_script("../../00 Core/gamedata/scripts/pdax_pda", {
 		hpio_mcm = { get = function() return setting end },
-		key_bindings = { kQUIT = 10, kWPN_RELOAD = 11, kWPN_FUNC = 12 },
+		key_bindings = { kQUIT = 10, kACTIVE_JOBS = 13, kWPN_RELOAD = 11, kWPN_FUNC = 12 },
 		get_console_cmd = function() return true end,
 		bind_to_dik = function() return reload_key end,
 		dik_to_bind = function(key) return key == 2 and 11 or 0 end,
@@ -26,7 +26,7 @@ local function setup(reload_key, setting, enabled)
 	}).on_game_start()
 	return function()
 		flags.ret_value = true
-		callbacks.on_before_key_press(1, 10, false, flags)
+		callbacks.on_before_key_press(1, bind or 10, false, flags)
 		return flags.ret_value, #pressed
 	end
 end
@@ -39,6 +39,12 @@ T.test("first Esc lowers the PDA and is eaten, the second reaches the game", fun
 	passed, presses = esc()
 	T.eq(passed, true)
 	T.eq(presses, 1)
+end)
+
+T.test("the PDA key lowers the PDA the same way", function()
+	local key = setup(2, true, true, 13)
+	T.eq((key()), false)
+	T.eq((key()), true)
 end)
 
 T.test("Esc works as usual with the option off or the key not bound", function()

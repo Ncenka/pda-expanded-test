@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.1 by Expand: icon frames
+-- PDA Expanded 2.1.2 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
 -- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and
@@ -6,7 +6,7 @@
 -- The PDA part frames the portraits of the Contacts tab (wraps pda_contacts_tab:Reset; the frame statics are children of
 -- each portrait) and the picture of an Encyclopedia article (wraps pda_encyclopedia_tab:SelectArticle): a double line
 -- for ordinary pictures, notches at two opposite corners for achievement articles. The Statistics tab of our soc-style-pda (leaderboard, achievements) is framed too; message history
--- is built by the engine from the XML template with no way to attach anything.
+-- is framed through its XML template by modxml_zzz_hpio_log_frames.script.
 -- Runs only when the task list is rebuilt, a task variant is switched, a notification appears, the contacts are
 -- refreshed or an article is selected, never per frame.
 
@@ -288,8 +288,7 @@ local function frame_my_task(row, task)
 	if row.hpio_framed then return end
 	row.hpio_framed = true
 	-- cut the black outline of an 83x47 game picture, as trim_picture does for the taskboard
-	local t = task and task.game_task
-	local texture = t and t:get_icon_name() or task and task.obj and task.obj.icon
+	local texture = row.icon_texture
 	if row.task_icon and type(texture) == "string" and not texture:find("\\", 1, true) then
 		local r = row.task_icon:GetTextureRect()
 		local dx, dy = (r.x2 - r.x1) / 83, (r.y2 - r.y1) / 47

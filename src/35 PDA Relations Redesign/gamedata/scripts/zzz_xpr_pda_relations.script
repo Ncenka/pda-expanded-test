@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.1 by Expand: PDA Relations Redesign
+-- PDA Expanded 2.1.2 by Expand: PDA Relations Redesign
 -- Own layout for the PDA "Relations" tab. Only ui_pda_relations_tab.get_ui is replaced; the companion
 -- update and tooltips are the stock ones.
 
@@ -141,9 +141,10 @@ function xpr_pda_relations_tab:InitControls()
 	self.fill_head, self.fill_col, self.fill_row = fill(), fill(), fill()
 
 	text("txt_l", 40, 96, 250, game.translate_string("pda_relations_header"))
-	self.btn = xml:Init3tButton("btn_mode", self)
-	self:Register(self.btn, "btn_mode")
-	self:AddCallback("btn_mode", ui_events.BUTTON_CLICKED, self.on_mode, self)
+	self.btn = xml:InitCheck("mode_check", self)
+	self:Register(self.btn, "mode_check")
+	self:AddCallback("mode_check", ui_events.BUTTON_CLICKED, self.on_mode, self)
+	text("txt_l", 330, 96, 180, tr("numbers"))
 
 	local x = 530
 	for _, st in ipairs({ ENEMIES, NEUTRAL, FRIENDS }) do
@@ -218,6 +219,7 @@ function xpr_pda_relations_tab:InitControls()
 	self.no_companions = text("txt_c", 420, 625, 364, tr("no_companions"))
 	self.auto_chk = xml:InitCheck("auto_check", self)
 	self.auto_chk:SetCheck(false)
+	text("txt_r", 620, 547, 128, game.translate_string("pda_companions_auto"))
 
 	self.hint_wnd = utils_ui.UIHint(self)
 end
@@ -252,7 +254,7 @@ function xpr_pda_relations_tab:draw()
 	end
 	local sel = self.sel or me or 1
 
-	self.btn:TextControl():SetText(tr(self.numbers and "mode_numbers" or "mode_marks"))
+	self.btn:SetCheck(self.numbers and true or false)
 	local actor = alife():actor()
 	self.player_name:SetText(actor and actor:character_name() or "")
 
