@@ -2,6 +2,9 @@
 the Exclusion Zone. Works on a Lab strip of a map at global row y0, so strips join without seams."""
 import numpy as np, cv2
 
+STRENGTH = .5      # share of the weathered picture over the clean one (Expand: full was too much)
+
+
 def smooth01(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -91,4 +94,4 @@ def weather(l, y0, s, veg, keep=1):
     tall = (bush * near).astype(np.float32)
     shade = np.clip(np.roll(tall, (d, d), (0, 1)) - tall, 0, 1)
     out[..., 0] *= 1 - .45 * shade
-    return out
+    return l + (out - l) * STRENGTH

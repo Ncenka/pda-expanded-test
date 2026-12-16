@@ -1,4 +1,4 @@
--- PDA Expanded 2.0.2 by Expand: larger message portraits
+-- PDA Expanded 2.0.3 by Expand: larger message portraits
 -- Scales the NPC portrait of HUD PDA messages. The engine draws that picture in cover mode (it crops the picture to the
 -- box's shape), so the box keeps the shape of the 83x47 news pictures in pixels at any resolution: scaling changes
 -- the size, never the crop. The message list clips everything left of its own edge, so the

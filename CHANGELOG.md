@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.3
+
+Not tested in game.
+
+- HD Map: the abandoned look of roads and concrete is half as strong.
+
 ## 2.0.2
 
 Not tested in game.
