@@ -1,7 +1,7 @@
 -- MCM menu for PDA Expanded by Expand: Expanded PDA Statistic
 -- Defaults come from socpda_core.get_defaults() (also used when MCM is not installed).
 
-function on_mcm_load()
+function mcm_page()
 	local d = socpda_core.get_defaults()
 	return { id = "socpda", sh = false, gr = {
 		{ id = "socpda_general", sh = true, gr = {

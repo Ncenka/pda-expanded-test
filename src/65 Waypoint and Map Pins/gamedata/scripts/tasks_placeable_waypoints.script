@@ -6,7 +6,7 @@
     both from the right-click menu of the PDA map.
     LCtrl + right-click sets or moves the waypoint, LAlt + right-click adds or edits a pin.
 -- ===================================================================--]]
-script_version          = "2.1.2"
+script_version          = "2.1.3"
 release_date            = 20261216
 --[[======================================================================
     Original by Catspaw: "You may alter any part of this mod and do whatever
@@ -31,7 +31,7 @@ debug_dump  = false -- Dumps extremely noisy logging of player data like stored 
 local dl        = function(logtext, ...) utils_catspaw_common.dlog(tasks_placeable_waypoints, logtext, ...) end
 local vl        = function(logtext, ...) utils_catspaw_common.vlog(tasks_placeable_waypoints, logtext, ...) end
 local dotip     = function(tiptext, dur, src, beep, icon, snd) utils_catspaw_common.dotip(tiptext, dur, src or "PAW System", beep, icon or "ui_inGame2_Mesta_evakuatsii", snd) end
-local load_mcm  = function(p,d) return utils_catspaw_common.get_mcm_or_default_val("pawsys/"..(p or ""),d) end
+local load_mcm  = function(p,d) return utils_catspaw_common.get_mcm_or_default_val("pdax/pawsys/"..(p or ""),d) end
 local parse_colors      = function(s,c) return utils_catspaw_text.parse_color_tokens(s,nil,(c==nil) and true or c) end
 local get_time_elapsed  = utils_catspaw_common.get_time_elapsed
 local get_next_check    = utils_catspaw_common.get_next_tg_interval
@@ -1424,7 +1424,7 @@ function on_option_change()
     wp_clear_dist       = tonumber(load_mcm_default("wp_clear_dist")) or catsy_paw_mcm.defaults.wp_clear_dist
     enable_wp_proxcheck = wp_clear_dist > 0
     if ui_mcm and load_mcm_default("wipe_all") then
-        ui_mcm.set("pawsys/pawgen/wipe_all", false)
+        ui_mcm.set("pdax/pawsys/pawgen/wipe_all", false)
         dl("MCM: Wiping all pin data per player request")
         for _,label in pairs(map_labels) do
             label.box:Show(false)

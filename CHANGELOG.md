@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.3
+
+Not tested in game.
+
+- Crash without a log when Esc or the PDA key was pressed with the 3D PDA raised: those keys are no longer changed and put the PDA away at once, as in the unmodded game. Cause not proven:
+  2.1.2 pressed the reload key from inside the key event. To test again: raise the 3D PDA, press Esc; raise it, press the PDA key.
+- The aim key now lowers a raised 3D PDA, and raises it again as before. Not on the map tab, where the right click opens the map menu. The reload key must be bound. New MCM switch instead of the Esc one.
+- MCM: one entry, PDA Expanded, with a page for every installed part. Saved settings are taken over.
+- Relations: the legend is next to the header, "Show numbers" is at the right edge with its checkbox after the text.
+
 ## 2.1.2
 
 Not tested in game.

@@ -41,6 +41,6 @@ op = {
 	}
 }
 
-function on_mcm_load()
+function mcm_page()
     return op
 end

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
-	<string id="ui_mcm_menu_hpio">
+	<string id="ui_mcm_menu_pdax">
 		<text>PDA Expanded</text>
+	</string>
+	<string id="ui_mcm_menu_hpio">
+		<text>Общие</text>
 	</string>
 	<string id="ui_mcm_hpio_title">
 		<text>PDA Expanded от Expand</text>
@@ -66,10 +69,10 @@
 	<string id="ui_mcm_hpio_map_zoom_desc">
 		<text>Насколько близко можно приблизить карту КПК: больше - ближе. В обычной игре 6. Действует после перезапуска игры.</text>
 	</string>
-	<string id="ui_mcm_hpio_esc_lowers_pda">
-		<text>Esc и клавиша КПК сначала опускают КПК</text>
+	<string id="ui_mcm_hpio_aim_lowers_pda">
+		<text>Клавиша прицеливания опускает КПК</text>
 	</string>
-	<string id="ui_mcm_hpio_esc_lowers_pda_desc">
-		<text>Первое нажатие Esc или клавиши КПК опускает 3D КПК, второе убирает его.</text>
+	<string id="ui_mcm_hpio_aim_lowers_pda_desc">
+		<text>Когда 3D КПК поднят к лицу, клавиша прицеливания опускает его в положение покоя, а ещё одно нажатие снова поднимает. На карте правая кнопка мыши по-прежнему открывает меню карты. Esc и клавиша КПК сразу убирают КПК. Клавиша перезарядки должна быть назначена.</text>
 	</string>
 </string_table>

@@ -1,5 +1,5 @@
 --[[
-	PDA Expanded 2.1.2 by Expand: Expanded PDA Statistic
+	PDA Expanded 2.1.3 by Expand: Expanded PDA Statistic
 	Shadow of Chernobyl PDA features for Anomaly / G.A.M.M.A.:
 	- death counter of the player (survives save loading),
 	- detailed kill statistics (mutants by kind, people by faction and rank),
@@ -17,7 +17,7 @@
 --]]
 
 local TAG      = "[SoCPDA]"
-local MCM_ID   = "socpda"
+local MCM_ID   = "pdax/socpda"
 local DATA_KEY = "socpda"
 local DATA_VER = 8
 local STARTUP_LEVEL = "fake_start"

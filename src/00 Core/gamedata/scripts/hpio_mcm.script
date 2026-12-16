@@ -1,8 +1,9 @@
--- PDA Expanded 2.1.2 by Expand: MCM page and settings
--- Installed with every choice. The page shows only the settings of the parts installed (by their scripts).
+-- PDA Expanded 2.1.3 by Expand: MCM page and settings
+-- Installed with every choice. One MCM entry, "pdax", holds the pages of every installed part. A part's *_mcm.script
+-- builds its page in mcm_page() and has no on_mcm_load of its own.
 
 local defaults = {
-	esc_lowers_pda = true,
+	aim_lowers_pda = true,
 	map_zoom = 27,
 	portrait_scale = 2,
 	quest_pictures = true,
@@ -16,7 +17,7 @@ local defaults = {
 }
 
 function get(key)
-	local v = ui_mcm and ui_mcm.get("hpio/" .. key)
+	local v = ui_mcm and ui_mcm.get("pdax/hpio/" .. key)
 	if v == nil then return defaults[key] end
 	return v
 end
@@ -29,12 +30,12 @@ local function track(id, min, max, step, prec)
 	return { id = id, type = "track", val = 2, min = min, max = max, step = step, prec = prec, def = defaults[id] }
 end
 
-function on_mcm_load()
+local function general_page()
 	local gr = { { id = "title", type = "title", text = "ui_mcm_hpio_title" } }
 	local function add(option)
 		gr[#gr + 1] = option
 	end
-	add(check("esc_lowers_pda"))
+	add(check("aim_lowers_pda"))
 	if pdax_map_zoom then
 		pdax_map_zoom.register()
 		add(track("map_zoom", 6, 30, 1))
@@ -53,4 +54,53 @@ function on_mcm_load()
 		add(track("crosshair_opacity", 20, 100, 5))
 	end
 	return { id = "hpio", sh = true, gr = gr }
+end
+
+-- scripts with the pages of the other parts, in menu order
+local PAGES = {
+	"pda_map_tasks_mcm", "pda_taskboard_mcm", "taskboard_text_fit_mcm", "socpda_mcm", "expand_pda_notes_mcm",
+	"pda_notif_sounds_mcm", "catsy_paw_mcm", "mac_mcm",
+}
+
+-- Up to 2.1.2 every part had its own MCM entry: option path and string ids had no "pdax".
+-- Strings keep those ids (hint); a value saved under the old path is copied once to the new one.
+local function adopt(group, old_path)
+	local config, copied = axr_main.config, false
+	for _, item in ipairs(group.gr) do
+		local old = old_path .. "/" .. item.id
+		if item.gr then
+			copied = adopt(item, old) or copied
+		else
+			if not (item.text or item.hint) then
+				item.hint = old:gsub("/", "_")
+			end
+			if item.val and config:r_value("mcm", "pdax/" .. old, item.val) == nil then
+				local value = config:r_value("mcm", old, item.val)
+				if value ~= nil then
+					config:w_value("mcm", "pdax/" .. old, value)
+					copied = true
+				end
+			end
+		end
+	end
+	return copied
+end
+
+function on_mcm_load()
+	local root = { id = "pdax", gr = { general_page() } }
+	for _, name in ipairs(PAGES) do
+		local script = _G[name]
+		-- without our part this can be another mod's script, which shows its own entry
+		if script and script.mcm_page then
+			root.gr[#root.gr + 1] = script.mcm_page()
+		end
+	end
+	local copied = false
+	for _, page in ipairs(root.gr) do
+		copied = adopt(page, page.id) or copied
+	end
+	if copied then
+		axr_main.config:save()
+	end
+	return root
 end

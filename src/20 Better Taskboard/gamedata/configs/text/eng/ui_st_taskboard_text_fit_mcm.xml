@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- PDA Expanded 2.1.2 by Expand: Better Taskboard, text fit -->
+<!-- PDA Expanded 2.1.3 by Expand: Better Taskboard, text fit -->
 <string_table>
 	<string id="ui_mcm_menu_taskboard_text_fit">
 		<text>Better Taskboard: text fit</text>
@@ -48,10 +48,10 @@
 	<string id="ui_mcm_taskboard_text_fit_long_name_desc">
 		<text>What to do when the name and faction still do not fit. Shorten the name: the name stays on one line and is cut with "...". Hide the faction: the faction line is left out so the full name can use two lines.</text>
 	</string>
-	<string id="taskboard_text_fit_long_name_lst_shorten">
+	<string id="pdax_taskboard_text_fit_long_name_lst_shorten">
 		<text>Shorten the name</text>
 	</string>
-	<string id="taskboard_text_fit_long_name_lst_hide_faction">
+	<string id="pdax_taskboard_text_fit_long_name_lst_hide_faction">
 		<text>Hide the faction</text>
 	</string>
 

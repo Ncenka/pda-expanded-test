@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.2 by Expand: Better Taskboard, cancel list details and popup size
+-- PDA Expanded 2.1.3 by Expand: Better Taskboard, cancel list details and popup size
 -- Patch for "PDA Taskboard Redesign" (pda_taskboard / ui_pda_taskboard_tab):
 -- 1) the "Cancel tasks" list shows what the task is about (fetch: item, count and how many you carry;
 --    bounty and delivery: target name, faction, location, delivery item), like the main task list does;

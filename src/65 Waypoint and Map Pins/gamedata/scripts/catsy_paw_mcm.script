@@ -1,5 +1,5 @@
 -- Waypoint and Map Pins (stripped from Catspaw's Personal Adjustable Waypoint): MCM page
--- The menu id "pawsys" is the original's, so values a player saved there still apply.
+-- The page id "pawsys" is the original's, so values a player saved there are taken over (hpio_mcm).
 
 defaults = {
     wp_clear_dist = 5,
@@ -8,7 +8,7 @@ defaults = {
     debuglogs     = false,
 }
 
-function on_mcm_load()
+function mcm_page()
     return { id = "pawsys", gr = {
         { id = "pawgen", sh = true, gr = {
             { id = "wp_clear_dist", type = "track", val = 2, min = 0, max = 50, step = 1, def = defaults.wp_clear_dist },

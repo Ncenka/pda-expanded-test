@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.2 by Expand: PDA Notes, settings
+-- PDA Expanded 2.1.3 by Expand: PDA Notes, settings
 
 defaults = {
 	hotkey = DIK_keys.DIK_HOME,
@@ -11,7 +11,7 @@ defaults = {
 function get(key)
 	local v
 	if ui_mcm then
-		v = ui_mcm.get("expand_pda_notes/" .. key)
+		v = ui_mcm.get("pdax/expand_pda_notes/" .. key)
 	end
 	if v == nil then
 		v = defaults[key]
@@ -22,11 +22,11 @@ end
 -- Without MCM the value lasts until the notes are opened again
 function set(key, value)
 	if ui_mcm then
-		ui_mcm.set("expand_pda_notes/" .. key, value)
+		ui_mcm.set("pdax/expand_pda_notes/" .. key, value)
 	end
 end
 
-function on_mcm_load()
+function mcm_page()
 	return {
 		id = "expand_pda_notes",
 		sh = true,

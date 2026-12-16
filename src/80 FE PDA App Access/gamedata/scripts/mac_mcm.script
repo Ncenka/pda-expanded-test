@@ -53,7 +53,7 @@ PDA_APPS = {
 LAUNCHER_KEY = DIK_keys.DIK_RCONTROL
 local big_icons
 
-function on_mcm_load()
+function mcm_page()
 	options = {
 		id = "pda_apps", sh = true, gr= {
 			{ id = "launcher_key", type = "key_bind", val = 2, def = DIK_keys.DIK_RCONTROL},
@@ -64,8 +64,8 @@ function on_mcm_load()
 end
 
 function on_option_change()
-	LAUNCHER_KEY = ui_mcm.get("pda_apps/launcher_key")
-    big_icons = ui_mcm.get("pda_apps/big_icons")
+	LAUNCHER_KEY = ui_mcm.get("pdax/pda_apps/launcher_key")
+    big_icons = ui_mcm.get("pdax/pda_apps/big_icons")
 end
 
 ----------------------------------------------------------------------------------------------------

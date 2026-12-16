@@ -38,7 +38,7 @@
 	<txt_wrap x="0" y="0" width="70" height="34" complex_mode="1">
 		<text font="letterica16" align="l" r="190" g="192" b="190"/>
 	</txt_wrap>
-	<mode_check x="300" y="89" width="30" height="30" stretch="1">
+	<mode_check x="752" y="89" width="30" height="30" stretch="1">
 		<texture>ui_inGame2_checkbox</texture>
 	</mode_check>
 	<auto_check x="752" y="540" width="30" height="30" stretch="1">

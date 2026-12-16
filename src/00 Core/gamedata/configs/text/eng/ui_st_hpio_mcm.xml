@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
-	<string id="ui_mcm_menu_hpio">
+	<string id="ui_mcm_menu_pdax">
 		<text>PDA Expanded</text>
+	</string>
+	<string id="ui_mcm_menu_hpio">
+		<text>General</text>
 	</string>
 	<string id="ui_mcm_hpio_title">
 		<text>PDA Expanded by Expand</text>
@@ -66,10 +69,10 @@
 	<string id="ui_mcm_hpio_map_zoom_desc">
 		<text>How close you can zoom the PDA map: higher = closer. The unmodded game uses 6. Applies after a game restart.</text>
 	</string>
-	<string id="ui_mcm_hpio_esc_lowers_pda">
-		<text>Esc and PDA key lower the PDA first</text>
+	<string id="ui_mcm_hpio_aim_lowers_pda">
+		<text>Aim key lowers the PDA</text>
 	</string>
-	<string id="ui_mcm_hpio_esc_lowers_pda_desc">
-		<text>The first press of Esc or the PDA key lowers the 3D PDA, the second puts it away.</text>
+	<string id="ui_mcm_hpio_aim_lowers_pda_desc">
+		<text>With the 3D PDA raised to your face, the aim key lowers it to the resting position, and raises it again. On the map the right mouse button keeps opening the map menu. Esc and the PDA key put the PDA away at once. Needs the reload key to be bound.</text>
 	</string>
 </string_table>

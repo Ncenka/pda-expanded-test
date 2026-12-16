@@ -1,4 +1,4 @@
-PDA Expanded 2.1.2 by Expand
+PDA Expanded 2.1.3 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -17,7 +17,7 @@ One mod for the PDA. Pick the parts in the installer:
   DirectX 10/11. The global map comes in two sizes: Sharp 8192x16384 (64 MB of video memory) or Light 4096x8192 (16 MB).
 - HD PDA pictures: icons, task pictures, quest items, larger message portraits, NPC portraits fix.
 - Patches for Fatal Error 1.7.9.6, and a glow fix that needs the mod Living Devices v1.6.
-- With the 3D PDA the first press of Esc or the PDA key lowers the PDA so you can walk, the second puts it away (switch in MCM).
+- With the 3D PDA raised to your face the aim key lowers it so you can walk, and raises it again (switch in MCM; not on the map tab, where the right click opens the map menu).
 - The RF receiver app is in the app launcher of Fatal Error (Mod App Creator). Without a launcher the PDA has no RF
   receiver and the Radio tab stays as it is; the handheld receiver always works.
 
@@ -31,7 +31,7 @@ PDA Relations Redesign, Waypoint and Map Pins, Advanced map scale in the PDA, IL
 Say Yes on the Fatal Error page only if you use Fatal Error: without it the game will not work.
 
 SETTINGS (MCM)
-PDA Expanded (Esc, map zoom, pictures, frames), Better Tasklist, Better Taskboard, Better Taskboard: text fit,
+One entry, PDA Expanded, with a page for every installed part: General (aim key, map zoom, pictures, frames), Better Tasklist, Better Taskboard, Better Taskboard: text fit,
 Expanded PDA Statistic, PDA Notes, Expanded Notification Sounds, Personal Adjustable Waypoint. Settings of the replaced mods are kept.
 Map zoom works after a game restart. Your own sounds: gamedata/sounds/pda_notif_sounds/custom_1.ogg to custom_15.ogg.
 Do not paste text into PDA Notes with Ctrl+V.

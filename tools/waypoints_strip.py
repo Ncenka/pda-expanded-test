@@ -117,6 +117,7 @@ local snd_cycle_blip        = snd_path.."paw_blip"
 local snd_place_pin         = snd_path.."paw_pin"
 local use_ui_snd            = true
 """)
+d.sub('get_mcm_or_default_val("pawsys/"', 'get_mcm_or_default_val("pdax/pawsys/"')
 d.sub('local pawmenu_path          = "ui_mcm_pawsys_pawmenu_"\n')
 d.span("current_body_icon           = nil", 'local default_mapspot       = "paw_pin_redpush32"', "")
 d.sub('local smart_terrain_icon    = "paw_pin_magnifier32"\nlocal icon_pingspot         = "paw_ping_alpha50"\n')
@@ -302,7 +303,7 @@ function on_option_change()
     wp_clear_dist       = tonumber(load_mcm_default("wp_clear_dist")) or catsy_paw_mcm.defaults.wp_clear_dist
     enable_wp_proxcheck = wp_clear_dist > 0
     if ui_mcm and load_mcm_default("wipe_all") then
-        ui_mcm.set("pawsys/pawgen/wipe_all", false)
+        ui_mcm.set("pdax/pawsys/pawgen/wipe_all", false)
         dl("MCM: Wiping all pin data per player request")
         for _,label in pairs(map_labels) do
             label.box:Show(false)

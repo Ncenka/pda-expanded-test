@@ -1,6 +1,6 @@
 -- MCM menu for Taskboard Redesign Text Fit by Expand
 -- Defaults must match DEFAULTS in taskboard_text_fit.script (used when MCM is not installed).
-function on_mcm_load()
+function mcm_page()
 	local hdr_clr = {255, 200, 200, 200}
 	return {
 		id = "taskboard_text_fit", sh = true, gr = {

@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.1.2 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.1.3 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -27,7 +27,7 @@ local function debug_enabled()
 	if not mcm then
 		return false
 	end
-	local ok, v = pcall(mcm.get, "pda_map_tasks/debug_log")
+	local ok, v = pcall(mcm.get, "pdax/pda_map_tasks/debug_log")
 	return ok and v == true
 end
 
@@ -107,7 +107,7 @@ local defaults = {
 
 local function get_config(key)
 	if ui_mcm then
-		local v = ui_mcm.get("pda_map_tasks/" .. key)
+		local v = ui_mcm.get("pdax/pda_map_tasks/" .. key)
 		if v ~= nil then
 			return v
 		end

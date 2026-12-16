@@ -13,7 +13,7 @@ local function debug_enabled()
 	if not mcm then
 		return false
 	end
-	local ok, v = pcall(mcm.get, "pda_map_tasks/debug_log")
+	local ok, v = pcall(mcm.get, "pdax/pda_map_tasks/debug_log")
 	return ok and v == true
 end
 

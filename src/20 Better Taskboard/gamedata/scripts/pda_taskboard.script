@@ -110,7 +110,7 @@ function load_settings()
 
 	if ui_mcm then
 		for k, default_value in pairs(config) do
-			local value = ui_mcm.get("pda_taskboard/" .. k)
+			local value = ui_mcm.get("pdax/pda_taskboard/" .. k)
 			-- Keep defaults when a newly added option/key was not written to MCM yet.
 			-- This prevents the taskboard hotkey from becoming nil after option list changes.
 			if value ~= nil then
