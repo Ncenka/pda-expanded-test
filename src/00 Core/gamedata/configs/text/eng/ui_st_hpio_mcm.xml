@@ -48,12 +48,6 @@
 	<string id="ui_mcm_hpio_brightness_desc">
 		<text>Brightness of the frame line, on task cards, notifications, contacts and articles. Higher is brighter.</text>
 	</string>
-	<string id="ui_mcm_hpio_gray_targets">
-		<text>Black and white kill targets</text>
-	</string>
-	<string id="ui_mcm_hpio_gray_targets_desc">
-		<text>The picture of a kill target on task cards is black and white. DirectX 10/11 only.</text>
-	</string>
 	<string id="ui_mcm_hpio_crosshair">
 		<text>Kill target crosshair</text>
 	</string>
@@ -71,5 +65,11 @@
 	</string>
 	<string id="ui_mcm_hpio_map_zoom_desc">
 		<text>How close you can zoom the PDA map: higher = closer. The unmodded game uses 6. Applies after a game restart.</text>
+	</string>
+	<string id="ui_mcm_hpio_esc_lowers_pda">
+		<text>Esc lowers the PDA first</text>
+	</string>
+	<string id="ui_mcm_hpio_esc_lowers_pda_desc">
+		<text>While you use the 3D PDA, the first Esc lowers it so you can walk, the second puts it away. When off, the first Esc puts it away.</text>
 	</string>
 </string_table>

@@ -1,0 +1,59 @@
+-- PDA Expanded 2.0.1 by Expand: small changes to the PDA itself
+-- 1. MCM hpio/esc_lowers_pda: the first Esc lowers a 3D PDA that has the cursor, the second puts it away.
+-- 2. Relations tab: the button that switches between words and numbers has no caption.
+
+local TAG = "[PDAX]"
+local PDA_SLOT = 14
+
+-- The engine has no script call that lowers the PDA, so the key the player would use is pressed for them
+-- (CPda::Action): kWPN_RELOAD with the simple PDA controls, kWPN_FUNC without them. Both also turn the cursor off.
+local function lower(menu)
+	local bind = get_console_cmd(1, "g_simple_pda") and key_bindings.kWPN_RELOAD or key_bindings.kWPN_FUNC
+	local key = bind_to_dik(bind)
+	if not key or key == 0 or dik_to_bind(key) ~= bind then
+		return false -- not bound: Esc works as usual
+	end
+	level.press_action(key)
+	level.release_action(key)
+	return not menu:IsEnabled()
+end
+
+local function on_before_key_press(_, bind, _, flags)
+	if bind ~= key_bindings.kQUIT or flags.ret_value == false then
+		return
+	end
+	if not (hpio_mcm.get("esc_lowers_pda") and db.actor and db.actor:active_slot() == PDA_SLOT and get_console_cmd(1, "g_3d_pda")) then
+		return
+	end
+	local menu = ActorMenu.get_pda_menu()
+	if not (menu and menu:IsShown() and menu:IsEnabled()) then
+		return
+	end
+	-- press_action runs this callback again with the same flags table: ret_value is set after it
+	local lowered = lower(menu)
+	flags.ret_value = not lowered
+end
+
+local function patch_relations()
+	local class_table = ui_pda_relations_tab and ui_pda_relations_tab.pda_relations_tab
+	if not (class_table and class_table.InitControls and class_table.btn_to_text) then
+		printf("! %s the Relations tab has changed, its button keeps the caption", TAG)
+		return
+	end
+	local function without_caption(method)
+		local original = class_table[method]
+		class_table[method] = function(self, ...)
+			original(self, ...)
+			if self.btn then
+				self.btn:TextControl():SetText("")
+			end
+		end
+	end
+	without_caption("InitControls")
+	without_caption("btn_to_text")
+end
+
+function on_game_start()
+	patch_relations()
+	RegisterScriptCallback("on_before_key_press", on_before_key_press)
+end

@@ -4,12 +4,13 @@ Pictures with words are made once per installer language (_en / _ru)."""
 import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+Image.MAX_IMAGE_PIXELS = None
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(SRC, 'fomod', 'images')
 GAMMA = 'F:/GAMMA/mods'
-FE = GAMMA + '/fatal-error-1796test/gamedata/textures/ui/'
 BG, PANEL, LINE = (24, 27, 28), (34, 38, 40), (84, 92, 94)
 TEXT, DIM, GREEN, AMBER, RED = (222, 226, 224), (150, 158, 158), (120, 200, 110), (226, 178, 70), (214, 84, 72)
 W, H = 1000, 600
@@ -175,7 +176,8 @@ MAPS = SRC + '/70 HD Map/gamedata/textures/map/'
 
 
 def zoom(l, r):
-    m = dds(MAPS + 'map_l05_bar.dds').convert('RGB')
+    m = Image.new('RGBA', (2048, 4096), (0, 0, 0, 255))
+    m.alpha_composite(dds(MAPS + 'map_l05_bar.dds'))
     cx, cy = m.width // 2, m.height // 2
     big = m.width // 3
     small = big * 6 // 27
@@ -186,13 +188,16 @@ def zoom(l, r):
          r('Limit 6 (unmodded game)', 'Предел 6 (обычная игра)'), r('Limit 27 (default here)', 'Предел 27 (по умолчанию)'), 'zoom_' + l)
 
 
+OLD = GAMMA + '/358- Global Map Rework - DeadEnvoy/gamedata/textures/'
+
+
 def hdmap(l, r):
-    old = dds(GAMMA + '/358- Global Map Rework - DeadEnvoy/gamedata/textures/map/map_l07_military.dds').convert('RGB')
+    old = dds(OLD + 'map/map_l07_military.dds').convert('RGB')
     new = dds(MAPS + 'map_l07_military.dds').convert('RGB')
 
     def cut(m):
-        return m.crop((int(m.width * .38), int(m.height * .44), int(m.width * .62), int(m.height * .44) + int(m.width * .24)))
-    pair(r('HD Map: default GAMMA levels', 'HD Map: обычные локации GAMMA'), cut(old), cut(new),
+        return m.crop((int(m.width * .34), int(m.height * .48), int(m.width * .48), int(m.height * .62)))
+    pair(r('HD Map for default GAMMA', 'HD Map для обычной GAMMA'), cut(old), cut(new),
          r('GAMMA map', 'Карта GAMMA'), 'HD Map', 'hdmap_' + l)
     red = dds(GAMMA + '/S.T.A.L.K.E.R. Anomaly Redux X Meadow update 1.6 PBR2/gamedata/textures/map/map_y04_pole.dds')
     hd = dds(SRC + '/71 HD Map Redux X Meadow/gamedata/textures/map/map_y04_pole.dds')
@@ -203,6 +208,15 @@ def hdmap(l, r):
         return base.convert('RGB').crop((int(m.width * .56), int(m.height * .26), int(m.width * .68), int(m.height * .38)))
     pair(r('HD Map: the Meadow from Redux X Meadow', 'HD Map: Поляна из Redux X Meadow'), mid(red), mid(hd),
          r("The level mod's own map", 'Карта из мода локации'), 'HD Map', 'hdmap_meadow_' + l)
+
+
+def global_map(l, r):
+    def cut(folder):
+        m = Image.open(SRC + '/' + folder + '/gamedata/textures/ui/ui_global_map.dds')
+        x, y, s = int(m.width * .445), int(m.height * .597), int(m.width * .03)
+        return m.crop((x, y, x + s, y + s)).convert('RGB')
+    pair(r('Global map, zoomed in', 'Общая карта, приближение'), cut('73 HD Map Light global map'), cut('72 HD Map Sharp global map'),
+         r('Light: 4096x8192, 16 MB', 'Лёгкая: 4096x8192, 16 МБ'), r('Sharp: 8192x16384, 64 MB', 'Чёткая: 8192x16384, 64 МБ'), 'global_map_' + l)
 
 
 def offline(l, r):
@@ -267,33 +281,6 @@ def tiers(l, r):
     save(im, 'tiers_limit_' + l)
 
 
-def tile(icon):
-    t = Image.new('RGBA', (460, 450), (70, 80, 84, 255))
-    t.alpha_composite(icon.resize((330, 330), Image.LANCZOS), (65, 60))
-    return t
-
-
-def quarter(sheet):
-    return sheet.crop((0, 0, sheet.width // 2, sheet.height // 2))
-
-
-def launcher(l, r):
-    before, after = r('Before', 'Было'), r('After', 'Стало')
-    s = dds(FE + 'settings.dds')
-    pair(r('BIOS icon without frame', 'Иконка BIOS без рамки'), tile(s.crop((0, 0, 256, 256))), tile(s.crop((4, 4, 252, 252))), before, after, 'bios_' + l)
-    new = dds(SRC + '/99 FE Transparent Task Board Icon/gamedata/textures/ui/taskboard_app.dds')
-    pair(r('Task Board icon without black background', 'Иконка доски заданий без чёрного фона'),
-         tile(quarter(dds(FE + 'taskboard_app.dds'))), tile(quarter(new)), before, after, 'taskboard_icon_' + l)
-
-
-def almanac(l, r):
-    sheet = dds(GAMMA + '/ArtefactAlmanac-1.0.0/gamedata/textures/ui/almanac_app.dds')
-    old = sheet.crop((0, 0, 256, 256))
-    # the tint of expand_fe_grey_almanac_icon.script
-    grey = Image.merge('RGBA', [c.point(lambda v: v * 84 // 255) for c in old.split()[:3]] + [old.getchannel('A')])
-    pair(r('Grey Almanac icon', 'Серая иконка альманаха'), tile(old), tile(grey), r('Before', 'Было'), r('After', 'Стало'), 'almanac_' + l)
-
-
 def resolution(l, r):
     for key, folder, px in (('hd', '81 FE 1x1 No Tier', 100), ('nonhd', '92 FE 1x1 No Tier Non-HD', 50)):
         sheet = dds(SRC + '/' + folder + '/gamedata/textures/ui/actor_items/expand_fe_pda_hd.dds')
@@ -328,6 +315,6 @@ if __name__ == '__main__':
     language()
     for lang in ('en', 'ru'):
         tr = (lambda en, ru: ru) if lang == 'ru' else (lambda en, ru: en)
-        for draw in (tasklist, statistic, notes, sounds, zoom, hdmap, offline, npcfix, portraits, choice, milspec, tiers,
-                     launcher, almanac, resolution, living):
+        for draw in (tasklist, statistic, notes, sounds, zoom, hdmap, global_map, offline, npcfix, portraits, choice, milspec, tiers, resolution,
+                     living):
             draw(lang, tr)

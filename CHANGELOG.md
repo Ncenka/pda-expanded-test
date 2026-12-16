@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.1
+
+Not tested in game.
+
+- HD Map: all level maps and the global map are rebuilt from GAMMA's maps (real ground texture), AI upscaled, in the colours and with the clouds of IL BetterMaps Grey. Limansk and Pripyat (l11) are twice as large as before. The Redux X Meadow map is redone from its 2048 source.
+- HD Map: the global map comes in two sizes, Sharp 8192x16384 (default) and Light 4096x8192.
+- PDA: the first Esc lowers the 3D PDA so you can walk, the second puts it away. MCM option "Esc lowers the PDA first", on by default.
+- Relations tab: the text next to the button is gone.
+- PDA Notes: launcher icon in the grey of the other icons; opacity slider (also in MCM); no X, "Press Esc to close" in its place.
+- RF receiver: the PDA has it only with an app launcher (Fatal Error, Mod App Creator). It no longer replaces the Radio tab, and a receiver left on in an old save stays off without the launcher.
+- Black and white kill targets are part of Better Taskboard; the MCM option is removed.
+- Installer: launcher icon fixes install by themselves, scanlines are on by default, clearer texts for HD Map, Fatal Error and Living Devices.
+
 ## 2.0.0
 
 HD PDA Icons Overhaul is now PDA Expanded. Not tested in game.

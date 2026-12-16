@@ -1,4 +1,4 @@
-PDA Expanded 2.0.0 by Expand
+PDA Expanded 2.0.1 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -6,12 +6,16 @@ One mod for the PDA. Pick the parts in the installer:
   from the PDA pays money in place of reward items. The whole reward comes in one message, rounded up to 50.
 - Better Taskboard: redesigned taskboard with task cards, portraits, frames and a list for cancelling tasks.
 - Expanded PDA Statistic: statistics like in Shadow of Chernobyl, deaths, read marks in the Encyclopedia.
-- PDA Notes: your own notes (Home key).
+- PDA Notes: your own notes (Home key, Esc closes). The window has an opacity slider.
 - Expanded Notification Sounds: sound and volume of every PDA notification.
 - Map Zoom: zoom the PDA map in closer, limit in MCM.
-- HD Map: grey maps in up to 4096 px, for GAMMA or for Redux X Meadow.
+- HD Map: grey maps in up to 4096 px, for default GAMMA or for Redux X Meadow, with GAMMA's ground detail. Needs
+  DirectX 10/11. The global map comes in two sizes: Sharp 8192x16384 (64 MB of video memory) or Light 4096x8192 (16 MB).
 - HD PDA pictures: icons, task pictures, quest items, larger message portraits, NPC portraits fix.
-- Patches for Fatal Error 1.7.9.6 and Living Devices v1.6.
+- Patches for Fatal Error 1.7.9.6, and a glow fix that needs the mod Living Devices v1.6.
+- With the 3D PDA the first Esc lowers the PDA so you can walk, the second puts it away (switch in MCM).
+- The RF receiver app is in the app launcher of Fatal Error (Mod App Creator). Without a launcher the PDA has no RF
+  receiver and the Radio tab stays as it is; the handheld receiver always works.
 
 INSTALL
 MO2: install the zip and put PDA Expanded below the taskboard mods, Fatal Error, Living Devices and Redux X Meadow.
@@ -22,7 +26,7 @@ Advanced map scale in the PDA, IL BetterMaps Grey, Meadow Grey PDA Map, Fatal Er
 Say Yes on the Fatal Error page only if you use Fatal Error: without it the game will not work.
 
 SETTINGS (MCM)
-PDA Expanded (map zoom, pictures, frames), Better Tasklist, Better Taskboard, Better Taskboard: text fit,
+PDA Expanded (Esc, map zoom, pictures, frames), Better Tasklist, Better Taskboard, Better Taskboard: text fit,
 Expanded PDA Statistic, PDA Notes, Expanded Notification Sounds. Settings of the replaced mods are kept.
 Map zoom works after a game restart. Your own sounds: gamedata/sounds/pda_notif_sounds/custom_1.ogg to custom_15.ogg.
 Do not paste text into PDA Notes with Ctrl+V.
@@ -32,6 +36,7 @@ Safe to add; notes and statistics of the replaced mods stay in the save. Removin
 removing it with a picture quest active has not been tested.
 
 CREDITS
-The authors of PDA My Tasks2, PDA Taskboard Redesign, IL BetterMaps Grey, Advanced map scale in the PDA and
+DeadEnvoy (Global Map Rework: the ground of the HD maps). The authors of PDA My Tasks2, PDA Taskboard Redesign,
+IL BetterMaps Grey, Advanced map scale in the PDA and
 S.T.A.L.K.E.R. Anomaly Redux X Meadow. iTheon and lizzardman (PDA Taskboard), Ncenka (Fatal Error),
-Erandis (Living Devices), Kos (GRIP tier badges). HD pictures: Real-ESRGAN and renders of Anomaly models.
+Erandis (Living Devices), Kos (GRIP tier badges). HD pictures and maps: Real-ESRGAN and renders of Anomaly models.

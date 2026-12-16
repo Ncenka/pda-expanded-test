@@ -64,10 +64,10 @@
 		<text>Select a note or create a new one.</text>
 	</string>
 	<string id="expn_ui_esc">
-		<text>Esc - close (press twice while typing)</text>
+		<text>Press Esc to close</text>
 	</string>
-	<string id="expn_ui_closed">
-		<text>Press Esc to return to the game.</text>
+	<string id="expn_ui_opacity">
+		<text>Opacity</text>
 	</string>
 	<string id="ui_mcm_menu_expand_pda_notes">
 		<text>PDA Notes</text>
@@ -79,7 +79,7 @@
 		<text>PDA Notes: open the notes window</text>
 	</string>
 	<string id="ui_mcm_expand_pda_notes_hotkey_desc">
-		<text>Opens the notes window over the game, inventory or PDA. Close it with Esc.</text>
+		<text>Opens the notes window over the game, inventory or PDA. Close it with Esc (press it twice while typing).</text>
 	</string>
 	<string id="ui_mcm_expand_pda_notes_mac_app">
 		<text>App in the PDA launcher</text>
@@ -98,5 +98,11 @@
 	</string>
 	<string id="ui_mcm_expand_pda_notes_pause_desc">
 		<text>When off, the Zone keeps running while you write and your character cannot move.</text>
+	</string>
+	<string id="ui_mcm_expand_pda_notes_opacity">
+		<text>Window opacity (%)</text>
+	</string>
+	<string id="ui_mcm_expand_pda_notes_opacity_desc">
+		<text>How solid the background of the notes window is; the text always stays solid. The slider in the window changes the same value.</text>
 	</string>
 </string_table>

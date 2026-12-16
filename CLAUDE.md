@@ -1,7 +1,7 @@
 # PDA Expanded
 
 Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). Continues HD PDA Icons Overhaul 1.0.5
-(git history included) as 2.0.0. Not tested in game.
+(git history included) since 2.0.0. Not tested in game.
 
 ## Decisions (Expand, 2026-12-16)
 
@@ -11,15 +11,23 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - Reward: only tasks turned in from the PDA. **MCM** `pda_map_tasks/compensation_percent` (40); **fixed**: one message,
   round up to 50 (`better_tasklist_reward.script`). No money = no message, no rounding. Money paid later by a timer is separate.
 - Map zoom: **MCM** `hpio/map_zoom` 6-30 (27).
-- HD Map: IL BetterMaps Grey set (default), or the same with our Meadow map for Redux X Meadow.
+- HD Map: ground detail of GAMMA's maps (358 DeadEnvoy), AI upscaled, colours and clouds of IL BetterMaps Grey (Expand disliked
+  IL's smeared ground). For default GAMMA, or with our Meadow map for Redux X Meadow. Global map in the installer: Sharp
+  8192x16384 (default) or Light 4096x8192, both BC1; level maps BC7 (DirectX 10/11).
+- Esc: first press lowers the 3D PDA, second puts it away. **MCM** `hpio/esc_lowers_pda` (on).
+- Notes: **MCM** `expand_pda_notes/opacity` 30-100 (100), backgrounds only, also a slider in the window. No X: the exes always
+  draw it in a title bar, so the window has none.
+- The RF receiver exists only with MAC (Fatal Error ships it); it never touches the Radio tab. MAC is not bundled, no page for it.
+- Always installed, no option: black and white targets (05, with 20), launcher icon fixes (99 always; 90 and 98 with Fatal Error: Yes).
+  Scanlines are on by default.
 - MCM ids, script names and save keys are those of the merged mods: settings and saves stay, and a leftover old mod is
   overridden instead of hooking twice. Only visible names changed.
 - 03-06, 09 and the tier limits: **fixed** by the installed option, switches in MCM as before.
 
 ## Parts (`src/<folder>/gamedata`)
 
-00 Core (always; `hpio_mcm`: the "PDA Expanded" MCM page), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
-30 Expanded PDA Statistic, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 70/71 HD Map, 80-99 Fatal Error,
+00 Core (always; `hpio_mcm`: the "PDA Expanded" MCM page; `pdax_pda`: Esc and the Relations button), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
+30 Expanded PDA Statistic, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 70-73 HD Map, 80-99 Fatal Error,
 100 Living Devices patch. Folder numbers are not the page order.
 
 - Installer: `tools/installer/make_fomod.py` writes `src/fomod/*.xml` (edit its table, never the XML) and must run again
@@ -34,14 +42,18 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `mod_game_pdax_map_zoom.ltx`; no runtime change of engine configs.
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
-- Tests: `tests/unit` (reward, map zoom).
+- Esc (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
+  through `level.press_action`; if the PDA keeps the cursor after that, Esc works as usual.
+- HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). Uses the small video model on purpose:
+  realesrgan-x4plus smears the ground. Notes icon: `tools/make_notes_icon.py`.
+- Tests: `tests/unit` (reward, map zoom, Esc).
 
 ### Pictures (01-09)
 
 - 09 Scanline style: KVMA-like scanlines and saturation .65 baked into copies of the 01 and 02 sheets (`tools/scanlines.py`,
   run again after either sheet changes). The sniper picture's reticle is the 06 overlay texture at 60 % (Expand, 2026-12-15).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
-  `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `gray_targets`, `crosshair` (all on), `portrait_scale` 1-3 (2),
+  `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
@@ -72,8 +84,9 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- Nothing of 2.0.0 is tested in game, the MO2 installer included.
-- The old repositories stay until 2.0.0 is tested; then move their `docs/` and generators (Meadow map, notes icon and strings, FE
+- Nothing of 2.0.0 and 2.0.1 is tested in game, the MO2 installer included. Esc was checked in the engine source only.
+- Publishing: no permission from DeadEnvoy (map source, new in 2.0.1) is recorded.
+- The old repositories stay until 2.0.0 is tested; then move their `docs/` and generators (notes strings, FE
   icons) here and archive them in `D:\Claude Mods\_retired-mods`. Until then part details: the `CLAUDE.md` of `soc-style-pda`, `pda-notes`,
   `pda-notification-sounds`, `taskboard-redesign-fixes`, `meadow-grey-pda-map`, `fatal-error-patches-and-improvements`.
 - No git remote: GitHub name and visibility are Expand's choice.

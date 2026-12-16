@@ -1,4 +1,4 @@
--- PDA Expanded 2.0.0 by Expand: black-and-white kill targets
+-- PDA Expanded 2.0.1 by Expand: black-and-white kill targets
 -- Shows the picture of a kill target on the task cards of "PDA Taskboard Redesign" in black and white
 -- (DirectX 10/11 only, shaders/r3/hud_tbif_gray). Wraps pda_taskboard_tab:DrawTaskList and
 -- task_list_element:RefreshCard; works with or without the icon frames, in either load order. Never per frame.
@@ -17,7 +17,7 @@ local installed, failed = false, false
 local function gray_picture(row)
 	local texture = row.current_task_icon
 	if not (row.icon and texture and row.card and row.card.category == TARGET_CATEGORY) then return end
-	if row.hpio_gray == texture or not (hpio_mcm and hpio_mcm.get("gray_targets")) then return end
+	if row.hpio_gray == texture then return end
 	row.hpio_gray = texture
 	-- InitTextureEx restores the full picture: keep the rect the icon frames may have cut.
 	-- Only a texture id has its own rect.

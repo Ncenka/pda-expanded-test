@@ -1,4 +1,4 @@
-PDA Expanded 2.0.0 by Expand
+PDA Expanded 2.0.1 by Expand
 Для S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 и новее.
 
 Один мод для КПК. Нужные части выбираются в установщике:
@@ -6,12 +6,16 @@ PDA Expanded 2.0.0 by Expand
   При сдаче из КПК вместо предметов выплачиваются деньги. Вся награда приходит одним сообщением и округляется вверх до 50.
 - Better Taskboard: переделанная доска заданий с карточками, портретами, рамками и списком для отмены заданий.
 - Expanded PDA Statistic: статистика, как в «Тени Чернобыля», счётчик смертей, отметки прочитанных статей справочника.
-- PDA Notes: ваши заметки (клавиша Home).
+- PDA Notes: ваши заметки (клавиша Home, закрыть - Esc). В окне есть ползунок непрозрачности.
 - Expanded Notification Sounds: звук и громкость каждого уведомления КПК.
 - Map Zoom: карту КПК можно приближать сильнее, предел настраивается в MCM.
-- HD Map: серые карты до 4096 px, для GAMMA или для Redux X Meadow.
+- HD Map: серые карты до 4096 px, для обычной GAMMA или для Redux X Meadow, с деталями местности из GAMMA. Нужен
+  DirectX 10/11. Общая карта бывает чёткая 8192x16384 (64 МБ видеопамяти) и лёгкая 4096x8192 (16 МБ).
 - HD картинки КПК: иконки, картинки заданий и предметов, крупные портреты в сообщениях, исправление портретов NPC.
-- Патчи для Fatal Error 1.7.9.6 и Living Devices v1.6.
+- Патчи для Fatal Error 1.7.9.6 и исправление свечения, для которого нужен мод Living Devices v1.6.
+- С 3D КПК первое нажатие Esc опускает КПК, и можно идти, второе убирает его (переключатель в MCM).
+- Радиоприёмник КПК находится в меню приложений Fatal Error (Mod App Creator). Без этого меню приёмника в КПК нет, а
+  вкладка «Радио» остаётся обычной; ручной приёмник работает всегда.
 
 УСТАНОВКА
 MO2: установите архив и поставьте PDA Expanded ниже модов на доску заданий, Fatal Error, Living Devices и Redux X Meadow.
@@ -22,7 +26,7 @@ Advanced map scale in the PDA, IL BetterMaps Grey, Meadow Grey PDA Map, Fatal Er
 На странице Fatal Error отвечайте «Да», только если он у вас установлен: без него игра не заработает.
 
 НАСТРОЙКИ (MCM)
-PDA Expanded (приближение карты, картинки, рамки), Better Tasklist, Better Taskboard, Better Taskboard: подгонка текста,
+PDA Expanded (Esc, приближение карты, картинки, рамки), Better Tasklist, Better Taskboard, Better Taskboard: подгонка текста,
 Expanded PDA Statistic, Заметки КПК, Expanded Notification Sounds. Настройки заменённых модов сохраняются.
 Приближение карты действует после перезапуска игры.
 Свои звуки: gamedata/sounds/pda_notif_sounds/custom_1.ogg ... custom_15.ogg.
@@ -33,6 +37,6 @@ Expanded PDA Statistic, Заметки КПК, Expanded Notification Sounds. Настройки зам
 теряются; удаление при активном задании с картинкой не проверялось.
 
 БЛАГОДАРНОСТИ
-Авторы PDA My Tasks2, PDA Taskboard Redesign, IL BetterMaps Grey, Advanced map scale in the PDA и
+DeadEnvoy (Global Map Rework: местность на HD картах). Авторы PDA My Tasks2, PDA Taskboard Redesign, IL BetterMaps Grey, Advanced map scale in the PDA и
 S.T.A.L.K.E.R. Anomaly Redux X Meadow. iTheon и lizzardman (PDA Taskboard), Ncenka (Fatal Error),
-Erandis (Living Devices), Kos (значки тиров из GRIP). HD картинки: Real-ESRGAN и рендеры моделей Anomaly.
+Erandis (Living Devices), Kos (значки тиров из GRIP). HD картинки и карты: Real-ESRGAN и рендеры моделей Anomaly.

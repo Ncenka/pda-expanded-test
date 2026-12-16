@@ -1,5 +1,5 @@
 <w>
-	<!-- PDA RF Tuner: the window of the Radio tab (eptRadio). Coordinates are in the space of the
+	<!-- PDA RF Tuner: the window of the launcher app (eptRfTuner). Coordinates are in the space of the
 	     PDA tab windows, the same as pda_radio.xml. frame_top (frame1 of pda_radio.xml) is the
 	     background of the tab buttons, the content goes below it, y 137..708:
 	     left x 28..462 - frequency and tuning, right x 468..792 - known frequencies -->

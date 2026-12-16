@@ -1,6 +1,6 @@
 {
   "name": "PDA Expanded",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "zip": "PDA_Expanded_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -8,6 +8,7 @@
     "src/fomod/info.xml",
     "src/fomod/ModuleConfig.xml",
     "src/00 Core/gamedata/scripts/hpio_mcm.script",
+    "src/00 Core/gamedata/scripts/pdax_pda.script",
     "src/02 Quest item pictures/gamedata/scripts/zzz_quest_item_pictures.script",
     "src/03 Offline portraits fix/gamedata/scripts/trop_offline_portraits.script",
     "src/04 Icon frames/gamedata/scripts/taskboard_icon_frames.script",

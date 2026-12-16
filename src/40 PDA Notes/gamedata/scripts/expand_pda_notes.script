@@ -1,4 +1,4 @@
--- PDA Expanded 2.0.0 by Expand: PDA Notes, note storage and the ImGui notes window
+-- PDA Expanded 2.0.1 by Expand: PDA Notes, note storage and the ImGui notes window
 --
 -- Lua cannot close the engine's ImGui overlay (modded exes MT-TEST_2026.11.27), so the
 -- hotkey only opens the window and the player closes it with Esc.
@@ -109,17 +109,17 @@ end
 ----------------------------------------------------------------------------------------------------
 
 local shown = false
-local closed_hint = false
 local paused_by_us = false
 local selected_note, selected_section
 local confirm_delete = false
 local focus_name = false
+local opacity = 100 -- percent, of the window and field backgrounds; the text stays solid
 local text = {}
 
 local function load_texts()
 	local ids = {
 		"title", "new_note", "new_section", "name", "section", "no_section", "text", "unnamed",
-		"delete_note", "delete_section", "delete_section_start", "delete_all", "confirm", "cancel", "empty", "esc", "closed",
+		"delete_note", "delete_section", "delete_section_start", "delete_all", "confirm", "cancel", "empty", "esc", "opacity",
 	}
 	for i = 1, #ids do
 		text[ids[i]] = to_utf8(game.translate_string("expn_ui_" .. ids[i]))
@@ -196,7 +196,6 @@ end
 
 local function hide()
 	shown = false
-	closed_hint = false
 	confirm_delete = false
 	release_pause()
 end
@@ -213,7 +212,7 @@ function open(note_id, new_note)
 		select_note(note_id)
 	end
 	shown = true
-	closed_hint = false
+	opacity = expand_pda_notes_mcm.get("opacity")
 	if expand_pda_notes_mcm.get("pause") and not device():is_paused() then
 		device():pause(true)
 		paused_by_us = true
@@ -229,17 +228,16 @@ local function v2(x, y)
 	return vector2():set(x, y)
 end
 
-local function color(r, g, b)
-	return fcolor():set(r / 255, g / 255, b / 255, 1)
+local function color(r, g, b, a)
+	return fcolor():set(r / 255, g / 255, b / 255, a)
 end
 
 -- PDA look: metal casing around a dark screen (the exes give Lua no way to draw textures)
+-- The 5th field marks the backgrounds that follow the opacity slider.
 local COLORS = {
-	{ "WindowBg", 62, 66, 64 },
-	{ "TitleBg", 45, 48, 47 },
-	{ "TitleBgActive", 80, 86, 83 },
+	{ "WindowBg", 62, 66, 64, true },
 	{ "Border", 138, 146, 141 },
-	{ "FrameBg", 14, 17, 18 },
+	{ "FrameBg", 14, 17, 18, true },
 	{ "Text", 196, 204, 198 },
 	{ "Button", 54, 66, 66 },
 	{ "ButtonHovered", 76, 96, 96 },
@@ -260,7 +258,7 @@ local VARS = {
 local function push_style()
 	for i = 1, #COLORS do
 		local c = COLORS[i]
-		ImGui.PushStyleColor(ImGuiCol[c[1]], color(c[2], c[3], c[4]))
+		ImGui.PushStyleColor(ImGuiCol[c[1]], color(c[2], c[3], c[4], c[5] and opacity / 100 or 1))
 	end
 	for i = 1, #VARS do
 		local s = VARS[i]
@@ -397,6 +395,29 @@ local function draw_section(section, width)
 	end
 end
 
+-- In place of the title bar, whose X the exes always draw. The window is dragged by any empty spot.
+local function draw_header()
+	ImGui.TextColored(color(196, 204, 198, 1), text.title)
+	ImGui.SameLine()
+	local x = ImGui.GetWindowWidth() - ImGui.CalcTextSize(text.esc, false, -1).x - 16
+	ImGui.SetCursorPosX(x)
+	ImGui.TextDisabled(text.esc)
+end
+
+local function draw_opacity()
+	ImGui.TextDisabled(text.opacity)
+	ImGui.SameLine()
+	ImGui.SetNextItemWidth(160)
+	local changed, value = ImGui.SliderFloat("##opacity", opacity, 30, 100, "%.0f%%", ImGuiSliderFlags.AlwaysClamp)
+	if changed then
+		opacity = clamp(math.floor(value + 0.5), 30, 100)
+	end
+	-- once, when the slider is released: MCM writes its file
+	if ImGui.IsItemDeactivatedAfterEdit() then
+		expand_pda_notes_mcm.set("opacity", opacity)
+	end
+end
+
 local function draw_window()
 	local screen_w, screen_h = device().width, device().height
 	ImGui.SetNextWindowSize(v2(screen_w * 0.45, screen_h * 0.55), ImGuiCond.FirstUseEver)
@@ -404,10 +425,11 @@ local function draw_window()
 	ImGui.SetNextWindowSizeConstraints(v2(520, 380), v2(screen_w, screen_h))
 
 	push_style()
-	local expanded, keep_open = ImGui.Begin(text.title .. "###expand_pda_notes", true, ImGuiWindowFlags.NoCollapse)
+	local expanded = ImGui.Begin(text.title .. "###expand_pda_notes", true, ImGuiWindowFlags.NoTitleBar + ImGuiWindowFlags.NoCollapse)
 	if expanded then
+		draw_header()
 		local avail = ImGui.GetContentRegionAvail()
-		if ImGui.BeginListBox("##screen", v2(avail.x, avail.y - 22)) then
+		if ImGui.BeginListBox("##screen", v2(avail.x, avail.y - 28)) then
 			local inner = ImGui.GetContentRegionAvail()
 			local list_width = math.max(180, math.min(320, inner.x * 0.34))
 			draw_list(list_width, inner.y)
@@ -426,24 +448,7 @@ local function draw_window()
 			ImGui.EndGroup()
 			ImGui.EndListBox()
 		end
-		ImGui.TextDisabled(text.esc)
-	end
-	ImGui.End()
-	pop_style()
-
-	if not keep_open then
-		shown = false
-		closed_hint = true
-	end
-end
-
--- After the window's X the overlay still holds input, so say how to leave it
-local function draw_closed_hint()
-	push_style()
-	ImGui.SetNextWindowPos(v2(device().width * 0.4, device().height * 0.1), ImGuiCond.Appearing)
-	local expanded = ImGui.Begin(text.title .. "###expand_pda_notes_hint", true, ImGuiWindowFlags.NoCollapse + ImGuiWindowFlags.AlwaysAutoResize)
-	if expanded then
-		ImGui.TextDisabled(text.closed)
+		draw_opacity()
 	end
 	ImGui.End()
 	pop_style()
@@ -454,13 +459,8 @@ end
 ----------------------------------------------------------------------------------------------------
 
 local function imgui_on_render(name)
-	if name ~= "Main" then
-		return
-	end
-	if shown then
+	if name == "Main" and shown then
 		draw_window()
-	elseif closed_hint then
-		draw_closed_hint()
 	end
 end
 
@@ -471,7 +471,7 @@ local function on_key_press(key)
 end
 
 local function imgui_on_hide()
-	if not (shown or closed_hint) then
+	if not shown then
 		return
 	end
 	hide()

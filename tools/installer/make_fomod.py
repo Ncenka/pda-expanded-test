@@ -25,9 +25,9 @@ PAGES = [
     (('Better Taskboard', 'Better Taskboard'), {}, [
         ('Taskboard', 'Доска заданий', ANY, [
             o('taskboard', REC, 'frames.jpg', ('Better Taskboard', 'Better Taskboard (доска заданий)'), (
-                'A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, a choice of bounty targets and stashes, and a list for cancelling tasks. Fixes are included: long text stays inside its box, fetch tasks name the right item, cancel cards show details. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.',
-                'Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника, список для отмены заданий. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет, в списке отмены видны подробности. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.'),
-              '20 Better Taskboard')]),
+                'A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, a choice of bounty targets and stashes, and a list for cancelling tasks. Fixes are included: long text stays inside its box, fetch tasks name the right item, cancel cards show details. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.',
+                'Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника, список для отмены заданий. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет, в списке отмены видны подробности. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.'),
+              '20 Better Taskboard', '05 Black and white targets')]),
         ('Task cards', 'Карточки заданий', ANY, [
             o('offline', REC, 'offline_{l}.jpg', ('Portraits of far away quest givers', 'Портреты далёких заказчиков'), (
                 'Task cards show the portrait of a quest giver who is far away instead of grey noise, and taken assassination tasks show the target.',
@@ -37,10 +37,7 @@ PAGES = [
                 'Тонкая рамка со срезанным углом вокруг портретов и картинок на карточках заданий, в уведомлениях КПК, на вкладке «Контакты» и в справочнике.'), '04 Icon frames'),
             o('crosshair', REC, 'crosshair.jpg', ('Kill target crosshair', 'Прицел на цели'), (
                 'A sniper crosshair over the face of a kill target. Needs Better Taskboard.',
-                'Прицельная сетка на лице цели в заказах на убийство. Нужен Better Taskboard.'), '06 Kill target crosshair'),
-            o('gray', OPT, 'gray.jpg', ('Black and white kill targets', 'Чёрно-белые цели'), (
-                'The picture of a kill target is black and white (DirectX 10/11). Needs Better Taskboard.',
-                'Картинка цели в заказах на убийство чёрно-белая (DirectX 10/11). Нужен Better Taskboard.'), '05 Black and white targets')])]),
+                'Прицельная сетка на лице цели в заказах на убийство. Нужен Better Taskboard.'), '06 Kill target crosshair')])]),
     (('Expanded PDA Statistic', 'Expanded PDA Statistic'), {}, [('Expanded PDA Statistic', 'Expanded PDA Statistic', ANY, [
         o('statistic', REC, 'statistic.jpg', ('Expanded PDA Statistic', 'Expanded PDA Statistic (статистика)'), (
             'A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Replaces SoC style PDA statistic window; its saved data is kept.',
@@ -62,13 +59,19 @@ PAGES = [
             'Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.'),
           '60 Map Zoom')])]),
     (('HD Map', 'HD Map: карта высокого качества'), {}, [('Choose your Meadow (Pole) level', 'Выберите вашу локацию «Поляна»', MAX1, [
-        o('map', REC, 'hdmap_{l}.jpg', ('Default GAMMA', 'Обычная GAMMA'), (
-            'Grey PDA maps of the levels and the global map in up to 4096 px (IL BetterMaps Grey). For the usual GAMMA levels.',
-            'Серые карты локаций и общая карта для КПК в разрешении до 4096 px (IL BetterMaps Grey). Для обычных локаций GAMMA.'), '70 HD Map'),
-        o('map_redux', OPT, 'hdmap_meadow_{l}.jpg', ('Redux X Meadow', 'Redux X Meadow'), (
+        o('map', REC, 'hdmap_{l}.jpg', ('HD Map for default GAMMA', 'HD Map для обычной GAMMA'), (
+            "PDA maps of all levels in up to 4096 px: the ground detail of GAMMA's own maps, AI upscaled, in the grey colours and with the clouds of IL BetterMaps Grey. For the usual GAMMA levels. Needs DirectX 10/11.",
+            'Карты всех локаций для КПК в разрешении до 4096 px: детали местности с карт самой GAMMA, увеличенные нейросетью, в серых цветах и с облаками IL BetterMaps Grey. Для обычных локаций GAMMA. Нужен DirectX 10/11.')),
+        o('map_redux', OPT, 'hdmap_meadow_{l}.jpg', ('HD Map for Redux X Meadow', 'HD Map для Redux X Meadow'), (
             'The same maps, with the Meadow map made for "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.',
-            'Те же карты, но карта Поляны сделана для мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.'),
-          '70 HD Map', ('71 HD Map Redux X Meadow', 1))])]),
+            'Те же карты, но карта Поляны сделана для мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.'))]),
+        ('Global map (the whole Zone)', 'Общая карта (вся Зона)', ONE, [
+            o('sharp', REC, 'global_map_{l}.jpg', ('Sharp: 8192x16384', 'Чёткая: 8192x16384'), (
+                'The global map is the picture of the whole Zone you see when the PDA map is zoomed out or shows another level. Sharp has twice the resolution of the GAMMA map on each side and is a little sharper when you zoom in. Takes 64 MB of video memory. Installed only together with one of the HD Map choices above.',
+                'Общая карта - это картинка всей Зоны, которая видна, когда карта в КПК отдалена или показывает другую локацию. У чёткой разрешение вдвое выше по каждой стороне, чем у карты GAMMA, и при приближении она немного чётче. Занимает 64 МБ видеопамяти. Ставится только вместе с одним из вариантов HD Map выше.')),
+            o('light', OPT, 'global_map_{l}.jpg', ('Light: 4096x8192', 'Лёгкая: 4096x8192'), (
+                'The same picture in the resolution of the GAMMA map. Takes 16 MB of video memory: pick it if the game runs short of it. The level maps stay the same.',
+                'Та же картинка в разрешении карты GAMMA. Занимает 16 МБ видеопамяти: выбирайте, если игре её не хватает. Карты локаций остаются такими же.'))])]),
     (('HD PDA pictures', 'HD картинки КПК'), {}, [
         ('Pictures', 'Картинки', ANY, [
             o('hd', REC, 'hd.jpg', ('HD icons and task pictures', 'HD иконки и картинки заданий'), (
@@ -84,16 +87,16 @@ PAGES = [
                 "NPCs from Dux's Innemurable Characters Kit (base GAMMA) get a face of the same faction instead of an emblem. Works after a game restart.",
                 "NPC из Dux's Innemurable Characters Kit (есть в базовой GAMMA) получают лицо своей группировки вместо эмблемы. Действует после перезапуска игры."), '08 NPC portraits fix')]),
         ('Picture style', 'Стиль картинок', ANY, [
-            o('scanlines', OPT, 'scanlines.jpg', ('Scanlines and softer colours', 'Полосы развёртки и мягкие цвета'), (
+            o('scanlines', REC, 'scanlines.jpg', ('Scanlines and softer colours', 'Полосы развёртки и мягкие цвета'), (
                 'HD icons, task and quest item pictures get faint scanlines and softer colours, like KVMA Portraits Overhaul. Left: without, right: with it.',
                 'HD иконки, картинки заданий и предметов получают лёгкие полосы развёртки и мягкие цвета, как в KVMA Portraits Overhaul. Слева без эффекта, справа с ним.'), ('09 Scanline style', 1))])]),
     (('Fatal Error: do you use it?', 'Fatal Error: он у вас установлен?'), {}, [('Fatal Error 1.7.9.6 by Ncenka', 'Fatal Error 1.7.9.6 от Ncenka', ONE, [
         o('nofe', REC, 'skip_{l}.jpg', ('No', 'Нет'), (
             'Skip the Fatal Error pages.', 'Пропустить страницы Fatal Error.')),
         o('fe', OPT, 'tiers_limit_{l}.jpg', ('Yes, install the patches', 'Да, установить патчи'), (
-            'Only with Fatal Error 1.7.9.6: without it the game will not work. Adds the tier limits (turning in tasks from the PDA, the RF receiver app and Artefact Almanac need an HP iPAQ h1945 or a higher tier) and a "Back to Launcher" button in the RF receiver app. Replaces Fatal Error Patches and Improvements.',
-            'Только вместе с Fatal Error 1.7.9.6: без него игра не заработает. Добавляет ограничения по тиру (для сдачи заданий из КПК, радиоприёмника и Artefact Almanac нужен HP iPAQ h1945 или КПК более высокого тира) и кнопку «Назад в меню» в радиоприёмнике. Заменяет Fatal Error Patches and Improvements.'),
-          '80 FE PDA App Access')])]),
+            'Only with Fatal Error 1.7.9.6: without it the game will not work. Adds the tier limits (turning in tasks from the PDA, the RF receiver app and Artefact Almanac need an HP iPAQ h1945 or a higher tier) and a "Back to Launcher" button in the RF receiver app, and gives the launcher icons one style. The patches connect Fatal Error with Better Tasklist (PDA My Tasks2), Artefact Almanac, 413 Milspec PDA and HD Inventory Icons Framework; none of them is required. Replaces Fatal Error Patches and Improvements.',
+            'Только вместе с Fatal Error 1.7.9.6: без него игра не заработает. Добавляет ограничения по тиру (для сдачи заданий из КПК, радиоприёмника и Artefact Almanac нужен HP iPAQ h1945 или КПК более высокого тира) и кнопку «Назад в меню» в радиоприёмнике и приводит иконки меню приложений к одному виду. Патчи связывают Fatal Error с Better Tasklist (PDA My Tasks2), Artefact Almanac, 413 Milspec PDA и HD Inventory Icons Framework; ни один из них не обязателен. Заменяет Fatal Error Patches and Improvements.'),
+          '80 FE PDA App Access', '90 FE Grey Almanac Icon', '98 FE No BIOS Frame')])]),
     (('Fatal Error: PDA items', 'Fatal Error: предметы КПК'), {'fe': 1}, [
         ('PDA item icons', 'Иконки КПК', ONE, [
             o('icons', REC, 'tiers-on.png', ('New PDA icons', 'Новые иконки КПК'), (
@@ -123,18 +126,11 @@ PAGES = [
         ('PDA screen', 'Экран КПК', ANY, [
             o('advantech', OPT, 'advantech-zoom-before.jpg', ('Fix Advantech zoom', 'Исправить приближение Advantech'), (
                 'Only for Fatal Error\'s "New PDA 3D Models" in GAMMA. The Advantech P37B screen is no longer cut off when zoomed in. The picture shows it before the fix.',
-                'Только для варианта «New PDA 3D Models» в Fatal Error с GAMMA. Экран Advantech P37B больше не обрезается при приближении. На картинке вид до исправления.'), '88 FE Advantech Zoom Fix')]),
-        ('Launcher icons', 'Иконки меню приложений', ANY, [
-            o('almanac', OPT, 'almanac_{l}.jpg', ('Grey Almanac icon', 'Серая иконка альманаха'), (
-                'The Artefact Almanac icon matches the other launcher icons.', 'Иконка Artefact Almanac не выделяется среди остальных иконок меню.'), '90 FE Grey Almanac Icon'),
-            o('bios', OPT, 'bios_{l}.jpg', ('BIOS icon without frame', 'Иконка BIOS без рамки'), (
-                'Removes the thin square frame around the BIOS icon.', 'Убирает тонкую квадратную рамку вокруг иконки BIOS.'), '98 FE No BIOS Frame'),
-            o('boardicon', OPT, 'taskboard_icon_{l}.jpg', ('Task Board icon without black background', 'Иконка доски заданий без чёрного фона'), (
-                'The background of the Task Board icon becomes transparent.', 'Фон иконки доски заданий становится прозрачным.'), '99 FE Transparent Task Board Icon')])]),
+                'Только для варианта «New PDA 3D Models» в Fatal Error с GAMMA. Экран Advantech P37B больше не обрезается при приближении. На картинке вид до исправления.'), '88 FE Advantech Zoom Fix')])]),
     (('Living Devices', 'Living Devices'), {}, [('Patch for Living Devices v1.6 by Erandis', 'Патч для Living Devices v1.6 от Erandis', ANY, [
         o('living', OPT, 'living_{l}.jpg', ('Living Devices patch', 'Патч для Living Devices'), (
-            'Only with Living Devices v1.6. The PDA screen no longer lights what is behind it, and broken or switched-off devices do not glow. Keep PDA Expanded below Living Devices in MO2.',
-            'Только вместе с Living Devices v1.6. Экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. В MO2 поставьте PDA Expanded ниже Living Devices.'), '100 FE Living Devices Patch')])]),
+            'Requires the mod Living Devices v1.6 by Erandis. The patch only corrects the glow of that mod: the PDA screen no longer lights what is behind it, and broken or switched-off devices do not glow. Without Living Devices it does nothing useful. Keep PDA Expanded below Living Devices in MO2.',
+            'Нужен мод Living Devices v1.6 от Erandis. Патч лишь исправляет свечение из этого мода: экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. Без Living Devices он ничего полезного не делает. В MO2 поставьте PDA Expanded ниже Living Devices.'), '100 FE Living Devices Patch')])]),
 ]
 
 # icon folders depend on three choices: (badges, size, resolution) -> picture folder, config folder
@@ -142,6 +138,10 @@ ICONS = {('notier', 's1', 'r100'): ('81 FE 1x1 No Tier', '86 FE 1x1 Config'), ('
          ('tier', 's1', 'r100'): ('83 FE 1x1 With Tier', '86 FE 1x1 Config'), ('tier', 's2', 'r100'): ('84 FE 2x1 With Tier', '87 FE 2x1 Config'),
          ('notier', 's1', 'r50'): ('92 FE 1x1 No Tier Non-HD', '96 FE 1x1 Config Non-HD'), ('notier', 's2', 'r50'): ('93 FE 2x1 No Tier Non-HD', '97 FE 2x1 Config Non-HD'),
          ('tier', 's1', 'r50'): ('94 FE 1x1 With Tier Non-HD', '96 FE 1x1 Config Non-HD'), ('tier', 's2', 'r50'): ('95 FE 2x1 With Tier Non-HD', '97 FE 2x1 Config Non-HD')}
+
+# HD Map: (level maps, size of the global map) -> folders
+MAPS = {(m, g): levels + [(folder, 0)] for m, levels in (('map', [('70 HD Map', 0)]), ('map_redux', [('70 HD Map', 0), ('71 HD Map Redux X Meadow', 1)]))
+        for g, folder in (('sharp', '72 HD Map Sharp global map'), ('light', '73 HD Map Light global map'))}
 
 out = []
 def w(depth, text): out.append('  ' * depth + text)
@@ -193,14 +193,16 @@ def pattern(lang, keys, folders):
     w(4, '</files>')
     w(3, '</pattern>')
 
-used = {'00 Core'}
+ALWAYS = ['00 Core', '99 FE Transparent Task Board Icon']    # 99: only a launcher (Fatal Error, MAC) shows this icon
+used = set(ALWAYS)
 w(0, '<?xml version="1.0" encoding="UTF-8"?>')
 w(0, '<!-- Written by tools/installer/make_fomod.py: change the table there -->')
 w(0, '<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">')
 w(1, '<moduleName>%s %s by Expand</moduleName>' % (NAME, VERSION))
 w(1, '<moduleImage path="fomod\\images\\lang_en.jpg" />')
 w(1, '<requiredInstallFiles>')
-w(2, '<folder source="00 Core\\gamedata" destination="gamedata" priority="0" />')
+for f in ALWAYS:
+    w(2, '<folder source="%s\\gamedata" destination="gamedata" priority="0" />' % f)
 for f in ('README_EN.txt', 'README_RU.txt'):
     w(2, '<file source="%s" destination="%s" priority="0" />' % (f, f))
 w(1, '</requiredInstallFiles>')
@@ -222,6 +224,8 @@ for lang in ('en', 'ru'):
                     pattern(lang, list(needs) + [opt['key']], opt['folders'])
     for keys, folders in ICONS.items():
         pattern(lang, ['fe', 'icons'] + list(keys), [(f, 0) for f in folders])
+    for keys, folders in MAPS.items():
+        pattern(lang, keys, folders)
 w(1, '</patterns></conditionalFileInstalls>')
 w(0, '</config>')
 

@@ -1,10 +1,11 @@
--- PDA Expanded 2.0.0 by Expand: PDA Notes, settings
+-- PDA Expanded 2.0.1 by Expand: PDA Notes, settings
 
 defaults = {
 	hotkey = DIK_keys.DIK_HOME,
 	mac_app = true,
 	encyclopedia = true,
 	pause = false,
+	opacity = 100,
 }
 
 function get(key)
@@ -18,6 +19,13 @@ function get(key)
 	return v
 end
 
+-- Without MCM the value lasts until the notes are opened again
+function set(key, value)
+	if ui_mcm then
+		ui_mcm.set("expand_pda_notes/" .. key, value)
+	end
+end
+
 function on_mcm_load()
 	return {
 		id = "expand_pda_notes",
@@ -28,6 +36,7 @@ function on_mcm_load()
 			{ id = "mac_app", type = "check", val = 1, def = defaults.mac_app },
 			{ id = "encyclopedia", type = "check", val = 1, def = defaults.encyclopedia },
 			{ id = "pause", type = "check", val = 1, def = defaults.pause },
+			{ id = "opacity", type = "track", val = 2, min = 30, max = 100, step = 5, def = defaults.opacity },
 		},
 	}
 end

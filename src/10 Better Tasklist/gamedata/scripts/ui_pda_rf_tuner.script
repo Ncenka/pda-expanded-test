@@ -2,8 +2,7 @@
 ==============================================
 -- PDA RF Tuner
 --
--- Replaces the PDA "Radio" tab (eptRadio, the music player of ui_pda_radio_tab.script) with an
--- RF receiver tuner: frequency slider, -50/-10/-1/+1/+10/+50 and Off buttons on the left, the list
+-- An RF receiver tuner, an app of the launcher of Mod App Creator (mac_mcm.script, tab eptRfTuner): frequency slider, -50/-10/-1/+1/+10/+50 and Off buttons on the left, the list
 -- of known frequencies on the right.
 --
 -- The equipped (slot 8) and charged PDA works as an RF receiver while its frequency is not 0:
@@ -23,10 +22,8 @@
 -- the active TB package, every taken "Radio Silence" task (tasks_fate.script) and every installed
 -- scanner of Buyable Artifact Scanners (baf_scanner.script, optional). A click sets the frequency.
 -- What needs an RF receiver (tasks, dialogs, item checks) is not changed.
--- The music player hotkeys of ui_pda_radio_tab.script still work, only its tab window is replaced.
---
--- With Mod App Creator (mac_mcm.script) installed the Radio tab is not replaced: the tuner is added
--- as an app of the MAC launcher instead (tab eptRfTuner).
+-- Without Mod App Creator the PDA has no RF receiver: nothing is hooked, and a receiver left on in an
+-- old save stays off. The Radio tab is never touched.
 ==============================================
 --]]
 
@@ -578,23 +575,19 @@ local function on_dart_pre_refresh()
 end
 
 function on_game_start()
+	-- Nothing else could turn the PDA receiver off, so without the launcher it does not exist
+	if not mac_installed() then
+		return
+	end
 	install_device_wrapper()
 
-	-- With Mod App Creator the tuner is an app of its launcher (tab eptRfTuner, its hidden tab button
-	-- is added by modxml_pda_rf_tuner.script) and the Radio tab keeps the music player.
-	-- Without MAC the Radio tab shows this window instead of the music player.
-	if mac_installed() then
-		mac_mcm.add_app(MAC_APP_ID, {
-			name    = "pda_btn_rf_tuner",
-			texture = "app_rf_tuner",
-			tab     = MAC_TAB,
-			func    = get_ui,
-		})
-	elseif ui_pda_radio_tab then
-		ui_pda_radio_tab.get_ui = get_ui
-	else
-		log_error("ui_pda_radio_tab not found, the Radio tab is not replaced")
-	end
+	-- The hidden tab button of eptRfTuner is added by modxml_pda_rf_tuner.script
+	mac_mcm.add_app(MAC_APP_ID, {
+		name    = "pda_btn_rf_tuner",
+		texture = "app_rf_tuner",
+		tab     = MAC_TAB,
+		func    = get_ui,
+	})
 
 	RegisterScriptCallback("actor_on_update", actor_on_update)
 	RegisterScriptCallback("save_state", save_state)

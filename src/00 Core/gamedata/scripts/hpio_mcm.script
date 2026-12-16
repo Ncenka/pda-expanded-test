@@ -1,7 +1,8 @@
--- PDA Expanded 2.0.0 by Expand: MCM page and settings
+-- PDA Expanded 2.0.1 by Expand: MCM page and settings
 -- Installed with every choice. The page shows only the settings of the parts installed (by their scripts).
 
 local defaults = {
+	esc_lowers_pda = true,
 	map_zoom = 27,
 	portrait_scale = 2,
 	quest_pictures = true,
@@ -10,7 +11,6 @@ local defaults = {
 	notify_frames = true,
 	pda_frames = true,
 	brightness = 140,
-	gray_targets = true,
 	crosshair = true,
 	crosshair_opacity = 60,
 }
@@ -34,6 +34,7 @@ function on_mcm_load()
 	local function add(option)
 		gr[#gr + 1] = option
 	end
+	add(check("esc_lowers_pda"))
 	if pdax_map_zoom then
 		pdax_map_zoom.register()
 		add(track("map_zoom", 6, 30, 1))
@@ -47,11 +48,9 @@ function on_mcm_load()
 		add(check("pda_frames"))
 		add(track("brightness", 60, 220, 5))
 	end
-	if taskboard_gray_targets then add(check("gray_targets")) end
 	if zzz_quest_item_pictures_scope then
 		add(check("crosshair"))
 		add(track("crosshair_opacity", 20, 100, 5))
 	end
-	if #gr == 1 then return end
 	return { id = "hpio", sh = true, gr = gr }
 end

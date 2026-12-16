@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.0.0 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.0.1 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
+    <folder source="99 FE Transparent Task Board Icon\gamedata" destination="gamedata" priority="0" />
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
     <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
   </requiredInstallFiles>
@@ -53,7 +54,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Taskboard" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Taskboard">
-            <description>A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, a choice of bounty targets and stashes, and a list for cancelling tasks. Fixes are included: long text stays inside its box, fetch tasks name the right item, cancel cards show details. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.</description>
+            <description>A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, a choice of bounty targets and stashes, and a list for cancelling tasks. Fixes are included: long text stays inside its box, fetch tasks name the right item, cancel cards show details. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.</description>
             <image path="fomod\images\frames.jpg" />
             <conditionFlags><flag name="en_taskboard">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -77,12 +78,6 @@
             <image path="fomod\images\crosshair.jpg" />
             <conditionFlags><flag name="en_crosshair">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name="Black and white kill targets">
-            <description>The picture of a kill target is black and white (DirectX 10/11). Needs Better Taskboard.</description>
-            <image path="fomod\images\gray.jpg" />
-            <conditionFlags><flag name="en_gray">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -163,16 +158,30 @@
       </visible>
       <optionalFileGroups order="Explicit">
         <group name="Choose your Meadow (Pole) level" type="SelectAtMostOne"><plugins order="Explicit">
-          <plugin name="Default GAMMA">
-            <description>Grey PDA maps of the levels and the global map in up to 4096 px (IL BetterMaps Grey). For the usual GAMMA levels.</description>
+          <plugin name="HD Map for default GAMMA">
+            <description>PDA maps of all levels in up to 4096 px: the ground detail of GAMMA's own maps, AI upscaled, in the grey colours and with the clouds of IL BetterMaps Grey. For the usual GAMMA levels. Needs DirectX 10/11.</description>
             <image path="fomod\images\hdmap_en.jpg" />
             <conditionFlags><flag name="en_map">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
-          <plugin name="Redux X Meadow">
+          <plugin name="HD Map for Redux X Meadow">
             <description>The same maps, with the Meadow map made for "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.</description>
             <image path="fomod\images\hdmap_meadow_en.jpg" />
             <conditionFlags><flag name="en_map_redux">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Global map (the whole Zone)" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="Sharp: 8192x16384">
+            <description>The global map is the picture of the whole Zone you see when the PDA map is zoomed out or shows another level. Sharp has twice the resolution of the GAMMA map on each side and is a little sharper when you zoom in. Takes 64 MB of video memory. Installed only together with one of the HD Map choices above.</description>
+            <image path="fomod\images\global_map_en.jpg" />
+            <conditionFlags><flag name="en_sharp">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Light: 4096x8192">
+            <description>The same picture in the resolution of the GAMMA map. Takes 16 MB of video memory: pick it if the game runs short of it. The level maps stay the same.</description>
+            <image path="fomod\images\global_map_en.jpg" />
+            <conditionFlags><flag name="en_light">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
@@ -216,7 +225,7 @@
             <description>HD icons, task and quest item pictures get faint scanlines and softer colours, like KVMA Portraits Overhaul. Left: without, right: with it.</description>
             <image path="fomod\images\scanlines.jpg" />
             <conditionFlags><flag name="en_scanlines">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -236,7 +245,7 @@
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="Yes, install the patches">
-            <description>Only with Fatal Error 1.7.9.6: without it the game will not work. Adds the tier limits (turning in tasks from the PDA, the RF receiver app and Artefact Almanac need an HP iPAQ h1945 or a higher tier) and a "Back to Launcher" button in the RF receiver app. Replaces Fatal Error Patches and Improvements.</description>
+            <description>Only with Fatal Error 1.7.9.6: without it the game will not work. Adds the tier limits (turning in tasks from the PDA, the RF receiver app and Artefact Almanac need an HP iPAQ h1945 or a higher tier) and a "Back to Launcher" button in the RF receiver app, and gives the launcher icons one style. The patches connect Fatal Error with Better Tasklist (PDA My Tasks2), Artefact Almanac, 413 Milspec PDA and HD Inventory Icons Framework; none of them is required. Replaces Fatal Error Patches and Improvements.</description>
             <image path="fomod\images\tiers_limit_en.jpg" />
             <conditionFlags><flag name="en_fe">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
@@ -351,26 +360,6 @@
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
-        <group name="Launcher icons" type="SelectAny"><plugins order="Explicit">
-          <plugin name="Grey Almanac icon">
-            <description>The Artefact Almanac icon matches the other launcher icons.</description>
-            <image path="fomod\images\almanac_en.jpg" />
-            <conditionFlags><flag name="en_almanac">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="BIOS icon without frame">
-            <description>Removes the thin square frame around the BIOS icon.</description>
-            <image path="fomod\images\bios_en.jpg" />
-            <conditionFlags><flag name="en_bios">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="Task Board icon without black background">
-            <description>The background of the Task Board icon becomes transparent.</description>
-            <image path="fomod\images\taskboard_icon_en.jpg" />
-            <conditionFlags><flag name="en_boardicon">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-        </plugins></group>
       </optionalFileGroups>
     </installStep>
     <installStep name="Living Devices">
@@ -382,7 +371,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Patch for Living Devices v1.6 by Erandis" type="SelectAny"><plugins order="Explicit">
           <plugin name="Living Devices patch">
-            <description>Only with Living Devices v1.6. The PDA screen no longer lights what is behind it, and broken or switched-off devices do not glow. Keep PDA Expanded below Living Devices in MO2.</description>
+            <description>Requires the mod Living Devices v1.6 by Erandis. The patch only corrects the glow of that mod: the PDA screen no longer lights what is behind it, and broken or switched-off devices do not glow. Without Living Devices it does nothing useful. Keep PDA Expanded below Living Devices in MO2.</description>
             <image path="fomod\images\living_en.jpg" />
             <conditionFlags><flag name="en_living">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
@@ -416,7 +405,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Доска заданий" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Taskboard (доска заданий)">
-            <description>Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника, список для отмены заданий. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет, в списке отмены видны подробности. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.</description>
+            <description>Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника, список для отмены заданий. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет, в списке отмены видны подробности. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.</description>
             <image path="fomod\images\frames.jpg" />
             <conditionFlags><flag name="ru_taskboard">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -440,12 +429,6 @@
             <image path="fomod\images\crosshair.jpg" />
             <conditionFlags><flag name="ru_crosshair">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name="Чёрно-белые цели">
-            <description>Картинка цели в заказах на убийство чёрно-белая (DirectX 10/11). Нужен Better Taskboard.</description>
-            <image path="fomod\images\gray.jpg" />
-            <conditionFlags><flag name="ru_gray">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -526,16 +509,30 @@
       </visible>
       <optionalFileGroups order="Explicit">
         <group name="Выберите вашу локацию «Поляна»" type="SelectAtMostOne"><plugins order="Explicit">
-          <plugin name="Обычная GAMMA">
-            <description>Серые карты локаций и общая карта для КПК в разрешении до 4096 px (IL BetterMaps Grey). Для обычных локаций GAMMA.</description>
+          <plugin name="HD Map для обычной GAMMA">
+            <description>Карты всех локаций для КПК в разрешении до 4096 px: детали местности с карт самой GAMMA, увеличенные нейросетью, в серых цветах и с облаками IL BetterMaps Grey. Для обычных локаций GAMMA. Нужен DirectX 10/11.</description>
             <image path="fomod\images\hdmap_ru.jpg" />
             <conditionFlags><flag name="ru_map">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
-          <plugin name="Redux X Meadow">
+          <plugin name="HD Map для Redux X Meadow">
             <description>Те же карты, но карта Поляны сделана для мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.</description>
             <image path="fomod\images\hdmap_meadow_ru.jpg" />
             <conditionFlags><flag name="ru_map_redux">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Общая карта (вся Зона)" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="Чёткая: 8192x16384">
+            <description>Общая карта - это картинка всей Зоны, которая видна, когда карта в КПК отдалена или показывает другую локацию. У чёткой разрешение вдвое выше по каждой стороне, чем у карты GAMMA, и при приближении она немного чётче. Занимает 64 МБ видеопамяти. Ставится только вместе с одним из вариантов HD Map выше.</description>
+            <image path="fomod\images\global_map_ru.jpg" />
+            <conditionFlags><flag name="ru_sharp">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Лёгкая: 4096x8192">
+            <description>Та же картинка в разрешении карты GAMMA. Занимает 16 МБ видеопамяти: выбирайте, если игре её не хватает. Карты локаций остаются такими же.</description>
+            <image path="fomod\images\global_map_ru.jpg" />
+            <conditionFlags><flag name="ru_light">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
@@ -579,7 +576,7 @@
             <description>HD иконки, картинки заданий и предметов получают лёгкие полосы развёртки и мягкие цвета, как в KVMA Portraits Overhaul. Слева без эффекта, справа с ним.</description>
             <image path="fomod\images\scanlines.jpg" />
             <conditionFlags><flag name="ru_scanlines">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -599,7 +596,7 @@
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="Да, установить патчи">
-            <description>Только вместе с Fatal Error 1.7.9.6: без него игра не заработает. Добавляет ограничения по тиру (для сдачи заданий из КПК, радиоприёмника и Artefact Almanac нужен HP iPAQ h1945 или КПК более высокого тира) и кнопку «Назад в меню» в радиоприёмнике. Заменяет Fatal Error Patches and Improvements.</description>
+            <description>Только вместе с Fatal Error 1.7.9.6: без него игра не заработает. Добавляет ограничения по тиру (для сдачи заданий из КПК, радиоприёмника и Artefact Almanac нужен HP iPAQ h1945 или КПК более высокого тира) и кнопку «Назад в меню» в радиоприёмнике и приводит иконки меню приложений к одному виду. Патчи связывают Fatal Error с Better Tasklist (PDA My Tasks2), Artefact Almanac, 413 Milspec PDA и HD Inventory Icons Framework; ни один из них не обязателен. Заменяет Fatal Error Patches and Improvements.</description>
             <image path="fomod\images\tiers_limit_ru.jpg" />
             <conditionFlags><flag name="ru_fe">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
@@ -714,26 +711,6 @@
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
-        <group name="Иконки меню приложений" type="SelectAny"><plugins order="Explicit">
-          <plugin name="Серая иконка альманаха">
-            <description>Иконка Artefact Almanac не выделяется среди остальных иконок меню.</description>
-            <image path="fomod\images\almanac_ru.jpg" />
-            <conditionFlags><flag name="ru_almanac">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="Иконка BIOS без рамки">
-            <description>Убирает тонкую квадратную рамку вокруг иконки BIOS.</description>
-            <image path="fomod\images\bios_ru.jpg" />
-            <conditionFlags><flag name="ru_bios">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="Иконка доски заданий без чёрного фона">
-            <description>Фон иконки доски заданий становится прозрачным.</description>
-            <image path="fomod\images\taskboard_icon_ru.jpg" />
-            <conditionFlags><flag name="ru_boardicon">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-        </plugins></group>
       </optionalFileGroups>
     </installStep>
     <installStep name="Living Devices">
@@ -745,7 +722,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Патч для Living Devices v1.6 от Erandis" type="SelectAny"><plugins order="Explicit">
           <plugin name="Патч для Living Devices">
-            <description>Только вместе с Living Devices v1.6. Экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. В MO2 поставьте PDA Expanded ниже Living Devices.</description>
+            <description>Нужен мод Living Devices v1.6 от Erandis. Патч лишь исправляет свечение из этого мода: экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. Без Living Devices он ничего полезного не делает. В MO2 поставьте PDA Expanded ниже Living Devices.</description>
             <image path="fomod\images\living_ru.jpg" />
             <conditionFlags><flag name="ru_living">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
@@ -771,6 +748,7 @@
         </dependencies>
         <files>
           <folder source="20 Better Taskboard\gamedata" destination="gamedata" priority="0" />
+          <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -798,15 +776,6 @@
         </dependencies>
         <files>
           <folder source="06 Kill target crosshair\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_gray" value="on" />
-        </dependencies>
-        <files>
-          <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -843,25 +812,6 @@
         </dependencies>
         <files>
           <folder source="60 Map Zoom\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_redux" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
-          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
         </files>
       </pattern>
       <pattern>
@@ -916,6 +866,8 @@
         </dependencies>
         <files>
           <folder source="80 FE PDA App Access\gamedata" destination="gamedata" priority="0" />
+          <folder source="90 FE Grey Almanac Icon\gamedata" destination="gamedata" priority="0" />
+          <folder source="98 FE No BIOS Frame\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -946,36 +898,6 @@
         </dependencies>
         <files>
           <folder source="88 FE Advantech Zoom Fix\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_fe" value="on" />
-          <flagDependency flag="en_almanac" value="on" />
-        </dependencies>
-        <files>
-          <folder source="90 FE Grey Almanac Icon\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_fe" value="on" />
-          <flagDependency flag="en_bios" value="on" />
-        </dependencies>
-        <files>
-          <folder source="98 FE No BIOS Frame\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_fe" value="on" />
-          <flagDependency flag="en_boardicon" value="on" />
-        </dependencies>
-        <files>
-          <folder source="99 FE Transparent Task Board Icon\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -1101,6 +1023,52 @@
       </pattern>
       <pattern>
         <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map" value="on" />
+          <flagDependency flag="en_sharp" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="72 HD Map Sharp global map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map" value="on" />
+          <flagDependency flag="en_light" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="73 HD Map Light global map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map_redux" value="on" />
+          <flagDependency flag="en_sharp" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
+          <folder source="72 HD Map Sharp global map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map_redux" value="on" />
+          <flagDependency flag="en_light" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
+          <folder source="73 HD Map Light global map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
           <flagDependency flag="lang" value="ru" />
           <flagDependency flag="ru_tasklist" value="on" />
         </dependencies>
@@ -1115,6 +1083,7 @@
         </dependencies>
         <files>
           <folder source="20 Better Taskboard\gamedata" destination="gamedata" priority="0" />
+          <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -1142,15 +1111,6 @@
         </dependencies>
         <files>
           <folder source="06 Kill target crosshair\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_gray" value="on" />
-        </dependencies>
-        <files>
-          <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -1187,25 +1147,6 @@
         </dependencies>
         <files>
           <folder source="60 Map Zoom\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_redux" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
-          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
         </files>
       </pattern>
       <pattern>
@@ -1260,6 +1201,8 @@
         </dependencies>
         <files>
           <folder source="80 FE PDA App Access\gamedata" destination="gamedata" priority="0" />
+          <folder source="90 FE Grey Almanac Icon\gamedata" destination="gamedata" priority="0" />
+          <folder source="98 FE No BIOS Frame\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -1290,36 +1233,6 @@
         </dependencies>
         <files>
           <folder source="88 FE Advantech Zoom Fix\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_fe" value="on" />
-          <flagDependency flag="ru_almanac" value="on" />
-        </dependencies>
-        <files>
-          <folder source="90 FE Grey Almanac Icon\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_fe" value="on" />
-          <flagDependency flag="ru_bios" value="on" />
-        </dependencies>
-        <files>
-          <folder source="98 FE No BIOS Frame\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_fe" value="on" />
-          <flagDependency flag="ru_boardicon" value="on" />
-        </dependencies>
-        <files>
-          <folder source="99 FE Transparent Task Board Icon\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -1441,6 +1354,52 @@
         <files>
           <folder source="95 FE 2x1 With Tier Non-HD\gamedata" destination="gamedata" priority="0" />
           <folder source="97 FE 2x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map" value="on" />
+          <flagDependency flag="ru_sharp" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="72 HD Map Sharp global map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map" value="on" />
+          <flagDependency flag="ru_light" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="73 HD Map Light global map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map_redux" value="on" />
+          <flagDependency flag="ru_sharp" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
+          <folder source="72 HD Map Sharp global map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map_redux" value="on" />
+          <flagDependency flag="ru_light" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
+          <folder source="73 HD Map Light global map\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
   </patterns></conditionalFileInstalls>

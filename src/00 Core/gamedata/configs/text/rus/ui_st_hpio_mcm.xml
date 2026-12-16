@@ -48,12 +48,6 @@
 	<string id="ui_mcm_hpio_brightness_desc">
 		<text>Яркость линии рамки на карточках заданий, в уведомлениях, у контактов и статей. Чем больше, тем ярче.</text>
 	</string>
-	<string id="ui_mcm_hpio_gray_targets">
-		<text>Чёрно-белые цели</text>
-	</string>
-	<string id="ui_mcm_hpio_gray_targets_desc">
-		<text>Картинка цели на убийство на карточке задания чёрно-белая. Только DirectX 10/11.</text>
-	</string>
 	<string id="ui_mcm_hpio_crosshair">
 		<text>Прицел на цели</text>
 	</string>
@@ -71,5 +65,11 @@
 	</string>
 	<string id="ui_mcm_hpio_map_zoom_desc">
 		<text>Насколько близко можно приблизить карту КПК: больше - ближе. В обычной игре 6. Действует после перезапуска игры.</text>
+	</string>
+	<string id="ui_mcm_hpio_esc_lowers_pda">
+		<text>Esc сначала опускает КПК</text>
+	</string>
+	<string id="ui_mcm_hpio_esc_lowers_pda_desc">
+		<text>Когда вы пользуетесь 3D КПК, первое нажатие Esc опускает его, и можно идти, второе убирает. Если выключено, КПК убирается сразу.</text>
 	</string>
 </string_table>
