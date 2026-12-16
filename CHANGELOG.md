@@ -1,8 +1,11 @@
 # Changelog
 
-## 1.0.4
+## 1.0.5
 
 - Icon frames (part 4) also on the task cards of PDA My Tasks: NPC frame on the giver portrait, task frame on the picture (follows MCM "Frames on task cards"). A giver that is a squad (My Tasks shows noise and "unknown") gets the portrait and name of its first member (follows "Offline portraits fix"). Does nothing without PDA My Tasks. Not tested in game.
+
+## 1.0.4
+
 - Larger message portraits: the picture box now keeps the shape of the 83x47 news pictures at any resolution, so changing the size scales the picture instead of cropping it (the engine crops a picture to its box). The slider now goes from 0.5 (smaller than the original) to 3.
 
 ## 1.0.3

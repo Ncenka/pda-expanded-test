@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 1.0.4 by Expand: MCM page and settings
+-- HD PDA Icons Overhaul 1.0.5 by Expand: MCM page and settings
 -- Installed with every choice. The page shows only the settings of the parts installed (by their scripts).
 
 local defaults = {

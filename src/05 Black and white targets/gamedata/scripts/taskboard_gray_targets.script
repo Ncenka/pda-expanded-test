@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 1.0.4 by Expand: black-and-white kill targets
+-- HD PDA Icons Overhaul 1.0.5 by Expand: black-and-white kill targets
 -- Shows the picture of a kill target on the task cards of "PDA Taskboard Redesign" in black and white
 -- (DirectX 10/11 only, shaders/r3/hud_tbif_gray). Wraps pda_taskboard_tab:DrawTaskList and
 -- task_list_element:RefreshCard; works with or without the icon frames, in either load order. Never per frame.
