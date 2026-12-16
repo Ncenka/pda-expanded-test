@@ -1,4 +1,4 @@
--- HD PDA Icons Overhaul 1.0.3 by Expand: icon frames
+-- HD PDA Icons Overhaul 1.0.4 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
 -- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and
@@ -258,23 +258,68 @@ local function frame_stats_open(tab)
 	end
 end
 
--- Wraps cls[method]: the original first with all arguments, all its results returned, then ours.
+-- PDA My Tasks: a task card (pda_map_tasks_row) is built fresh on every refresh and filled once, so the frames are
+-- made once per card. The giver of some tasks is a squad: My Tasks finds no portrait for it, so take its first member's.
+local function squad_member(id)
+	local se = id and alife_object(id)
+	if not (se and se.squad_members) then return end
+	for m in se:squad_members() do
+		local sm = m and m.id and alife_object(m.id)
+		if sm and sm.character_icon then
+			local ok, icon = pcall(sm.character_icon, sm)
+			if ok and icon and icon ~= "" then return sm, icon end
+		end
+	end
+end
+
+local function my_tasks_giver(row, task)
+	local obj = task and task.obj
+	if not (obj and obj.task_giver_id and row.giver_icon and hpio_mcm and hpio_mcm.get("offline_portraits")) then return end
+	local sm, icon = squad_member(obj.task_giver_id)
+	if not sm then return end
+	row.giver_icon:InitTexture(icon)
+	row.giver_info:SetText(sm:character_name() .. "\\n" .. game.translate_string("ui_st_community") .. ": " ..
+		game.translate_string(sm:community()))
+end
+
+local function frame_my_task(row, task)
+	if not (row and row.frame and hpio_mcm and hpio_mcm.get("frames")) then return end
+	my_tasks_giver(row, task)
+	if row.hpio_framed then return end
+	row.hpio_framed = true
+	-- cut the black outline of an 83x47 game picture, as trim_picture does for the taskboard
+	local t = task and task.game_task
+	local texture = t and t:get_icon_name() or task and task.obj and task.obj.icon
+	if row.task_icon and type(texture) == "string" and not texture:find("\\", 1, true) then
+		local r = row.task_icon:GetTextureRect()
+		local dx, dy = (r.x2 - r.x1) / 83, (r.y2 - r.y1) / 47
+		if dx > 0 and dy > 0 then
+			row.task_icon:SetTextureRect(Frect():set(r.x1 + dx, r.y1 + dy, r.x2 - dx, r.y2 - dy))
+		end
+	end
+	load_xml()
+	local corner, line = color(PANEL_COLOR), line_color()
+	add_frame(row, row.giver_icon, "npc", PAD, corner, line)
+	add_frame(row, row.task_icon, "task", PAD, corner, line)
+end
+
+-- Wraps cls[method]: the original first with all arguments, all its results returned, then ours (after(self, first argument)).
 local function wrap(cls, method, after)
 	local orig = cls[method]
 	if type(orig) ~= "function" then
 		log("! %s not found, this part of the icon frames is off", method)
 		return
 	end
-	local function finish(self, ...)
-		local ok, err = pcall(after, self)
+	local function finish(self, arg, ...)
+		local ok, err = pcall(after, self, arg)
 		if not ok and not failed then
 			failed = true
 			log("! icon frames: %s failed: %s", method, tostring(err))
 		end
 		return ...
 	end
-	cls[method] = function(self, ...)
-		return finish(self, orig(self, ...))
+	cls[method] = function(self, arg, ...)
+		return finish(self, arg, orig(self, arg, ...))
 	end
 end
 
@@ -311,6 +356,13 @@ local function install()
 	if getFS():exist("$game_scripts$", "socpda_stats_tab.script") then
 		wrap_tab("socpda_stats_tab", "socpda_stats_tab", "InitControls", frame_stats_init)
 		wrap_tab("socpda_stats_tab", "socpda_stats_tab", "OnOpen", frame_stats_open)
+	end
+
+	local mt = ui_pda_map_tasks
+	if type(mt) == "table" and mt.pda_map_tasks_row then
+		wrap(mt.pda_map_tasks_row, "Fill", frame_my_task)
+	else
+		log("PDA My Tasks not found, My Tasks frames off")
 	end
 
 	local m = ui_pda_taskboard_tab

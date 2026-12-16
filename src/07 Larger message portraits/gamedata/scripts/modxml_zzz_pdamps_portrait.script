@@ -1,5 +1,7 @@
--- HD PDA Icons Overhaul 1.0.3 by Expand: larger message portraits
--- Scales the NPC portrait of HUD PDA messages. The message list clips everything left of its own edge, so the
+-- HD PDA Icons Overhaul 1.0.4 by Expand: larger message portraits
+-- Scales the NPC portrait of HUD PDA messages. The engine draws that picture in cover mode (it crops the picture to the
+-- box's shape), so the box keeps the shape of the 83x47 news pictures in pixels at any resolution: scaling changes
+-- the size, never the crop. The message list clips everything left of its own edge, so the
 -- portrait cannot grow to the left: it keeps x and grows right and down, and the three text elements move right by
 -- the added width (their size and font are untouched).
 -- Named modxml_zzz_* so it runs after other mods that set this layout (DXML sorts by name).
@@ -27,8 +29,16 @@ function on_xml_read()
 			return
 		end
 		local scale = hpio_mcm and hpio_mcm.get("portrait_scale") or 1
-		local add = w * (scale - 1)
-		xml_obj:setElementAttr(el, {width = w * scale, height = h * scale})
+		local nh = h * scale
+		local nw = w * scale
+		local dev = device()
+		local dw, dh = dev and dev.width, dev and dev.height
+		if dw and dh and dw > 0 and dh > 0 then
+			-- UI units are 1024x768 stretched to the screen: pixel shape = w/h * (dw/1024) / (dh/768)
+			nw = nh * (83 / 47) * (dh * 1024) / (dw * 768)
+		end
+		local add = nw - w
+		xml_obj:setElementAttr(el, {width = nw, height = nh})
 		for _, name in ipairs(TEXTS) do
 			local r = xml_obj:query(name)
 			local t = r and r[1]

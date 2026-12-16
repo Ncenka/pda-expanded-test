@@ -10,7 +10,7 @@
 		<text>Message portrait size</text>
 	</string>
 	<string id="ui_mcm_hpio_portrait_scale_desc">
-		<text>Size of the NPC portrait in HUD PDA messages: 1 = original, 2 = twice as big. Applies to new messages.</text>
+		<text>Size of the NPC portrait in HUD PDA messages: 1 = original, 2 = twice as big, below 1 = smaller. The picture is scaled, not cropped. Applies to new messages.</text>
 	</string>
 	<string id="ui_mcm_hpio_quest_pictures">
 		<text>Exact quest item pictures</text>

@@ -17,6 +17,7 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
   opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. The statistics tab of our `soc-style-pda` (leaderboard: NPC frame, achievements: notched ring) is framed too
   (2026-12-16, wraps `socpda_stats_tab:InitControls/OnOpen`; not tested in game). The engine's own Statistics tab and the
   message history are built from XML: not framed.
+- 04 also frames the task cards of PDA My Tasks (`ui_pda_map_tasks`, wraps `pda_map_tasks_row:Fill`; MCM `frames`), and 03's idea applies there: a squad giver gets its first member's portrait (`offline_portraits`). Not tested in game (2026-12-16).
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
 
@@ -41,6 +42,7 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 
 ## Related installed mods
 
+- PDA My Tasks2: `ui_pda_map_tasks.script`, `pda_map_tasks_row:Fill` wrapped by 04.
 - PDA_Taskboard_Redesign_v1.3-test: the taskboard scripts patched by 02-06.
 - 463- Tasks QoL Pack: `tasks_fetch.script`, patched by 02.
 - Taskboard Redesign Text Fit (ours): wraps the same `DrawTaskList`.
