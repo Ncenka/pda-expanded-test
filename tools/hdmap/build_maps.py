@@ -8,7 +8,6 @@ The small video model keeps the grain of the ground; realesrgan-x4plus smears it
 import glob, os, subprocess, sys
 import numpy as np, cv2
 from PIL import Image
-from weather import weather
 
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -79,25 +78,8 @@ def upscaled(rgb, size, name):
     return plain
 
 
-_veg = None
-
-
-def vegetation():
-    """Lab tile of overgrown ground (young forest of GAMMA's Agroprom map), toned down like the maps"""
-    global _veg
-    if _veg is None:
-        rgb, _ = load(GAMMA + 'map/map_agroprom.dds')
-        rgb = rgb[700:1220, 250:770]
-        v = lab(rgb)
-        v[..., 0] *= 30 / v[..., 0].mean()
-        v[..., 0] = np.clip(30 + (v[..., 0] - 30) * .6, 12, 40)
-        v[..., 1:] *= .7
-        _veg = v
-    return _veg
-
-
-def compose(ground, il, scale, y0, grain):
-    """Lab strip: ground detail of GAMMA on the tone and colour of IL, weathered paving, IL's clouds on top"""
+def compose(ground, il, scale):
+    """Lab strip: ground detail of GAMMA on the tone and colour of IL, IL's clouds on top"""
     g, i = lab(ground), lab(il)
     tone, hue = TONE_BLUR * scale, max(COLOR_BLUR * scale, 1)
     gl, il_l = blur(g[..., 0], tone), blur(i[..., 0], tone)
@@ -110,9 +92,7 @@ def compose(ground, il, scale, y0, grain):
     over = blur(i[..., 0] - g[..., 0], tone * .5)
     m = np.clip((over - CLOUD[0]) / (CLOUD[1] - CLOUD[0]), 0, 1)
     m = (m * m * (3 - 2 * m))[..., None]
-    keep = 1 - np.clip(blur(m[..., 0], 20 * (grain or 1)) * 4, 0, 1)
-    out = out * (1 - m) + i * m
-    return rgb8(weather(out, y0, grain, vegetation(), keep) if grain else out)
+    return rgb8(out * (1 - m) + i * m)
 
 
 def load(path):
@@ -132,7 +112,7 @@ def build(name):
     il = resize(il, size)
     out = np.zeros_like(ground)
     for y0, y1, y, ye in strips(size[1]):
-        out[y:ye] = compose(ground[y0:y1], il[y0:y1], scale, y0, 0 if sub == 'ui/' else size[0] / (2048 if name in NARROW or size[0] <= 2048 else 4096))[y - y0:ye - y0]
+        out[y:ye] = compose(ground[y0:y1], il[y0:y1], scale)[y - y0:ye - y0]
     if alpha.min() < 255 and not sub == 'ui/':
         return np.dstack([out, resize(alpha, size)])
     return out
@@ -158,7 +138,6 @@ def build_meadow():
         v = l[..., c]
         d = (v - v[solid].mean()) * min(ref[:, c].std() / max(v[solid].std(), 1e-3), 1) * chroma
         l[..., c] = (np.where(d > 0, d * red, d) if c == 1 else d) + ref[:, c].mean()
-    l = weather(l, 0, 1, vegetation())
     return np.dstack([rgb8(l), (a * 255 + .5).astype(np.uint8)])
 
 

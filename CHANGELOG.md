@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.4
+
+Not tested in game.
+
+- A key of our own lowers the raised 3D PDA (MCM, R by default), on every tab. It replaces the aim key of 2.1.3, which right clicks got in the way of. For setups where a mod owns R and the game's reload action is on another key.
+- HD Map: level maps are the clean upscale of 2.0.1 again, without the abandoned look of 2.0.2 and 2.0.3.
+
 ## 2.1.3
 
 Not tested in game.

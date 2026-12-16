@@ -69,10 +69,10 @@
 	<string id="ui_mcm_hpio_map_zoom_desc">
 		<text>How close you can zoom the PDA map: higher = closer. The unmodded game uses 6. Applies after a game restart.</text>
 	</string>
-	<string id="ui_mcm_hpio_aim_lowers_pda">
-		<text>Aim key lowers the PDA</text>
+	<string id="ui_mcm_hpio_lower_pda_key">
+		<text>PDA Expanded: lower the 3D PDA</text>
 	</string>
-	<string id="ui_mcm_hpio_aim_lowers_pda_desc">
-		<text>With the 3D PDA raised to your face, the aim key lowers it to the resting position, and raises it again. On the map the right mouse button keeps opening the map menu. Esc and the PDA key put the PDA away at once. Needs the reload key to be bound.</text>
+	<string id="ui_mcm_hpio_lower_pda_key_desc">
+		<text>Lowers the 3D PDA from your face to the resting position; the aim key raises it. If this is also the reload key in the game controls, the game does it by itself. Otherwise the reload action must still be bound to some key.</text>
 	</string>
 </string_table>

@@ -48,7 +48,7 @@ T.test("every part is a page of one entry and keeps its string ids", function()
 	local all = options(root, "pdax", {})
 	for _, path in ipairs({ "pda_map_tasks/compensation_percent", "pda_taskboard/taskboard_key", "taskboard_text_fit/long_name",
 		"socpda/socpda_stats/stats_tab", "expand_pda_notes/opacity", "pawsys/pawgen/uisound", "pda_apps/big_icons",
-		"hpio/aim_lowers_pda" }) do
+		"hpio/lower_pda_key" }) do
 		T.eq(all["pdax/" .. path] and all["pdax/" .. path].hint, (path:gsub("/", "_")))
 	end
 	T.eq(all["pdax/pda_notif_sounds/pdans_tasks/task_snd"].hint, "pda_notif_sounds_snd")

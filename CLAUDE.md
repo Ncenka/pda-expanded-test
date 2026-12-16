@@ -14,8 +14,9 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - HD Map: ground detail of GAMMA's maps (358 DeadEnvoy), AI upscaled, colours and clouds of IL BetterMaps Grey (Expand disliked
   IL's smeared ground). For default GAMMA, or with our Meadow map for Redux X Meadow. Global map in the installer: Sharp
   8192x16384 (default) or Light 4096x8192, both BC1; level maps BC7 (DirectX 10/11).
-- The aim key lowers a raised 3D PDA (Expand, 2026-12-16; Esc and the PDA key crashed the game in 2.1.2 and are the engine's again).
-  **MCM** `hpio/aim_lowers_pda` (on); **fixed**: not on the map tab (right click = map menu).
+- A key lowers a raised 3D PDA (Expand, 2026-12-16): **MCM** `hpio/lower_pda_key` (R). Not the aim key (right click is used in the map)
+  and not Esc or the PDA key (2.1.2, crash). Expand's setup: R belongs to AmmoCheck One Key, the game's reload is on F10, and
+  AmmoCheck's `focuses_pda` didn't lower the PDA.
 - MCM: one entry `pdax` (2.1.3). Option paths in this file are written without that prefix. `hpio_mcm` collects the parts' `mcm_page()`,
   keeps the old string ids through `hint` and copies values saved under the old paths once. Living Devices keeps its own page (its own mod).
 - Notes: **MCM** `expand_pda_notes/opacity` 30-100 (100), backgrounds only, also a slider in the window. No X: the exes always
@@ -29,7 +30,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 
 ## Parts (`src/<folder>/gamedata`)
 
-00 Core (always; `hpio_mcm`: the MCM entry and its General page; `pdax_pda`: aim key and the Relations button), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
+00 Core (always; `hpio_mcm`: the MCM entry and its General page; `pdax_pda`: lower key and the Relations button), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
 30 Expanded PDA Statistic, 35 PDA Relations Redesign, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 65 Waypoint and Map Pins, 70-73 HD Map, 80-99 Fatal Error,
 100 Living Devices patch. Folder numbers are not the page order.
 
@@ -51,13 +52,14 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   UI Rework (patches its windows), 287 Massive Text Overhaul. Reviews: `docs/reviews/`.
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
-- Aim key (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
+- Lower key (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
   through `level.press_action`, from a time event and after a log `flush`. 2.1.2 did it inside `on_before_key_press`; crash cause not proven
-  (no log, no dump). If it crashes again: last `[PDAX]` line, and whether the real reload key crashes too.
-- HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). `weather.py` ages road and concrete
-  on the level maps (**fixed**; not on the global map). Uses the small video model on purpose:
+  (no log, no dump). Expand's F10 also hides the HUD; if our press does that too, the way out is a short `bind_sec` to a `kCUSTOM` key
+  (needs Expand's OK: changes engine bindings).
+- HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). No ageing of roads (Expand, 2026-12-16: the
+  abandoned look of 2.0.2-2.1.3 is dropped; `weather.py` is in git before 2.1.4). Uses the small video model on purpose:
   realesrgan-x4plus smears the ground. Notes icon: `tools/make_notes_icon.py`.
-- Tests: `tests/unit` (reward, map zoom, aim key, MCM tree).
+- Tests: `tests/unit` (reward, map zoom, lower key, MCM tree).
 
 ### Pictures (01-09)
 
@@ -95,7 +97,11 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. The aim key was checked in the engine source only.
+- Giver portraits (log of 2026-12-16, profile `Claude Test`): 36 of 41 tasks have a giver, 5 have none in the game's own data
+  (`task_giver_id` nil; seen in vanilla code for the first and last: the dialog calls `give_task(id)` without the NPC): `lttz_ll_find_doctor`, `ah_redirect_to_kovalev_quest`,
+  `duty_girl_hunting_chimera`, `drx_sl_jup_b6_scientist_tech_meet_task_1`, `devushka_1_give`. Not a loading fault. Expand decides what to show.
+  Don't write `task_giver_id` itself: `giver_dead` checks and rewards read it.
+- Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. The lower key was checked in the engine source only.
 - Publishing: no permission from DeadEnvoy (map source, new in 2.0.1) or Catspaw (65, new in 2.1.0) is recorded.
 - The "(Claude live)" MO2 mods of `paw-lite` and `pda-relations-redesign` override 35 and 65 if left enabled.
 - The old repositories stay until 2.0.0 is tested; then move their `docs/` and generators (notes strings, FE

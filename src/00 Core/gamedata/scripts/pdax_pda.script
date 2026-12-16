@@ -1,10 +1,10 @@
--- PDA Expanded 2.1.3 by Expand: small changes to the PDA itself
--- 1. MCM pdax/hpio/aim_lowers_pda: the aim key lowers a raised 3D PDA (the engine only raises it with that key).
+-- PDA Expanded 2.1.4 by Expand: small changes to the PDA itself
+-- 1. MCM pdax/hpio/lower_pda_key: lowers a raised 3D PDA. The game's own reload key does it without us; this key is for
+-- setups where a mod (AmmoCheck One Key) owns R and the game's reload action sits on another key.
 -- 2. Relations tab: the button that switches between words and numbers has no caption.
 
 local TAG = "[PDAX]"
 local PDA_SLOTS = { [8] = true, [14] = true } -- PDA_SLOT, and the slot of the 3D PDA items
-local MAP_TAB = "eptTasks" -- its right click opens the map menu
 
 -- The PDA menu while a 3D PDA is in the hands and has the cursor
 local function raised_pda()
@@ -38,20 +38,17 @@ local function lower()
 	return true
 end
 
-local function on_before_key_press(_, bind, _, flags)
-	if bind ~= key_bindings.kWPN_ZOOM or flags.ret_value == false or not hpio_mcm.get("aim_lowers_pda") then
+-- The key is not eaten: it can be a letter typed into a window above the PDA
+local function on_before_key_press(key)
+	if key ~= hpio_mcm.get("lower_pda_key") or not raised_pda() then
 		return
 	end
-	local menu = raised_pda()
-	if not menu or menu:GetActiveSection() == MAP_TAB then
-		return
+	local game_key = lower_key()
+	if not game_key then
+		printf("! %s the PDA can't be lowered: the game's reload key (or weapon function key) is not bound", TAG)
+	elseif key ~= game_key then
+		CreateTimeEvent("pdax", "lower_pda", 0, lower)
 	end
-	if not lower_key() then
-		printf("! %s the PDA can't be lowered: the reload key (or weapon function key) is not bound", TAG)
-		return
-	end
-	flags.ret_value = false
-	CreateTimeEvent("pdax", "lower_pda", 0, lower)
 end
 
 local function patch_relations()
