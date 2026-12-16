@@ -1,0 +1,39 @@
+-- With Mod App Creator (mac_mcm.script) installed the RF tuner is an app of the MAC launcher
+-- (ui_pda_rf_tuner.script) and needs its own PDA tab. The PDA switches only to tabs with a button
+-- in <tab> of pda.xml / pda_16.xml, so a hidden button is added there, the same way MAC hides
+-- the buttons of its own apps. Without MAC nothing is changed.
+
+local TAB_ID = "eptRfTuner"
+
+local function hidden_button()
+	return '<button x="1000" y="0" width="0" height="0" id="' .. TAB_ID .. '" frame_mode="0">'
+		.. '<text align="c" vert_align="c" x="0" y="0" font="letterica16">pda_btn_rf_tuner</text>'
+		.. '</button>'
+end
+
+local function add_tab_button(xml_file_name, xml_obj)
+	local tab = xml_obj:query("tab")[1]
+	if not tab then
+		printf("![PDA RF Tuner] modxml | %s: <tab> not found, the app tab is not added", xml_file_name)
+		return
+	end
+	-- Already added (by a newer copy of this script or by MAC itself)
+	for _, el in ipairs(xml_obj:query("tab > button")) do
+		local attr = xml_obj:getElementAttr(el)
+		if attr and attr.id == TAB_ID then
+			return
+		end
+	end
+	xml_obj:insertFromXMLString(hidden_button(), tab, #tab.kids)
+end
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		local name = xml_file_name:lower()
+		if name == [[ui\pda.xml]] or name == [[ui\pda_16.xml]] then
+			if getFS():exist("$game_scripts$", "mac_mcm.script") then
+				add_tab_button(xml_file_name, xml_obj)
+			end
+		end
+	end)
+end

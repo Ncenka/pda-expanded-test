@@ -1,0 +1,161 @@
+-- Living Devices v1.6 by Erandis, patched by Living Devices Patch (Expand).
+local GUI = nil
+
+local TRACKS = {
+    { name = "brightness",     min = 0.0, max = 3.0, step = 0.05, fmt = "%.2f"  },
+    { name = "range",          min = 0.5, max = 4.0, step = 0.05, fmt = "%.2f"  },
+    { name = "screen",         min = 0.0, max = 3.0, step = 0.05, fmt = "%.2f"  },
+    { name = "breathe_period", min = 1.0, max = 8.0, step = 0.1,  fmt = "%.1f s" },
+    { name = "breathe_depth",  min = 0.0, max = 1.0, step = 0.05, fmt = "%.2f"  },
+    { name = "flare",          min = 0.0, max = 3.0, step = 0.05, fmt = "%.2f"  },
+    { name = "echo_flash_brightness", min = 0.0,  max = 2.0, step = 0.05, fmt = "%.2f" },
+    { name = "echo_flash_range",      min = 0.05, max = 0.6, step = 0.01, fmt = "%.2f" },
+    { name = "echo_ditch",            min = 0.0,  max = 1.0, step = 0.05, fmt = "%.2f" },
+    { name = "pda_brightness", min = 0.0, max = 3.0, step = 0.05, fmt = "%.2f",    pda = true },
+    { name = "pda_range",      min = 0.5, max = 4.0, step = 0.05, fmt = "%.2f",    pda = true },
+    { name = "pda_depth",      min = 1,   max = 15,  step = 1,    fmt = "%.0f mm", pda = true },
+    { name = "pda_frame",      min = 0.0, max = 3.0, step = 0.05, fmt = "%.2f",    pda = true },
+    { name = "pda_red",        min = 0.0, max = 1.0, step = 0.01, fmt = "%.2f",    pda = true },
+    { name = "pda_green",      min = 0.0, max = 1.0, step = 0.01, fmt = "%.2f",    pda = true },
+    { name = "pda_blue",       min = 0.0, max = 1.0, step = 0.01, fmt = "%.2f",    pda = true },
+    { name = "pda_led_brightness", min = 0.0, max = 3.0, step = 0.05, fmt = "%.2f", pda = true },
+    { name = "pda_led_range",  min = 0.0, max = 4.0, step = 0.05, fmt = "%.2f",    pda = true },
+}
+
+local function pda_ok()
+    return pda_glow and pda_glow.get_ui_values and pda_glow.get_ui_defaults and pda_glow.set_ui_value and true or false
+end
+
+local function owner(def)
+    if not def.pda then return detector_glow end
+    return pda_ok() and pda_glow or nil
+end
+
+local function all_values()
+    local t = detector_glow.get_ui_values()
+    if pda_ok() then
+        for k, v in pairs(pda_glow.get_ui_values()) do t[k] = v end
+    end
+    return t
+end
+
+local function all_defaults()
+    local t = detector_glow.get_ui_defaults()
+    if pda_ok() then
+        for k, v in pairs(pda_glow.get_ui_defaults()) do t[k] = v end
+    end
+    return t
+end
+
+class "DetectorGlowSettings" (CUIScriptWnd)
+
+function DetectorGlowSettings:__init() super()
+    self:InitControls()
+    self:InitCallbacks()
+end
+
+function DetectorGlowSettings:__finalize()
+    GUI = nil
+end
+
+function DetectorGlowSettings:InitControls()
+    self:SetWndRect(Frect():set(0, 0, 1024, 768))
+    self:SetAutoDelete(true)
+
+    local xml = CScriptXmlInit()
+    xml:ParseFile("ui_detector_glow_settings.xml")
+
+    self.back = xml:InitStatic("background", self)
+    xml:InitStatic("caption", self.back)
+    if pda_ok() then xml:InitStatic("caption_pda", self.back) end
+
+    self.tracks = {}
+    for _, def in ipairs(TRACKS) do
+        local mod = owner(def)
+        if mod then
+            xml:InitStatic("lbl_" .. def.name, self.back)
+            local track = xml:InitTrackBar("track_" .. def.name, self.back)
+            track:SetOptFBounds(def.min, def.max)
+            track:SetStep(def.step)
+            local txt = xml:InitTextWnd("val_" .. def.name, self.back)
+            self.tracks[def.name] = { ctrl = track, txt = txt, fmt = def.fmt, mod = mod }
+        end
+    end
+
+    self.btn_defaults = xml:Init3tButton("btn_defaults", self.back)
+    self:Register(self.btn_defaults, "btn_defaults")
+    self.btn_close = xml:Init3tButton("btn_close", self.back)
+    self:Register(self.btn_close, "btn_close")
+end
+
+function DetectorGlowSettings:InitCallbacks()
+    self:AddCallback("btn_defaults", ui_events.BUTTON_CLICKED, self.RestoreDefaults, self)
+    self:AddCallback("btn_close", ui_events.BUTTON_CLICKED, self.Close, self)
+end
+
+function DetectorGlowSettings:SetAll(values)
+    for name, t in pairs(self.tracks) do
+        local v = values[name] or 0
+        t.ctrl:SetFValue(v)
+        t.txt:SetText(string.format(t.fmt, v))
+    end
+end
+
+function DetectorGlowSettings:RestoreDefaults()
+    local d = all_defaults()
+    for name, v in pairs(d) do
+        local t = self.tracks[name]
+        if t then t.mod.set_ui_value(name, v) end
+    end
+    self:SetAll(d)
+end
+
+function DetectorGlowSettings:Show()
+    self:SetAll(all_values())
+    self:ShowDialog(true)
+    Register_UI("DetectorGlowSettings", "detector_glow_ui")
+end
+
+function DetectorGlowSettings:Update()
+    CUIScriptWnd.Update(self)
+    if not self:IsShown() then return end
+    local cur = all_values()
+    for name, t in pairs(self.tracks) do
+        local v = t.ctrl:GetFValue()
+        t.txt:SetText(string.format(t.fmt, v))
+        if math.abs(v - (cur[name] or 0)) > 0.0001 then
+            t.mod.set_ui_value(name, v)
+        end
+    end
+end
+
+function DetectorGlowSettings:OnKeyboard(dik, keyboard_action)
+    local res = CUIScriptWnd.OnKeyboard(self, dik, keyboard_action)
+    if res == false and keyboard_action == ui_events.WINDOW_KEY_PRESSED then
+        if dik == DIK_keys.DIK_ESCAPE or dik == detector_glow.get_ingame_key() then
+            self:Close()
+        end
+    end
+    return res
+end
+
+function DetectorGlowSettings:Close()
+    if self:IsShown() then
+        self:HideDialog()
+    end
+    Unregister_UI("DetectorGlowSettings")
+    detector_glow.save_ui_values()
+    if pda_ok() then pda_glow.save_ui_values() end
+end
+
+function open_dialog()
+    if not db.actor then return end
+    if GUI and GUI:IsShown() then
+        GUI:Close()
+        return
+    end
+    if not GUI then
+        GUI = DetectorGlowSettings()
+    end
+    GUI:Show()
+end

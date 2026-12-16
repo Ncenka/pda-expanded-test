@@ -1,0 +1,544 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- PDA Expanded 2.0.0 by Expand: Expanded PDA Statistic -->
+<string_table>
+	<string id="ui_mcm_menu_socpda">
+		<text>Expanded PDA Statistic</text>
+	</string>
+	<string id="ui_mcm_menu_socpda_general">
+		<text>Общие</text>
+	</string>
+	<string id="ui_mcm_menu_socpda_stats">
+		<text>Статистика</text>
+	</string>
+	<string id="ui_mcm_menu_socpda_guide">
+		<text>Справочник</text>
+	</string>
+	<string id="ui_mcm_socpda_title">
+		<text>Expanded PDA Statistic</text>
+	</string>
+	<string id="ui_mcm_socpda_credits">
+		<text>Expanded PDA Statistic, автор Expand. Возможности ПДА из Теней Чернобыля: счётчик смертей, подробная статистика убийств и пометки прочитанных статей в справочнике. Изменения применяются сразу.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_general_debug">
+		<text>Отладочный лог</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_general_debug_desc">
+		<text>Пишет убийства, смерти и номер прохождения в лог игры (xray_*.log). Нужно только для отчётов об ошибках.</text>
+	</string>
+	<string id="ui_mcm_socpda_stats_info">
+		<text>Вкладка ПДА «Статистика» из этого мода показывает то же, что и обычная, плюс счётчик смертей. Стрелки рядом с убитыми мутантами и сталкерами открывают подробные списки. Убийства считаются с момента установки мода.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_stats_stats_tab">
+		<text>Новая вкладка «Статистика»</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_stats_stats_tab_desc">
+		<text>Вкл.: вкладка ПДА «Статистика» заменяется вкладкой этого мода. Выкл.: показывается обычная вкладка (без счётчика смертей и списков убийств). Подсчёт идёт в любом случае. Применяется при следующем открытии вкладки.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_stats_show_deaths">
+		<text>Показывать счётчик смертей</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_stats_show_deaths_desc">
+		<text>Показывает, сколько раз вы погибли в этом прохождении. Смерть засчитывается, даже если потом загрузить сохранение; смерти до установки мода неизвестны.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_stats_show_untracked">
+		<text>Показывать данные до установки мода</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_stats_show_untracked_desc">
+		<text>Если мод установлен посреди прохождения, в конце подробных списков (убийства, задания, посещения уровней) будет строка с тем, что игра насчитала до установки (подробности неизвестны).</text>
+	</string>
+	<string id="ui_mcm_socpda_guide_info">
+		<text>Статьи справочника, которые вы ещё не открывали, белые, а прочитанные серые, как в Тенях Чернобыля.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_guide_marks">
+		<text>Помечать прочитанные статьи</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_guide_marks_desc">
+		<text>Непрочитанные статьи белые, прочитанные серые. Статья считается прочитанной, когда вы на неё нажмёте. Выкл.: обычные цвета.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_guide_categories">
+		<text>Подсвечивать разделы</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_guide_categories_desc">
+		<text>Раздел белый, пока в нём есть непрочитанные статьи, и серый, когда прочитаны все.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_guide_mark_existing">
+		<text>Старые статьи считаются прочитанными</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_guide_mark_existing_desc">
+		<text>Если мод установлен посреди прохождения, при первой загрузке все уже открытые статьи помечаются прочитанными, и белыми будут только новые. Позже ни на что не влияет.</text>
+	</string>
+	<string id="st_socpda_revived">
+		<text>Возвращений к жизни:</text>
+	</string>
+	<string id="st_socpda_revived_hint">
+		<text>Сколько раз вас возвращали к жизни после потери сознания (Revival System). Отнесли на базу: %s, в другое безопасное место: %s, очнулись там, где упали: %s.</text>
+	</string>
+	<string id="st_socpda_sum_unlocked_articles">
+		<text>Открыто статей</text>
+	</string>
+	<string id="st_socpda_detail_storms">
+		<text>Пережитые выбросы и пси-бури</text>
+	</string>
+	<string id="st_socpda_sum_emissions">
+		<text>Пережито выбросов</text>
+	</string>
+	<string id="st_socpda_sum_psi_storms">
+		<text>Пережито пси-бурь</text>
+	</string>
+	<string id="st_socpda_detail_deaths">
+		<text>Смерти и выживание</text>
+	</string>
+	<string id="st_socpda_sec_death_locations">
+		<text>Смерти по локациям</text>
+	</string>
+	<string id="st_socpda_sec_death_causes">
+		<text>Причины смерти</text>
+	</string>
+	<string id="st_socpda_sec_death_outcomes">
+		<text>Другие исходы</text>
+	</string>
+	<string id="st_socpda_no_death_details">
+		<text>Подробностей о смертях пока нет.</text>
+	</string>
+	<string id="st_socpda_legacy_deaths">
+		<text>До версии 1.1.0 (не записано)</text>
+	</string>
+	<string id="st_socpda_seraphim_saves">
+		<text>Спасения Серафимом</text>
+	</string>
+	<string id="st_socpda_zombifications">
+		<text>Случаи зомбирования</text>
+	</string>
+	<string id="st_socpda_zombie_emission">
+		<text>Во время выброса</text>
+	</string>
+	<string id="st_socpda_zombie_psi_storm">
+		<text>Во время пси-бури</text>
+	</string>
+	<string id="st_socpda_zombie_both_events">
+		<text>Во время выброса и пси-бури</text>
+	</string>
+	<string id="st_socpda_zombie_other">
+		<text>Вне выброса и пси-бури</text>
+	</string>
+	<string id="st_socpda_sum_revivals">
+		<text>Возвращения к жизни</text>
+	</string>
+	<string id="st_socpda_sum_rescues">
+		<text>Эвакуации в безопасное место</text>
+	</string>
+	<string id="st_socpda_outcome_emission">
+		<text>Выброс</text>
+	</string>
+	<string id="st_socpda_outcome_psi_storm">
+		<text>Пси-буря</text>
+	</string>
+	<string id="st_socpda_outcome_both_events">
+		<text>Выброс и пси-буря одновременно</text>
+	</string>
+	<string id="st_socpda_outcome_gunfire">
+		<text>Огнестрельное ранение</text>
+	</string>
+	<string id="st_socpda_outcome_faction">
+		<text>Сталкеры (%s)</text>
+	</string>
+	<string id="st_socpda_outcome_fire">
+		<text>Костёр</text>
+	</string>
+	<string id="st_socpda_outcome_other">
+		<text>Неизвестная причина</text>
+	</string>
+	<string id="st_socpda_deaths">
+		<text>Смерти:</text>
+	</string>
+	<string id="st_socpda_deaths_hint">
+		<text>Мод установлен, когда вы провели в Зоне %s. Смерти до этого не учтены.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_reset_read">
+		<text>Сбросить отметки о прочтении</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_guide_reset_read_desc">
+		<text>Нажмите во время игры: все статьи справочника в этом прохождении снова станут непрочитанными (белыми). Отменить нельзя; работает только в загруженной игре.</text>
+	</string>
+	<string id="st_socpda_detail_mon">
+		<text>Убитые мутанты</text>
+	</string>
+	<string id="st_socpda_detail_npc">
+		<text>Убитые люди</text>
+	</string>
+	<string id="st_socpda_before_install">
+		<text>До установки мода</text>
+	</string>
+	<string id="st_socpda_rank_none">
+		<text>Без ранга</text>
+	</string>
+	<string id="st_socpda_detail_task">
+		<text>Выполненные задания по фракциям</text>
+	</string>
+	<string id="st_socpda_detail_lvl">
+		<text>Посещения уровней</text>
+	</string>
+	<string id="st_socpda_no_tasks">
+		<text>Пока не выполнено ни одного задания.</text>
+	</string>
+	<string id="st_socpda_no_levels">
+		<text>Посещений уровней пока нет.</text>
+	</string>
+	<string id="st_socpda_task_none">
+		<text>Без заказчика</text>
+	</string>
+	<string id="st_socpda_detail_pda">
+		<text>Сданные КПК по фракциям</text>
+	</string>
+	<string id="st_socpda_detail_box">
+		<text>Разбитые ящики по локациям</text>
+	</string>
+	<string id="st_socpda_detail_stash">
+		<text>Найденные тайники по локациям</text>
+	</string>
+	<string id="st_socpda_detail_art">
+		<text>Подобранные артефакты</text>
+	</string>
+	<string id="st_socpda_detail_dress">
+		<text>Срезанные трофеи по мутантам</text>
+	</string>
+	<string id="st_socpda_detail_heli">
+		<text>Сбитые вертолёты по локациям</text>
+	</string>
+	<string id="st_socpda_detail_wnd">
+		<text>Раненым помогли: по фракциям</text>
+	</string>
+	<string id="st_socpda_detail_surr">
+		<text>Сдавшиеся враги по фракциям</text>
+	</string>
+	<string id="st_socpda_sec_level">
+		<text>По локациям</text>
+	</string>
+	<string id="st_socpda_sum_heli_launcher">
+		<text>Сбито из гранатомёта</text>
+	</string>
+	<string id="st_socpda_detail_time">
+		<text>Время в Зоне по локациям</text>
+	</string>
+	<string id="st_socpda_detail_emis">
+		<text>Пережитые выбросы по локациям</text>
+	</string>
+	<string id="st_socpda_detail_psi">
+		<text>Пережитые пси-штормы по локациям</text>
+	</string>
+	<string id="st_socpda_detail_money">
+		<text>Деньги</text>
+	</string>
+	<string id="st_socpda_detail_rev">
+		<text>Возвращения к жизни</text>
+	</string>
+	<string id="st_socpda_sec_rev_how">
+		<text>Как</text>
+	</string>
+	<string id="st_socpda_sec_rev_cause">
+		<text>Почему вы упали</text>
+	</string>
+	<string id="st_socpda_sec_rev_savior">
+		<text>Кто помог</text>
+	</string>
+	<string id="st_socpda_sec_rev_place">
+		<text>Куда отнесли</text>
+	</string>
+	<string id="st_socpda_rev_base">
+		<text>Отнесли на базу</text>
+	</string>
+	<string id="st_socpda_rev_safe">
+		<text>Отнесли в другое безопасное место</text>
+	</string>
+	<string id="st_socpda_rev_spot">
+		<text>Очнулись там, где упали</text>
+	</string>
+	<string id="st_socpda_rev_nobody">
+		<text>Никто</text>
+	</string>
+	<string id="st_socpda_rcause_stalker">
+		<text>Сталкеры</text>
+	</string>
+	<string id="st_socpda_rcause_mutant">
+		<text>Мутанты</text>
+	</string>
+	<string id="st_socpda_rcause_explosion">
+		<text>Взрывы</text>
+	</string>
+	<string id="st_socpda_rcause_anomaly">
+		<text>Аномалии</text>
+	</string>
+	<string id="st_socpda_rcause_fall">
+		<text>Падения</text>
+	</string>
+	<string id="st_socpda_rcause_radiation">
+		<text>Радиация</text>
+	</string>
+	<string id="st_socpda_rcause_psy">
+		<text>Пси-воздействие</text>
+	</string>
+	<string id="st_socpda_rcause_bleeding">
+		<text>Кровотечение</text>
+	</string>
+	<string id="st_socpda_rcause_hunger">
+		<text>Голод и жажда</text>
+	</string>
+	<string id="st_socpda_rcause_other">
+		<text>Другое</text>
+	</string>
+	<string id="st_socpda_sum_sleep">
+		<text>Проспано</text>
+	</string>
+	<string id="st_socpda_t_d">
+		<text>д</text>
+	</string>
+	<string id="st_socpda_t_h">
+		<text>ч</text>
+	</string>
+	<string id="st_socpda_t_m">
+		<text>мин</text>
+	</string>
+	<string id="st_socpda_sec_trade">
+		<text>Торговля</text>
+	</string>
+	<string id="st_socpda_sec_tasks">
+		<text>Задания</text>
+	</string>
+	<string id="st_socpda_money_sold">
+		<text>Заработано на продаже</text>
+	</string>
+	<string id="st_socpda_money_bought">
+		<text>Потрачено на покупки</text>
+	</string>
+	<string id="st_socpda_money_max_sell">
+		<text>Самая крупная продажа</text>
+	</string>
+	<string id="st_socpda_money_max_buy">
+		<text>Самая крупная покупка</text>
+	</string>
+	<string id="st_socpda_money_task">
+		<text>Награды за задания</text>
+	</string>
+	<string id="st_socpda_sec_found">
+		<text>Найдено</text>
+	</string>
+	<string id="st_socpda_money_found">
+		<text>Найдено денег</text>
+	</string>
+	<string id="st_socpda_money_found_body">
+		<text>На трупах</text>
+	</string>
+	<string id="st_socpda_money_found_box">
+		<text>В ящиках, тайниках и на земле</text>
+	</string>
+	<string id="st_socpda_money_hacked">
+		<text>Взломано с ПДА</text>
+	</string>
+	<string id="st_socpda_money_max_found">
+		<text>Самая крупная находка</text>
+	</string>
+	<string id="st_socpda_no_data">
+		<text>Пока ничего не учтено.</text>
+	</string>
+	<string id="st_socpda_sec_kind">
+		<text>По видам</text>
+	</string>
+	<string id="st_socpda_sec_faction">
+		<text>По фракциям</text>
+	</string>
+	<string id="st_socpda_sec_weapon">
+		<text>По оружию</text>
+	</string>
+	<string id="st_socpda_sec_giver">
+		<text>По фракциям заказчиков</text>
+	</string>
+	<string id="st_socpda_sum_failed">
+		<text>Провалено заданий</text>
+	</string>
+	<string id="st_socpda_sum_cancelled">
+		<text>Отменено заданий</text>
+	</string>
+	<string id="st_socpda_sum_companions">
+		<text>Погибло компаньонов</text>
+	</string>
+	<string id="st_socpda_sum_prisoners">
+		<text>Убито сдавшихся</text>
+	</string>
+	<string id="st_socpda_sum_art_found">
+		<text>Артефакты, найденные после установки</text>
+	</string>
+	<string id="st_socpda_art_before_install">
+		<text>До установки (без фильтра)</text>
+	</string>
+	<string id="st_socpda_wpn_none">
+		<text>Без оружия / другое</text>
+	</string>
+	<string id="st_socpda_unknown">
+		<text>Неизвестно</text>
+	</string>
+	<string id="st_socpda_no_kills">
+		<text>Пока никого не убито.</text>
+	</string>
+	<string id="st_socpda_mon_dog">
+		<text>Слепые псы</text>
+	</string>
+	<string id="st_socpda_mon_bloodsucker">
+		<text>Кровососы</text>
+	</string>
+	<string id="st_socpda_mon_boar">
+		<text>Кабаны</text>
+	</string>
+	<string id="st_socpda_mon_burer">
+		<text>Бюреры</text>
+	</string>
+	<string id="st_socpda_mon_cat">
+		<text>Кошки</text>
+	</string>
+	<string id="st_socpda_mon_chimera">
+		<text>Химеры</text>
+	</string>
+	<string id="st_socpda_mon_controller">
+		<text>Контролёры</text>
+	</string>
+	<string id="st_socpda_mon_crow">
+		<text>Вороны</text>
+	</string>
+	<string id="st_socpda_mon_flesh">
+		<text>Плоти</text>
+	</string>
+	<string id="st_socpda_mon_fracture">
+		<text>Изломы</text>
+	</string>
+	<string id="st_socpda_mon_bibliotekar">
+		<text>Библиотекари</text>
+	</string>
+	<string id="st_socpda_mon_karlik">
+		<text>Карлики</text>
+	</string>
+	<string id="st_socpda_mon_lurker">
+		<text>Луркеры</text>
+	</string>
+	<string id="st_socpda_mon_poltergeist">
+		<text>Полтергейсты</text>
+	</string>
+	<string id="st_socpda_mon_pyrogeist">
+		<text>Пирогейсты</text>
+	</string>
+	<string id="st_socpda_mon_pseudogeist">
+		<text>Псевдогейсты</text>
+	</string>
+	<string id="st_socpda_mon_pseudodog">
+		<text>Псевдопсы</text>
+	</string>
+	<string id="st_socpda_mon_psy_dog">
+		<text>Пси-псы</text>
+	</string>
+	<string id="st_socpda_mon_gigant">
+		<text>Псевдогиганты</text>
+	</string>
+	<string id="st_socpda_mon_psysucker">
+		<text>Пси-кровососы</text>
+	</string>
+	<string id="st_socpda_mon_rat">
+		<text>Крысы</text>
+	</string>
+	<string id="st_socpda_mon_rotan">
+		<text>Ротаны</text>
+	</string>
+	<string id="st_socpda_mon_snork">
+		<text>Снорки</text>
+	</string>
+	<string id="st_socpda_mon_tushkano">
+		<text>Тушканы</text>
+	</string>
+	<string id="st_socpda_mon_zombie">
+		<text>Зомби</text>
+	</string>
+	<string id="ui_mcm_menu_socpda_immersive">
+		<text>Режим погружения</text>
+	</string>
+	<string id="ui_mcm_socpda_immersive_info">
+		<text>Режим погружения показывает только то, что ваш сталкер мог узнать на самом деле: что записали его ПДА, сеть ПДА и детектор, и что он видел сам. Разбитые ящики и счётчик смертей скрыты (достижения - настройка ниже); с Revival System вместо смертей показано, сколько раз вас возвращали к жизни. Подсчёт идёт всегда, поэтому режим можно переключать в любой момент.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_immersive">
+		<text>Режим погружения</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_immersive_desc">
+		<text>Вкл.: вкладка статистики показывает только реалистичные записи, убийства только подтверждённые. Наведите курсор на строку, чтобы узнать, откуда ПДА её взял. Выкл.: всё, как в обычной вкладке.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_confirm_dist">
+		<text>Дистанция подтверждения убийства (м)</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_confirm_dist_desc">
+		<text>Убийство подтверждено, если вы видели гибель цели не дальше этой дистанции. Более дальние или невиданные убийства засчитываются, только когда вы обыщете тело.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_show_unconfirmed">
+		<text>Показывать неподтверждённые убийства</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_show_unconfirmed_desc">
+		<text>Списки убийств показывают одну строку с убийствами, которые вы не подтвердили (не видели, тело не обыскали). В общий счёт они не входят.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_know_mutants">
+		<text>Называть только известных мутантов</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_know_mutants_desc">
+		<text>Вид мутанта называется в списке убийств, только когда открыта его статья в энциклопедии (например, после разделки туши). До этого он записан как неизвестное существо.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_rank_on_search">
+		<text>Ранг известен только после обыска</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_rank_on_search_desc">
+		<text>Ранг убитого сталкера становится известен только после обыска тела (его показывает окно обыска). До этого убийство записано как 'Ранг неизвестен'.</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_imm_achievements">
+		<text>Показывать достижения в режиме погружения</text>
+	</string>
+	<string id="ui_mcm_socpda_socpda_immersive_imm_achievements_desc">
+		<text>Вкл.: в режиме погружения остаются панель и счётчик достижений. Выкл.: они скрыты, а рейтинг сталкеров сдвигается в центр.</text>
+	</string>
+	<string id="st_socpda_sum_unconfirmed">
+		<text>Неподтверждённые убийства</text>
+	</string>
+	<string id="st_socpda_rank_unknown">
+		<text>Ранг неизвестен</text>
+	</string>
+	<string id="st_socpda_mon_unknown">
+		<text>Неизвестное существо</text>
+	</string>
+	<string id="st_socpda_src_clock">
+		<text>Источник: часы ПДА.</text>
+	</string>
+	<string id="st_socpda_src_broadcast">
+		<text>Источник: оповещения сети ПДА.</text>
+	</string>
+	<string id="st_socpda_src_wallet">
+		<text>Источник: переводы через ваш счёт в ПДА; найденные наличные вы пересчитали сами.</text>
+	</string>
+	<string id="st_socpda_src_kills_mon">
+		<text>Источник: ваши наблюдения. Только убийства, которые вы видели или подтвердили обыском тела.</text>
+	</string>
+	<string id="st_socpda_src_kills_npc">
+		<text>Источник: ваши наблюдения. Только убийства, которые вы видели или подтвердили обыском тела; ранг известен после обыска.</text>
+	</string>
+	<string id="st_socpda_src_data">
+		<text>Источник: продажа данных ПДА, записанная как переводы.</text>
+	</string>
+	<string id="st_socpda_src_gps">
+		<text>Источник: навигация ПДА.</text>
+	</string>
+	<string id="st_socpda_src_contracts">
+		<text>Источник: заказы, полученные через ПДА.</text>
+	</string>
+	<string id="st_socpda_src_detector">
+		<text>Источник: журнал детектора.</text>
+	</string>
+	<string id="st_socpda_src_own">
+		<text>Источник: ваши записи.</text>
+	</string>
+	<string id="st_socpda_src_stash">
+		<text>Источник: координаты тайников в ПДА.</text>
+	</string>
+	<string id="st_socpda_src_guide">
+		<text>Источник: энциклопедия в ПДА.</text>
+	</string>
+</string_table>

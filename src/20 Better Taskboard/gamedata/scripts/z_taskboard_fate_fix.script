@@ -1,0 +1,288 @@
+-- Compatibility fix for fate/RF tasks prepared through PDA Taskboard.
+--
+-- tasks_fate removes blacklisted maps by assigning nil to entries in its
+-- parameter array and then picks a random numeric index. When the remaining
+-- array has holes, the random index can point at nil and the task exits before
+-- saving its frequency. Keep the upstream implementation, but pass it a dense
+-- list of already-filtered maps and reuse valid prepared data for the same
+-- task giver.
+
+local installed_wrapper = nil
+local blacklisted_by_fix = {}
+
+local function log_error(message)
+	if printe then
+		printe(message)
+	elseif printf then
+		printf(message)
+	end
+end
+
+local function current_map_blacklist()
+	if not blacklist_helper then return nil end
+	if not (blacklist_helper.GetNorthernMaps and blacklist_helper.ShouldBlacklistNorth) then return nil end
+
+	local northern = blacklist_helper.GetNorthernMaps()
+	if blacklist_helper.ShouldBlacklistNorth() then
+		return northern
+	end
+
+	local current_level = level and level.name and level.name()
+	if current_level and northern and northern[current_level] and blacklist_helper.GetSouthernMaps then
+		return blacklist_helper.GetSouthernMaps()
+	end
+
+	return nil
+end
+
+local function dense_params(params)
+	if type(params) ~= "table" then return nil end
+	if not (params[1] and params[2] and params[3]) then return nil end
+
+	local result = { params[1], params[2], params[3] }
+	local allowed_maps = {}
+	local map_blacklist = current_map_blacklist()
+	local max_index = 3
+
+	for key, _ in pairs(params) do
+		if type(key) == "number" and key > max_index then
+			max_index = key
+		end
+	end
+
+	for index = 4, max_index do
+		local map = params[index]
+		if map and not (map_blacklist and map_blacklist[map]) then
+			table.insert(result, map)
+			allowed_maps[map] = true
+		end
+	end
+
+	if #result < 4 then return nil end
+	return result, allowed_maps
+end
+
+local function set_task_blacklisted(task_id, reason)
+	if not (task_id and blacklist_helper and blacklist_helper.TaskBlacklist) then return end
+
+	if blacklist_helper.TaskBlacklist[task_id] ~= true then
+		blacklist_helper.TaskBlacklist[task_id] = true
+		blacklisted_by_fix[task_id] = true
+		log_error("! PDA Taskboard fate fix: hiding " .. tostring(task_id) .. " (" .. tostring(reason or "invalid prepared data") .. ")")
+	end
+end
+
+local function clear_own_blacklist(task_id)
+	if not blacklisted_by_fix[task_id] then return end
+	if blacklist_helper and blacklist_helper.TaskBlacklist and blacklist_helper.TaskBlacklist[task_id] == true then
+		blacklist_helper.TaskBlacklist[task_id] = nil
+	end
+	blacklisted_by_fix[task_id] = nil
+end
+
+local function current_task_giver()
+	local taskboard_npc_id = pda_taskboard
+		and pda_taskboard.get_currently_processed_npc_id
+		and pda_taskboard.get_currently_processed_npc_id()
+
+	if taskboard_npc_id and level and level.object_by_id then
+		local npc = level.object_by_id(taskboard_npc_id)
+		if npc then return npc, taskboard_npc_id end
+	end
+
+	if mob_trade and mob_trade.GetTalkingNpc then
+		local ok, npc = pcall(mob_trade.GetTalkingNpc)
+		if ok and npc then
+			local npc_id = npc.id and npc:id() or nil
+			return npc, npc_id
+		end
+	end
+
+	return nil, nil
+end
+
+local function npc_community(npc)
+	if not npc then return nil end
+
+	if character_community then
+		local ok, community = pcall(character_community, npc)
+		if ok and community then return community end
+	end
+
+	if npc.character_community then
+		local ok, community = pcall(function() return npc:character_community() end)
+		if ok then return community end
+	end
+
+	return nil
+end
+
+local function saved_var_matches_giver(var, npc, npc_id)
+	if not (type(var) == "table" and npc) then return false end
+
+	if var.task_giver_id ~= nil and npc_id ~= nil then
+		return tonumber(var.task_giver_id) == tonumber(npc_id)
+	end
+
+	local npc_name = npc.character_name and npc:character_name() or nil
+	local community = npc_community(npc)
+	return npc_name ~= nil
+		and community ~= nil
+		and var.task_giver_name == npc_name
+		and var.task_giver_comm == community
+end
+
+local function valid_frequency_var(var)
+	if type(var) ~= "table" then return false end
+
+	local frequency = tonumber(var.freq)
+	if not frequency then return false end
+	var.freq = frequency
+	return true
+end
+
+local function title_from_saved_var(task_id, var)
+	if not (task_id and type(var) == "table" and tonumber(var.freq)) then return nil end
+	if not (task_manager and task_manager.task_ini) then return nil end
+
+	local title_id = task_manager.task_ini:r_string_ex(task_id, "title")
+	local title = title_id and game.translate_string(title_id) or nil
+	if not title then return nil end
+
+	title = utils_data.parse_string_keys(title, { ["freq"] = tostring(var.freq) })
+	if type(title) ~= "string" then return nil end
+	if string.find(title, "%$[%a_][%w_]*") then return nil end
+	return title
+end
+
+local function save_giver_id(task_id, var, npc_id)
+	if not (task_id and type(var) == "table" and npc_id) then return end
+	if tonumber(var.task_giver_id) == tonumber(npc_id) then return end
+
+	var.task_giver_id = npc_id
+	save_var(db.actor, task_id, var)
+end
+
+local function ensure_target(task_id, var, filtered_params, allowed_maps)
+	if not (task_id and valid_frequency_var(var)) then return false end
+
+	local changed = false
+	if not (var.map and allowed_maps and allowed_maps[var.map]) then
+		local map_count = #(filtered_params or {}) - 3
+		if map_count < 1 then return false end
+
+		-- Preserve the upstream frequency while replacing a map that became
+		-- invalid after crossing the north/south progression boundary.
+		var.map = filtered_params[math.random(4, #filtered_params)]
+		changed = true
+	end
+
+	-- Clean fields written by experimental Taskboard builds that exposed more
+	-- than one Lost Signal target. The quest now has one authoritative map/freq.
+	if var.taskboard_fate_variants ~= nil then
+		var.taskboard_fate_variants = nil
+		changed = true
+	end
+	if var.taskboard_fate_variant ~= nil then
+		var.taskboard_fate_variant = nil
+		changed = true
+	end
+
+	if changed then save_var(db.actor, task_id, var) end
+	return true
+end
+
+local function emit_saved_details(task_id)
+	local create_time_event = tasks_fate and tasks_fate.CreateTimeEvent or CreateTimeEvent
+	create_time_event(0, "on_init_fate_task", 0, function()
+		local var = db and db.actor and load_var(db.actor, task_id)
+		local title = title_from_saved_var(task_id, var)
+		if not title then
+			set_task_blacklisted(task_id, "unresolved frequency in title")
+			return true
+		end
+
+		local location = var.map and game.translate_string(var.map) or ""
+		local details = game.translate_string("st_location") .. " " .. location
+		local icon = task_manager.task_ini:r_string_ex(task_id, "icon") or "ui_inGame2_PD_Torgovets_informatsiey"
+		db.actor:give_talk_message2(title, details, icon, "iconed_answer_item", task_id)
+		return true
+	end)
+end
+
+local function taskboard_is_preparing()
+	return pda_taskboard
+		and pda_taskboard.get_currently_processed_npc_id
+		and pda_taskboard.get_currently_processed_npc_id() ~= nil
+end
+
+local function run_fixed(original, actor, npc, params)
+	local task_id = type(params) == "table" and params[1] or nil
+	local filtered_params, allowed_maps = dense_params(params)
+	if not filtered_params then
+		set_task_blacklisted(task_id, "no allowed target maps")
+		return
+	end
+
+	local task_giver, task_giver_id = current_task_giver()
+	local saved = db and db.actor and task_id and load_var(db.actor, task_id) or nil
+
+	if valid_frequency_var(saved) and saved_var_matches_giver(saved, task_giver, task_giver_id) then
+		save_giver_id(task_id, saved, task_giver_id)
+		if not ensure_target(task_id, saved, filtered_params, allowed_maps) then
+			set_task_blacklisted(task_id, "failed to prepare target")
+			return
+		end
+		if not title_from_saved_var(task_id, saved) then
+			set_task_blacklisted(task_id, "unresolved frequency in saved title")
+			return
+		end
+
+		clear_own_blacklist(task_id)
+		emit_saved_details(task_id)
+		return
+	end
+
+	local result = original(actor, npc, filtered_params)
+	local prepared = db and db.actor and task_id and load_var(db.actor, task_id) or nil
+	if not valid_frequency_var(prepared) then
+		set_task_blacklisted(task_id, "initializer did not save map/frequency")
+		return result
+	end
+
+	save_giver_id(task_id, prepared, task_giver_id)
+	if not ensure_target(task_id, prepared, filtered_params, allowed_maps) then
+		set_task_blacklisted(task_id, "failed to prepare target")
+		return result
+	end
+	if not title_from_saved_var(task_id, prepared) then
+		set_task_blacklisted(task_id, "initializer left an unresolved title")
+		return result
+	end
+
+	clear_own_blacklist(task_id)
+	if taskboard_is_preparing() then
+		-- The upstream event closes over its local frequency. Capture one final
+		-- event that reads the saved task variable so the card and RF target use
+		-- exactly the same value.
+		emit_saved_details(task_id)
+	end
+
+	return result
+end
+
+local function install_fate_fix()
+	if not (xr_effects and xr_effects.on_init_fate_task) then return end
+	if xr_effects.on_init_fate_task == installed_wrapper then return end
+
+	local original = xr_effects.on_init_fate_task
+	installed_wrapper = function(actor, npc, params)
+		return run_fixed(original, actor, npc, params)
+	end
+	xr_effects.on_init_fate_task = installed_wrapper
+end
+
+function on_game_start()
+	install_fate_fix()
+	RegisterScriptCallback("on_game_load", install_fate_fix)
+end

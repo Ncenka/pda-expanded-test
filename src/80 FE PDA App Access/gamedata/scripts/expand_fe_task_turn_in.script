@@ -1,0 +1,49 @@
+local patched = false
+local show_turn_in = false
+
+local function install()
+	if patched then
+		return
+	end
+	local tasks = rawget(_G, "ui_pda_map_tasks")
+	if not tasks then
+		return
+	end
+	local window = tasks.pda_map_tasks_wnd
+	local row = tasks.pda_map_tasks_row
+	if not (window and row and type(window.Refresh) == "function"
+		and type(window.OnTurnIn) == "function" and type(row.Fill) == "function") then
+		printf("![FE PDA My Tasks] Unexpected task list API, remote turn-in restriction skipped")
+		return
+	end
+
+	-- Read the equipped PDA once per list refresh. Fill already lays out the
+	-- remaining buttons when remote turn-in is unavailable for a row.
+	local refresh = window.Refresh
+	window.Refresh = function(self, ...)
+		show_turn_in = expand_fe_pda_app_access.supported_pda()
+		return refresh(self, ...)
+	end
+
+	local fill = row.Fill
+	row.Fill = function(self, task, ...)
+		if not show_turn_in and task then
+			task.can_turn_in = false
+		end
+		return fill(self, task, ...)
+	end
+
+	local turn_in = window.OnTurnIn
+	window.OnTurnIn = function(self, ...)
+		if not expand_fe_pda_app_access.supported_pda() then
+			self.refresh_pending = true
+			return
+		end
+		return turn_in(self, ...)
+	end
+	patched = true
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_game_load", install)
+end

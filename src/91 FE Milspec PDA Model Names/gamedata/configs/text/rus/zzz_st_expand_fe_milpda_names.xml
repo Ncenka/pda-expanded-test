@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_menu_cfg_device_pda_0">
+		<text>HP iPAQ h1930</text>
+	</string>
+	<string id="ui_mcm_menu_cfg_device_pda_1">
+		<text>HP iPAQ h1945 Pocket PC</text>
+	</string>
+	<string id="ui_mcm_menu_cfg_device_pda_2">
+		<text>Dell Axim X51v</text>
+	</string>
+	<string id="ui_mcm_menu_cfg_device_pda_3">
+		<text>Juniper Archer Field PC</text>
+	</string>
+	<string id="ui_mcm_menu_cfg_device_pda_4">
+		<text>MilDEF DB6M</text>
+	</string>
+	<string id="ui_mcm_menu_cfg_device_pda_milspec">
+		<text>Advantech P37B</text>
+	</string>
+	<string id="ui_mcm_menu_cfg_device_pda_getac">
+		<text>GETAC PS535E</text>
+	</string>
+	<string id="ui_mcm_menu_cfg_device_pda_new">
+		<text>MT-55 Кулон</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_0_enabled">
+		<text>Настройка видимости точек на карте для HP iPAQ h1930</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_1_enabled">
+		<text>Настройка видимости точек на карте для HP iPAQ h1945 Pocket PC</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_2_enabled">
+		<text>Настройка видимости точек на карте для Dell Axim X51v</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_3_enabled">
+		<text>Настройка видимости точек на карте для Juniper Archer Field PC</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_4_enabled">
+		<text>Настройка видимости точек на карте для MilDEF DB6M</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_milspec_enabled">
+		<text>Настройка видимости точек на карте для Advantech P37B</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_getac_enabled">
+		<text>Настройка видимости точек на карте для GETAC PS535E</text>
+	</string>
+	<string id="ui_mcm_milpda_cfg_device_pda_new_enabled">
+		<text>Настройка видимости точек на карте для MT-55 Кулон</text>
+	</string>
+</string_table>

@@ -1,0 +1,11 @@
+function add_icon(parent, x, y, size)
+	local xml = CScriptXmlInit()
+	xml:ParseFile("expand_fe_grey_almanac_icon.xml")
+	local icon = xml:InitStatic("icon", parent)
+	icon:SetWndPos(vector2():set(x, y))
+	icon:SetWndSize(vector2():set(size, size))
+	-- The source is RGB 200. This tint matches the stock enabled grey near RGB 66.
+	icon:SetTextureColor(GetARGB(255, 84, 83, 84))
+	icon:Enable(false)
+	return "expand_fe_almanac_button"
+end

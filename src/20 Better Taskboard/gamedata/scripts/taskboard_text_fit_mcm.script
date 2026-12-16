@@ -1,0 +1,23 @@
+-- MCM menu for Taskboard Redesign Text Fit by Expand
+-- Defaults must match DEFAULTS in taskboard_text_fit.script (used when MCM is not installed).
+function on_mcm_load()
+	local hdr_clr = {255, 200, 200, 200}
+	return {
+		id = "taskboard_text_fit", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_taskboard_text_fit_title", size = {512, 50}, spacing = 20 },
+			{ id = "credits", type = "desc", text = "ui_mcm_taskboard_text_fit_credits" },
+			{ id = "enabled", type = "check", val = 1, def = true },
+
+			{ id = "hdr_categories", type = "title", text = "ui_mcm_taskboard_text_fit_hdr_categories", align = "l", clr = hdr_clr },
+			{ id = "fit_categories", type = "check", val = 1, def = true },
+
+			{ id = "hdr_giver", type = "title", text = "ui_mcm_taskboard_text_fit_hdr_giver", align = "l", clr = hdr_clr },
+			{ id = "fit_giver", type = "check", val = 1, def = true },
+			{ id = "hide_faction_label", type = "check", val = 1, def = false },
+			{ id = "long_name", type = "list", val = 2, def = 1,
+				content = { {1, "shorten"}, {2, "hide_faction"} } },
+
+			{ id = "debug", type = "check", val = 1, def = false },
+		}
+	}
+end

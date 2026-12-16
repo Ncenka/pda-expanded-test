@@ -1,0 +1,429 @@
+-- Reward-estimation helpers for PDA Taskboard.
+
+local FETCH_REWARD_CACHE_TTL = 1000
+
+local fetch_reward_cache = {}
+local route_steps_cache = {}
+
+local function taskboard_translate(id, fallback)
+	local value = id and game.translate_string(id)
+	if value and value ~= "" and value ~= id then
+		return value
+	end
+
+	return fallback or id or ""
+end
+
+local function split_effect_params(params)
+	local result = {}
+	params = tostring(params or "")
+
+	for value in string.gmatch(params, "([^:]+)") do
+		value = string.gsub(value, "^%s+", "")
+		value = string.gsub(value, "%s+$", "")
+		table.insert(result, value)
+	end
+
+	return result
+end
+
+local function round_money(value)
+	value = tonumber(value)
+	if not value then return nil end
+	return math.floor(value + 0.5)
+end
+
+local function item_base_cost(sec)
+	if not (sec and ini_sys and ini_sys.section_exist and ini_sys:section_exist(sec)) then return nil end
+
+	local ok, cost = pcall(function()
+		return ini_sys:r_float_ex(sec, "cost")
+	end)
+
+	if ok and tonumber(cost) then
+		local max_use = (IsItem and IsItem("multiuse", sec)) or 1
+		max_use = tonumber(max_use) or 1
+		if max_use < 1 then max_use = 1 end
+		return tonumber(cost) * (1 / max_use)
+	end
+
+	return nil
+end
+
+local function money_range_text(min_reward, max_reward)
+	min_reward = round_money(min_reward)
+	max_reward = round_money(max_reward)
+
+	if not min_reward and not max_reward then return nil end
+	if min_reward and not max_reward then max_reward = min_reward end
+	if max_reward and not min_reward then min_reward = max_reward end
+
+	if min_reward == max_reward then
+		return tostring(min_reward) .. " RU"
+	end
+
+	return tostring(min_reward) .. "-" .. tostring(max_reward) .. " RU"
+end
+
+local function format_reward_line(min_reward, max_reward)
+	local money = money_range_text(min_reward, max_reward)
+	if not money then return nil end
+
+	return taskboard_translate("st_pda_taskboard_reward", "Reward") .. ": ~" .. money
+end
+
+local function reward_eco_factor()
+	if game_difficulties and game_difficulties.get_eco_factor then
+		return game_difficulties.get_eco_factor("rewards") or 1
+	end
+
+	return 1
+end
+
+local function gamma_random_money_range(min_reward, max_reward)
+	local eco = reward_eco_factor()
+	min_reward = tonumber(min_reward) or 500
+	max_reward = tonumber(max_reward) or min_reward
+
+	return math.ceil((min_reward * eco) / 50) * 50,
+		math.ceil((max_reward * eco) / 50) * 50
+end
+
+local function route_steps_between(lvl_task, lvl_target)
+	if not (lvl_task and lvl_target) then return 1 end
+	if not (txr_routes and txr_routes.get_shortest_path_num) then return 1 end
+
+	local key = tostring(lvl_task) .. ">" .. tostring(lvl_target)
+	if route_steps_cache[key] ~= nil then
+		return route_steps_cache[key]
+	end
+
+	local steps = txr_routes.get_shortest_path_num(lvl_task, lvl_target) or 1
+	route_steps_cache[key] = steps
+	return steps
+end
+
+local function weapon_parts_condition(obj)
+	if not obj then return nil end
+
+	local ok_type, item_type = pcall(function()
+		return obj:get_weapon_type()
+	end)
+	if not ok_type or item_type == 255 then return nil end
+
+	local ok_parts, parts = pcall(function()
+		return se_load_var(obj:id(), obj:name(), "parts")
+	end)
+	if not ok_parts or type(parts) ~= "table" then return nil end
+
+	local num_parts = 0
+	local total_parts_condition = 0
+	for k, v in pairs(parts) do
+		if string.find(k, "prt_w_", 1, true) then
+			total_parts_condition = total_parts_condition + (tonumber(v) or 0)
+			num_parts = num_parts + 1
+		end
+	end
+
+	if num_parts <= 0 then return nil end
+	return (total_parts_condition / num_parts) / 100
+end
+
+local function actor_has_artefact_container(sec)
+	if not (db and db.actor and sec and string.find(sec, "af_", 1, true)) then return false end
+	if db.actor:object(sec) then return false end
+
+	local containers = { "lead_box", "af_aam", "af_aac", "af_iam" }
+	for _, container in ipairs(containers) do
+		local combined = sec .. "_" .. container
+		if db.actor:object(combined) and (not ini_sys or ini_sys:section_exist(container)) then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function accurate_fetch_total(sec, count, multiplier)
+	if not (db and db.actor and sec) then return nil end
+
+	local max_use = (IsItem and IsItem("multiuse", sec)) or 1
+	max_use = tonumber(max_use) or 1
+	if max_use < 1 then max_use = 1 end
+
+	local cost = item_base_cost(sec)
+	if not cost then return nil end
+
+	local belt_ids = {}
+	if db.actor.iterate_belt then
+		db.actor:iterate_belt(function(owner, obj)
+			if obj then belt_ids[obj:id()] = true end
+		end)
+	end
+
+	local total_cost = 0
+	local cur_count = tonumber(count) or 1
+	local last_obj = nil
+	local use_con = (max_use == 1)
+		and not (IsItem and IsItem("device", sec))
+		and not (IsItem and IsItem("battery", sec))
+
+	local function itr(temp, obj)
+		if cur_count <= 0 then return true end
+
+		if obj and obj:section() == sec and not belt_ids[obj:id()] then
+			local cnt = 1
+			if max_use > 1 then
+				local ok_uses, uses = pcall(function()
+					return obj:get_remaining_uses()
+				end)
+				cnt = (ok_uses and uses) or 1
+			end
+			cnt = tonumber(cnt) or 1
+
+			local con = 1
+			if use_con then
+				local ok_con, obj_con = pcall(function()
+					return obj:condition()
+				end)
+				con = (ok_con and obj_con) or 1
+			end
+
+			local parts_con = weapon_parts_condition(obj)
+			if parts_con then con = parts_con end
+
+			total_cost = total_cost + (cost * cnt * (con * con) * multiplier)
+			cur_count = cur_count - cnt
+			last_obj = obj
+		end
+
+		return cur_count <= 0
+	end
+
+	if db.actor.iterate_inventory then
+		db.actor:iterate_inventory(itr, nil)
+	else
+		return nil
+	end
+
+	if not last_obj then
+		if not actor_has_artefact_container(sec) then return nil end
+
+		-- tasks_fetch unwraps artefact containers before its delayed reward scan.
+		total_cost = cost * cur_count * multiplier
+		last_obj = true
+	elseif cur_count > 0 then
+		return nil
+	end
+
+	if total_cost < 50 then total_cost = 50 end
+
+	if (type(last_obj) == "boolean") or (IsArtefact and IsArtefact(last_obj)) then
+		local eco = (game_difficulties and game_difficulties.get_eco_factor and game_difficulties.get_eco_factor("type")) or 0.5
+		local factor = (eco == 3 and 0.4) or (eco == 2 and 0.5) or 0.6
+		total_cost = total_cost * factor
+	end
+
+	return total_cost
+end
+
+local function accurate_fetch_reward_range(task_id, var, sec, count, multiplier)
+	local key = tostring(task_id or "") .. "|" .. tostring(var or "") .. "|" .. tostring(sec or "") .. "|" .. tostring(count or "") .. "|" .. tostring(multiplier or "") .. "|" .. tostring(reward_eco_factor())
+	local cached = fetch_reward_cache[key]
+	local now = pda_taskboard_utils.now_ms()
+	if cached and cached.expires > now then
+		return cached.min_reward, cached.max_reward
+	end
+
+	local total = accurate_fetch_total(sec, count, multiplier)
+	if not total then return nil end
+
+	local delta = math.floor(total * 0.1)
+	local min_reward, max_reward = gamma_random_money_range(total - delta, total + delta)
+	fetch_reward_cache[key] = {
+		expires = now + FETCH_REWARD_CACHE_TTL,
+		min_reward = min_reward,
+		max_reward = max_reward
+	}
+
+	return min_reward, max_reward
+end
+
+local function reward_from_fetch_effect(task_info, params)
+	local p = split_effect_params(params)
+	local var = p[1]
+	local multiplier = tonumber(p[2]) or 1
+
+	local sec = nil
+	local count = 1
+
+	if var and var ~= "" and db and db.actor then
+		sec = load_var(db.actor, var)
+		count = load_var(db.actor, var .. "_count") or 1
+	end
+
+	if not sec then
+		sec, count = pda_taskboard_fetch.find_fetch_item(task_info)
+	end
+
+	local cost = item_base_cost(sec)
+	if not cost then return nil end
+
+	count = tonumber(count) or 1
+	local accurate_min, accurate_max = accurate_fetch_reward_range(task_info and task_info.task_id, var, sec, count, multiplier)
+	if accurate_min then return accurate_min, accurate_max end
+
+	local total = cost * count * multiplier
+	if total < 50 then total = 50 end
+
+	local delta = math.floor(total * 0.1)
+	return gamma_random_money_range(total - delta, total + delta)
+end
+
+local function reward_from_fetch_task(task_info)
+	local sec, count = pda_taskboard_fetch.find_fetch_item(task_info)
+	local cost = item_base_cost(sec)
+	if not cost then return nil end
+
+	count = tonumber(count) or 1
+	local accurate_min, accurate_max = accurate_fetch_reward_range(task_info and task_info.task_id, "", sec, count, 1)
+	if accurate_min then return accurate_min, accurate_max end
+
+	local total = cost * count
+	if total < 50 then total = 50 end
+
+	local delta = math.floor(total * 0.1)
+	return gamma_random_money_range(total - delta, total + delta)
+end
+
+local function reward_from_money_by_dist(params)
+	local p = split_effect_params(params)
+	local min_base = tonumber(p[2]) or 500
+	local max_base = tonumber(p[3]) or (min_base + 1000)
+	local dist_factor = tonumber(p[4]) or 0.2
+
+	if not (db and db.actor and p[1] and p[1] ~= "") then return nil end
+
+	local var = load_var(db.actor, p[1])
+	local lvl_task = (type(var) == "table" and var.lvl_task) or (level and level.name and level.name())
+	local lvl_target = type(var) == "table" and var.lvl_target
+	if not (lvl_task and lvl_target) then return nil end
+
+	local route_steps = route_steps_between(lvl_task, lvl_target)
+
+	local eco = reward_eco_factor()
+	local min_money = math.ceil((min_base * eco) / 50) * 50
+	local max_money = math.ceil((max_base * eco) / 50) * 50
+	local min_reward = min_money + math.ceil(route_steps * min_money * dist_factor)
+	local max_reward = max_money + math.ceil(route_steps * max_money * dist_factor)
+
+	return min_reward, max_reward
+end
+
+local function reward_from_item_cost_mult_and_remove(params)
+	if not (db and db.actor) then return nil end
+
+	local p = split_effect_params(params)
+	local sec = p[1] and load_var(db.actor, p[1])
+	if not sec then return nil end
+
+	local item = db.actor:object(sec)
+	if not item then return nil end
+
+	local con = 1
+	local ok_con, obj_con = pcall(function()
+		return item:condition()
+	end)
+	if ok_con and obj_con then con = obj_con end
+
+	local mult = tonumber(p[2]) or 1
+	local reward = math.floor(mult * item:cost() * con * reward_eco_factor())
+	return reward, reward
+end
+
+local function add_reward_range(min_total, max_total, min_reward, max_reward)
+	if not min_reward then return min_total, max_total, false end
+
+	min_reward = tonumber(min_reward)
+	max_reward = tonumber(max_reward) or min_reward
+	if not min_reward then return min_total, max_total, false end
+
+	return (min_total or 0) + min_reward, (max_total or 0) + max_reward, true
+end
+
+local function reward_from_on_complete(task_info, task_ini_value)
+	local task_id = task_info and task_info.task_id
+	local on_complete = task_ini_value(task_id, "on_complete") or ""
+	local min_total, max_total = 0, 0
+	local found_money = false
+
+	for params in string.gmatch(on_complete, "fetch_reward_and_remove%(([^%)]*)%)") do
+		local min_reward, max_reward = reward_from_fetch_effect(task_info, params)
+		local added
+		min_total, max_total, added = add_reward_range(min_total, max_total, min_reward, max_reward)
+		found_money = found_money or added
+	end
+
+	for params in string.gmatch(on_complete, "reward_random_money_by_dist%(([^%)]*)%)") do
+		local min_reward, max_reward = reward_from_money_by_dist(params)
+		local added
+		min_total, max_total, added = add_reward_range(min_total, max_total, min_reward, max_reward)
+		found_money = found_money or added
+	end
+
+	for params in string.gmatch(on_complete, "reward_random_money%(([^%)]*)%)") do
+		local p = split_effect_params(params)
+		local min_reward, max_reward = gamma_random_money_range(p[1], p[2])
+		local added
+		min_total, max_total, added = add_reward_range(min_total, max_total, min_reward, max_reward)
+		found_money = found_money or added
+	end
+
+	for params in string.gmatch(on_complete, "reward_money%(([^%)]*)%)") do
+		local p = split_effect_params(params)
+		local reward = tonumber(p[1])
+		if reward then
+			reward = reward * reward_eco_factor()
+			local added
+			min_total, max_total, added = add_reward_range(min_total, max_total, reward, reward)
+			found_money = found_money or added
+		end
+	end
+
+	for params in string.gmatch(on_complete, "reward_item_cost_mult_and_remove%(([^%)]*)%)") do
+		local min_reward, max_reward = reward_from_item_cost_mult_and_remove(params)
+		local added
+		min_total, max_total, added = add_reward_range(min_total, max_total, min_reward, max_reward)
+		found_money = found_money or added
+	end
+
+	for params in string.gmatch(on_complete, "give_money%(([^%)]*)%)") do
+		local p = split_effect_params(params)
+		local reward = tonumber(p[1])
+		if reward then
+			local added
+			min_total, max_total, added = add_reward_range(min_total, max_total, reward, reward)
+			found_money = found_money or added
+		end
+	end
+
+	if found_money then return min_total, max_total end
+	return nil
+end
+
+function reward_extra_details(task_info, opts)
+	opts = opts or {}
+	if opts.config and not pda_taskboard_utils.option_enabled(opts.config.show_reward) then return nil end
+	if not opts.task_ini_value then return nil end
+
+	local min_reward, max_reward = reward_from_on_complete(task_info, opts.task_ini_value)
+	if not min_reward then
+		min_reward, max_reward = reward_from_fetch_task(task_info)
+	end
+
+	return format_reward_line(min_reward, max_reward)
+end
+
+function cache_counts()
+	return pda_taskboard_utils.table_count(fetch_reward_cache), pda_taskboard_utils.table_count(route_steps_cache)
+end

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- PDA Expanded by Expand: Expanded PDA Statistic: "Statistics" PDA tab. Layout copied from vanilla pda_ranking_16.xml. -->
+<w>
+	<main_wnd x="0" y="0" width="1024" height="768"/>
+
+	<!-- upper table: 4 x 4 equal cells (179 x 35), every cell framed; positions in socpda_stats_tab.script -->
+	<background x="28" y="41" width="764" height="202" stretch="1">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+		<auto_frameline x="25" y="60" width="715" height="1" vertical="0">
+			<texture>ui_inGame2_pda_line_horizontal</texture>
+		</auto_frameline>
+		<auto_frameline x="25" y="95" width="715" height="1" vertical="0">
+			<texture>ui_inGame2_pda_line_horizontal</texture>
+		</auto_frameline>
+		<auto_frameline x="25" y="130" width="715" height="1" vertical="0">
+			<texture>ui_inGame2_pda_line_horizontal</texture>
+		</auto_frameline>
+		<auto_frameline x="25" y="165" width="715" height="1" vertical="0">
+			<texture>ui_inGame2_pda_line_horizontal</texture>
+		</auto_frameline>
+		<auto_frameline x="25" y="200" width="715" height="1" vertical="0">
+			<texture>ui_inGame2_pda_line_horizontal</texture>
+		</auto_frameline>
+		<auto_frameline x="25" y="60" width="1" height="140" vertical="1">
+			<texture>ui_inGame2_pda_line_vertical</texture>
+		</auto_frameline>
+		<auto_frameline x="204" y="60" width="1" height="140" vertical="1">
+			<texture>ui_inGame2_pda_line_vertical</texture>
+		</auto_frameline>
+		<auto_frameline x="383" y="60" width="1" height="140" vertical="1">
+			<texture>ui_inGame2_pda_line_vertical</texture>
+		</auto_frameline>
+		<auto_frameline x="562" y="60" width="1" height="140" vertical="1">
+			<texture>ui_inGame2_pda_line_vertical</texture>
+		</auto_frameline>
+		<auto_frameline x="740" y="60" width="1" height="140" vertical="1">
+			<texture>ui_inGame2_pda_line_vertical</texture>
+		</auto_frameline>
+	</background>
+
+	<!-- one statistic: caption + value; positions are set by the script -->
+	<stat_caption x="0" y="0" width="24" height="16">
+		<text align="l" font="letterica18" r="220" g="220" b="220"/>
+	</stat_caption>
+	<stat_value x="0" y="0" width="200" height="16">
+		<text align="l" font="letterica18" r="170" g="170" b="170"/>
+	</stat_value>
+
+	<!-- opens the detailed statistic list -->
+	<btn_details x="0" y="0" width="18" height="22" stretch="1">
+		<texture>ui_inGame2_pda_Filtr_arrow_right</texture>
+	</btn_details>
+	<!-- drawn over the arrow of the open list, tinted by the script -->
+	<btn_details_open x="0" y="0" width="18" height="22" stretch="1">
+		<texture>ui_inGame2_pda_Filtr_arrow_right_e</texture>
+	</btn_details_open>
+
+	<down_background x="28" y="249" width="764" height="459" stretch="1">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+	</down_background>
+
+	<!-- Achievements -->
+	<achievements_background x="42" y="260" width="403" height="435">
+		<texture>ui_inGame2_pda_ranking_icon_over</texture>
+	</achievements_background>
+	<achievements_caption x="59" y="269" width="374" height="18">
+		<text align="l" font="letterica18" r="220" g="220" b="220"/>
+	</achievements_caption>
+	<achievements_line x="59" y="290" width="373" height="1" vertical="0">
+		<texture>ui_inGame2_pda_line_horizontal</texture>
+	</achievements_line>
+	<achievements_wnd x="59" y="297" width="374" height="388" always_show_scroll="0" stretch="1"/>
+	<achievements_itm x="0" y="0" width="374" height="127">
+		<name x="106" y="3" width="256" height="25">
+			<text align="l" font="letterica18" r="200" g="200" b="200"/>
+		</name>
+		<icon x="2" y="3" width="97" height="121" stretch="1"/>
+		<descr x="106" y="26" width="256" height="95" complex_mode="1">
+			<text align="l" vert_align="t" font="letterica16" r="150" g="150" b="150" complex_mode="1"/>
+		</descr>
+	</achievements_itm>
+
+	<!-- Stalker rankings -->
+	<coc_ranking_background x="458" y="260" width="319" height="435">
+		<texture>ui_inGame2_pda_ranking_icon_over</texture>
+	</coc_ranking_background>
+	<coc_ranking_wnd x="463" y="265" width="309" height="345" always_show_scroll="0" stretch="1"/>
+	<coc_ranking_line x="458" y="617" width="319" height="1" vertical="0">
+		<texture>ui_inGame2_pda_line_horizontal</texture>
+	</coc_ranking_line>
+	<coc_ranking_wnd_actor x="463" y="620" width="309" height="80" always_show_scroll="0" stretch="1"/>
+	<coc_ranking_itm x="0" y="0" width="300" height="80">
+		<name x="75" y="3" width="225" height="25" complex_mode="1">
+			<text align="l" font="letterica18" r="200" g="200" b="200" complex_mode="1"/>
+		</name>
+		<icon x="5" y="3" width="64" height="64" stretch="1"/>
+		<descr x="75" y="26" width="225" height="25" complex_mode="1">
+			<text align="l" vert_align="t" font="letterica16" r="150" g="150" b="150" complex_mode="1"/>
+		</descr>
+	</coc_ranking_itm>
+
+	<!-- Detailed list (left panel: replaces the achievements while open; rankings stay) -->
+	<detail_background x="42" y="260" width="403" height="435">
+		<texture>ui_inGame2_pda_ranking_icon_over</texture>
+	</detail_background>
+	<detail_back x="56" y="268" width="24" height="30" stretch="1">
+		<texture>ui_inGame2_pda_Filtr_arrow_left</texture>
+	</detail_back>
+	<detail_caption x="90" y="270" width="345" height="26">
+		<text align="l" vert_align="c" font="letterica18" r="220" g="220" b="220"/>
+	</detail_caption>
+	<detail_line x="56" y="304" width="375" height="1" vertical="0">
+		<texture>ui_inGame2_pda_line_horizontal</texture>
+	</detail_line>
+	<detail_list x="56" y="312" width="381" height="374" always_show_scroll="0" stretch="1"/>
+	<detail_row x="0" y="0" width="365" height="24">
+		<name x="4" y="0" width="246" height="24">
+			<text align="l" vert_align="c" font="letterica18" r="200" g="200" b="200"/>
+		</name>
+		<count x="250" y="0" width="110" height="24">
+			<text align="r" vert_align="c" font="letterica18" r="170" g="170" b="170"/>
+		</count>
+	</detail_row>
+	<!-- total at the top of a list (e.g. tasks failed) -->
+	<detail_sum x="0" y="0" width="365" height="24">
+		<name x="4" y="0" width="246" height="24">
+			<text align="l" vert_align="c" font="letterica18" r="160" g="190" b="210"/>
+		</name>
+		<count x="250" y="0" width="110" height="24">
+			<text align="r" vert_align="c" font="letterica18" r="160" g="190" b="210"/>
+		</count>
+	</detail_sum>
+	<!-- section title inside a list (e.g. "By weapon") -->
+	<detail_section x="0" y="0" width="365" height="34">
+		<name x="4" y="8" width="356" height="22">
+			<text align="l" vert_align="c" font="letterica18" r="235" g="235" b="235"/>
+		</name>
+		<line x="4" y="31" width="356" height="1" vertical="0">
+			<texture>ui_inGame2_pda_line_horizontal</texture>
+		</line>
+	</detail_section>
+	<!-- faction row of the people list: the whole row is a text button that opens/closes its ranks -->
+	<detail_group x="0" y="0" width="365" height="26">
+		<count x="250" y="0" width="110" height="26">
+			<text align="r" vert_align="c" font="letterica18" r="225" g="200" b="140"/>
+		</count>
+		<btn x="0" y="0" width="365" height="26">
+			<text align="l" vert_align="c" font="letterica18" x="4"/>
+			<text_color>
+				<e r="225" g="200" b="140"/>
+				<t r="255" g="235" b="180"/>
+				<h r="255" g="235" b="180"/>
+				<d r="225" g="200" b="140"/>
+			</text_color>
+		</btn>
+	</detail_group>
+	<!-- rank row inside an open faction -->
+	<detail_rank x="0" y="0" width="365" height="22">
+		<name x="32" y="0" width="218" height="22">
+			<text align="l" vert_align="c" font="letterica16" r="190" g="190" b="190"/>
+		</name>
+		<count x="250" y="0" width="110" height="22">
+			<text align="r" vert_align="c" font="letterica16" r="160" g="160" b="160"/>
+		</count>
+	</detail_rank>
+	<detail_empty x="0" y="0" width="365" height="24">
+		<text align="l" vert_align="c" font="letterica16" r="150" g="150" b="150"/>
+	</detail_empty>
+</w>

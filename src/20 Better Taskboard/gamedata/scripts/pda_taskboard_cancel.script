@@ -1,0 +1,968 @@
+-- Neutral cancellation support for PDA Taskboard quests.
+-- The module never calls set_task_failed and never executes reputation/reward effects.
+
+local FAMILY_ALIASES = {
+	setup_generic_fetch_task = "setup_fetch_task",
+	setup_supplies_fetch_task_lostzone_patch = "setup_fetch_task",
+	multifetch_on_job_descr = "setup_fetch_task"
+}
+
+-- Families whose task-created state is fully reversible and may start a new
+-- neutral cancellation without a task-specific on_cancel handler.
+local BUILTIN_CANCEL_FAMILIES = {
+	setup_fetch_task = true,
+	setup_bounty_task = true,
+	on_init_delivery_task = true
+}
+
+-- These families make world changes which cannot be fully reversed from the
+-- data stored by the task. The block takes precedence over an explicit
+-- on_cancel condlist for every new cancellation request.
+local BLOCKED_CANCEL_FAMILIES = {
+	drx_sl_create_quest_stash = true,
+	on_init_fate_task = true,
+	setup_measure_task = true,
+	setup_assault_task = true,
+	setup_dominance_task = true,
+	setup_spy_task = true
+}
+
+local function has_family_cleanup_adapter(family)
+	return BUILTIN_CANCEL_FAMILIES[family] == true
+		or BLOCKED_CANCEL_FAMILIES[family] == true
+end
+
+-- Only effects whose purpose is task-state cleanup may be borrowed from on_fail.
+-- Penalties, rewards and progress effects are deliberately absent.
+local NEUTRAL_EFFECTS = {
+	pstor_reset = true,
+	drx_sl_unregister_task_giver = true,
+	drx_sl_reset_stored_task = true,
+	drx_sl_decrease_sl_tasks_count = true,
+	drx_sl_meet_random_honcho = true,
+	drx_sl_unregister_hostage_giver = true,
+	remove_special_task_squad = true,
+	unlock_smart = true,
+	dismiss_speaker_companion = true,
+	forget_dead_npcs = true,
+	remove_quest_item = true,
+	remove_delivery_item = true
+}
+
+local pending_cancel = {}
+local cancel_results = {}
+local pending_restore = nil
+local active_cancel_task_id = nil
+local configured_effects_available
+local cancellation_preflight
+local installed_task_callback = nil
+local upstream_task_callback = nil
+local installed_news_sender = nil
+local upstream_news_sender = nil
+local installed_statistic_increment = nil
+local upstream_statistic_increment = nil
+
+local SAVE_KEY = "pda_taskboard_pending_cancel"
+
+local FORBIDDEN_CANCEL_MARKERS = {
+	"fail_task_dec_goodwill",
+	"dec_goodwill",
+	"inc_goodwill",
+	"decrease_rep",
+	"increase_rep",
+	"reward_",
+	"fetch_reward",
+	"complete_task",
+	"inc_task_stage",
+	"give_money",
+	"give_item"
+}
+
+local function log_error(message)
+	if printe then
+		printe("! PDA Taskboard cancellation: " .. tostring(message))
+	elseif printf then
+		printf("! PDA Taskboard cancellation: %s", tostring(message))
+	end
+end
+
+local function ini_value(task_id, field)
+	if not (task_id and task_manager and task_manager.task_ini) then return nil end
+	return task_manager.task_ini:r_string_ex(task_id, field)
+end
+
+local function trim(value)
+	if value == nil then return nil end
+	local text = tostring(value)
+	text = string.gsub(text, "^%s+", "")
+	text = string.gsub(text, "%s+$", "")
+	return text ~= "" and text or nil
+end
+
+local function config_true(value)
+	value = value ~= nil and string.lower(tostring(value)) or nil
+	return value == "true" or value == "1" or value == "yes" or value == "on"
+end
+
+local function config_false(value)
+	value = value ~= nil and string.lower(tostring(value)) or nil
+	return value == "false" or value == "0" or value == "no" or value == "off"
+end
+
+local function task_family(task_id)
+	local raw = trim(ini_value(task_id, "on_job_descr"))
+		or trim(ini_value(task_id, "fetch_func")) or ""
+	local family = string.match(raw, "=([%a_][%w_]*)%s*%(")
+	return FAMILY_ALIASES[family] or family
+end
+
+local function raw_task_family(task_id)
+	local raw = trim(ini_value(task_id, "on_job_descr"))
+		or trim(ini_value(task_id, "fetch_func")) or ""
+	return string.match(raw, "=([%a_][%w_]*)%s*%(")
+end
+
+local function task_is_active(task_id, entry)
+	if not entry then return false end
+	if entry.status == "fail" or entry.status == "completed" or entry.status == "cancelled" then return false end
+
+	if db and db.actor and db.actor.get_task_state then
+		local ok, state = pcall(db.actor.get_task_state, db.actor, task_id)
+		if ok then return state == 1 end
+	elseif db and db.actor and db.actor.get_task then
+		local ok, task = pcall(db.actor.get_task, db.actor, task_id, true)
+		if ok and not task then return false end
+	end
+
+	return true
+end
+
+local function adapter_available(family)
+	if family == "on_init_fate_task" then
+		return item_radio and item_radio.clear_target and xr_effects and xr_effects.remove_quest_item
+	elseif family == "setup_measure_task" then
+		return tasks_measure and tasks_measure.close_measurement_hud and xr_effects and xr_effects.remove_quest_item
+	elseif family == "setup_bounty_task" then
+		return axr_task_manager and axr_task_manager.bounties_by_id
+	elseif family == "on_init_delivery_task" then
+		return xr_effects and xr_effects.remove_delivery_item
+	end
+	return true
+end
+
+local function configured_cancel_is_safe(raw, family)
+	raw = string.lower(raw or "")
+	for _, marker in ipairs(FORBIDDEN_CANCEL_MARKERS) do
+		if string.find(raw, marker, 1, true) then return false end
+	end
+	-- A generic fetch target is an ordinary inventory item, not a disposable
+	-- task object. Never allow a borrowed cleanup condlist to consume it.
+	if family == "setup_fetch_task"
+		and (string.find(raw, "remove_quest_item", 1, true)
+			or string.find(raw, "remove_delivery_item", 1, true))
+	then
+		return false
+	end
+	return true
+end
+
+local function task_is_supported(task_id, family, allow_blocked_pending)
+	if BLOCKED_CANCEL_FAMILIES[family] and not allow_blocked_pending then
+		return false
+	end
+	local configured_cancel = trim(ini_value(task_id, "on_cancel"))
+	if configured_cancel then
+		return configured_cancel_is_safe(configured_cancel, family)
+			and adapter_available(family)
+			and configured_effects_available
+			and configured_effects_available(configured_cancel)
+	end
+	return family and has_family_cleanup_adapter(family)
+		and (BUILTIN_CANCEL_FAMILIES[family] == true or allow_blocked_pending == true)
+		and adapter_available(family)
+end
+
+local function common_cancel_allowed(task_id, entry)
+	if config_true(ini_value(task_id, "storyline")) then return false end
+	if config_false(ini_value(task_id, "can_cancel")) then return false end
+	if entry and entry.storyline == true then return false end
+	if entry and entry.can_cancel == false then return false end
+	return true
+end
+
+local function task_is_repeatable(task_id, entry)
+	local timeout = tonumber(ini_value(task_id, "repeat_timeout"))
+	return timeout ~= nil and timeout > 0 and common_cancel_allowed(task_id, entry)
+end
+
+local function safe_object_value(obj, method_name)
+	local method = obj and obj[method_name]
+	if not method then return nil end
+	local ok, value = pcall(method, obj)
+	return ok and value or nil
+end
+
+local function giver_details(giver_id)
+	local obj = giver_id and level and level.object_by_id and level.object_by_id(giver_id)
+	local name = safe_object_value(obj, "character_name")
+	local community = safe_object_value(obj, "character_community")
+	local icon = safe_object_value(obj, "character_icon")
+
+	if not obj and giver_id and alife_object then
+		local se_obj = alife_object(giver_id)
+		name = safe_object_value(se_obj, "character_name") or safe_object_value(se_obj, "name")
+		community = safe_object_value(se_obj, "community")
+	end
+
+	return name, community, icon
+end
+
+local function giver_object(giver_id)
+	if not giver_id then return nil, nil end
+	local obj = level and level.object_by_id and level.object_by_id(giver_id)
+	local se_obj = alife_object and alife_object(giver_id)
+	return obj, se_obj
+end
+
+local function object_section(obj, se_obj)
+	local section = safe_object_value(obj, "section")
+		or safe_object_value(se_obj, "section_name")
+		or safe_object_value(se_obj, "section")
+	return section and tostring(section) or nil
+end
+
+local function fixed_giver_is_alive(giver_id)
+	local obj, se_obj = giver_object(giver_id)
+	if not (obj or se_obj) then return false end
+	local alive = safe_object_value(obj, "alive")
+	if alive == nil then alive = safe_object_value(se_obj, "alive") end
+	if alive == false then return false end
+	local section = object_section(obj, se_obj)
+	if not section or string.find(section, "sim_", 1, true) then return false end
+	return true
+end
+
+local function deterministic_generic_fetch(task_id)
+	if trim(ini_value(task_id, "on_job_descr")) then return false end
+	if raw_task_family(task_id) ~= "setup_generic_fetch_task" then return false end
+	local raw = trim(ini_value(task_id, "fetch_func")) or ""
+	local params = string.match(raw, "setup_generic_fetch_task%s*%(([^%)]*)%)")
+	if not params then return false end
+	local values = {}
+	for value in string.gmatch(params, "([^:]+)") do
+		table.insert(values, trim(value) or "")
+	end
+	if #values ~= 3 or values[1] ~= tostring(task_id) .. "_fetch" or values[3] == "" then
+		return false
+	end
+	local count = tonumber(values[2])
+	return count ~= nil and count > 0
+end
+
+local function prerequisites_still_valid(task_id)
+	if not (xr_conditions and xr_conditions.has_completed_task_prerequisites) then return false end
+	local ok, result = pcall(xr_conditions.has_completed_task_prerequisites, nil, nil, { task_id })
+	return ok and result == true
+end
+
+local function task_is_safe_reoffer(task_id, entry)
+	local timeout = tonumber(ini_value(task_id, "repeat_timeout"))
+	if timeout and timeout > 0 then return false end
+	if not common_cancel_allowed(task_id, entry) then return false end
+	if string.sub(tostring(task_id), 1, 16) == "simulation_task_" then return false end
+	if string.sub(tostring(task_id), 1, 7) == "drx_sl_" then return false end
+	if not deterministic_generic_fetch(task_id) then return false end
+	if not fixed_giver_is_alive(entry and entry.task_giver_id) then return false end
+	return prerequisites_still_valid(task_id)
+end
+
+local function task_cancel_mode(task_id, entry)
+	if task_is_repeatable(task_id, entry) then return "cooldown" end
+	if task_is_safe_reoffer(task_id, entry) then return "reoffer" end
+	return nil
+end
+
+-- Single source of truth for both the list and the final confirmation. A
+-- saved cancellation which was already armed by an older version may opt in
+-- to the legacy blocked adapters so the engine transition is not abandoned
+-- with replaced condlists or forced_status still pending.
+local function cancellation_allowed(task_id, entry, family, options)
+	options = options or {}
+	if not task_is_active(task_id, entry) then return false, "not_active" end
+	if pending_cancel[task_id] and not options.restoring_pending then
+		return false, "cancel_pending"
+	end
+
+	local mode = options.mode or task_cancel_mode(task_id, entry)
+	if not mode then return false, "not_cancelable" end
+	if not task_is_supported(task_id, family, options.allow_blocked_pending) then
+		return false, "unsupported"
+	end
+
+	local cleanup_ready, reason = cancellation_preflight
+		and cancellation_preflight(task_id, family)
+	if cleanup_ready ~= true then return false, reason or "cleanup_unavailable" end
+	return true, mode
+end
+
+function get_cancelable_tasks()
+	local tm = task_manager and task_manager.get_task_manager and task_manager.get_task_manager()
+	if not (tm and tm.task_info) then return {} end
+
+	local result = {}
+	for task_id, entry in pairs(tm.task_info) do
+		local family = task_family(task_id)
+		local allowed, mode = cancellation_allowed(task_id, entry, family)
+		if allowed then
+			local giver_id = entry.task_giver_id
+			local name, community, icon = giver_details(giver_id)
+			table.insert(result, {
+				task_id = task_id,
+				npc_id = giver_id,
+				task_stage = entry.stage or (entry.t and entry.t.stage) or 0,
+				active_task = entry.t,
+				category = family or "rest",
+				cancel_family = family,
+				cancel_mode = mode,
+				is_cancel_task = true,
+				has_details = true,
+				npc_name = name,
+				npc_community = community,
+				npc_icon = icon
+			})
+		end
+	end
+
+	table.sort(result, function(a, b)
+		return tostring(a.task_id) < tostring(b.task_id)
+	end)
+	return result
+end
+
+local function split_params(raw)
+	local result = {}
+	for value in string.gmatch(raw or "", "([^:]+)") do
+		table.insert(result, trim(value) or "")
+	end
+	return result
+end
+
+local function effect_key(name, raw_params)
+	return tostring(name) .. "(" .. tostring(raw_params or "") .. ")"
+end
+
+local function parsed_effects(raw)
+	local result = {}
+	local source = ""
+	local found_effect_block = false
+	for block in string.gmatch(raw or "", "%%([^%%]*)%%") do
+		source = source .. " " .. block
+		found_effect_block = true
+	end
+	if not found_effect_block then source = raw or "" end
+	for token in string.gmatch(source, "=([^=%%]+)") do
+		local name, params = string.match(token, "^%s*([%a_][%w_]*)%s*%(([^%)]*)%)")
+		if not name then
+			name = string.match(token, "^%s*([%a_][%w_]*)")
+			params = ""
+		end
+		if name then table.insert(result, { name = name, raw_params = params or "" }) end
+	end
+	return result
+end
+
+configured_effects_available = function(raw)
+	if not xr_effects then return false end
+	for _, effect in ipairs(parsed_effects(raw)) do
+		if not xr_effects[effect.name] then return false end
+	end
+	return true
+end
+
+local function configured_effect_keys(raw)
+	local result = {}
+	for _, effect in ipairs(parsed_effects(raw)) do
+		result[effect_key(effect.name, effect.raw_params)] = true
+	end
+	return result
+end
+
+local function neutral_fail_effects(task_id, family)
+	local result = {}
+	local seen = configured_effect_keys(ini_value(task_id, "on_cancel"))
+	local raw = ini_value(task_id, "on_fail") or ""
+
+	for _, effect in ipairs(parsed_effects(raw)) do
+		local key = effect_key(effect.name, effect.raw_params)
+		local removes_fetch_item = family == "setup_fetch_task"
+			and (effect.name == "remove_quest_item" or effect.name == "remove_delivery_item")
+		if NEUTRAL_EFFECTS[effect.name] and not removes_fetch_item and not seen[key] then
+			table.insert(result, { name = effect.name, params = split_params(effect.raw_params) })
+			seen[key] = true
+		end
+	end
+
+	-- Hostage/companion squads are spawned specifically for some combat tasks.
+	-- Their failure condlist may only unlock the smart, while normal completion
+	-- removes the service squad. Borrow that one neutral effect as family cleanup.
+	if family == "setup_assault_task" or family == "setup_dominance_task" or family == "setup_spy_task" then
+		for _, effect in ipairs(parsed_effects(ini_value(task_id, "on_complete") or "")) do
+			local key = effect_key(effect.name, effect.raw_params)
+			if effect.name == "remove_special_task_squad" and not seen[key] then
+				table.insert(result, { name = effect.name, params = split_params(effect.raw_params) })
+				seen[key] = true
+			end
+		end
+	end
+	return result
+end
+
+local function neutral_info_removals(task_id, family, var)
+	local result = {}
+	local seen = {}
+	local raw = ini_value(task_id, "on_fail") or ""
+	for info in string.gmatch(raw, "%-([%a_][%w_]*)") do
+		local owned = string.sub(info, 1, string.len(task_id)) == task_id
+			or (family == "setup_spy_task" and info == "spy_task_active")
+			or (family == "setup_assault_task" and string.sub(info, 1, 23) == "hostage_companion_task_")
+		if owned and not seen[info] then
+			table.insert(result, info)
+			seen[info] = true
+		end
+	end
+
+	if family == "drx_sl_create_quest_stash" and type(var) == "table" and var.stash_type then
+		local info = "drx_sl_quest_item_task_" .. tostring(var.stash_type) .. "_started"
+		if not seen[info] then table.insert(result, info) end
+	end
+	return result
+end
+
+local function clear_info(info)
+	if not (db and db.actor and info) then return end
+	if db.actor.disable_info_portion then
+		db.actor:disable_info_portion(info)
+	elseif disable_info then
+		disable_info(info)
+	end
+end
+
+local function release_server_object(se_obj)
+	if not se_obj then return end
+	if alife_release then
+		alife_release(se_obj)
+	elseif alife_release_id and se_obj.id then
+		alife_release_id(se_obj.id)
+	end
+end
+
+local function clear_offline_combat_target(target_id)
+	if not (target_id and sim_offline_combat and sim_offline_combat.task_squads) then return end
+	local se_target = alife_object and alife_object(target_id)
+	local squad_id = se_target and se_target.group_id
+	if squad_id and squad_id ~= 65535 then
+		sim_offline_combat.task_squads[squad_id] = nil
+	end
+	if se_target and se_target.squad_members then
+		sim_offline_combat.task_squads[se_target.id] = nil
+	end
+end
+
+local function clear_delivery_offline_combat(var)
+	var = type(var) == "table" and var or {}
+	if sim_offline_combat and sim_offline_combat.task_squads and var.target_squad_id then
+		sim_offline_combat.task_squads[var.target_squad_id] = nil
+	end
+	clear_offline_combat_target(var.target_id)
+end
+
+local function cleanup_spy(var, stage)
+	local squad_id = var.squad_id
+	local spy_id = var.spy_id
+	local se_squad = squad_id and alife_object and alife_object(squad_id)
+	if sim_offline_combat and sim_offline_combat.task_squads and squad_id then
+		sim_offline_combat.task_squads[squad_id] = nil
+	end
+
+	-- Before extraction the squad is an ordinary world squad. Only detach it
+	-- from task protection. Once the rescued spy became a companion (stage 2),
+	-- mirror the task's normal extraction cleanup.
+	if tonumber(stage) ~= 2 then return end
+	if se_squad then
+		se_squad.scripted_target = nil
+		se_squad.current_action = nil
+	end
+	if axr_companions and axr_companions.companion_squads and squad_id then
+		axr_companions.companion_squads[squad_id] = nil
+	end
+
+	local spy_obj = spy_id and level and level.object_by_id and level.object_by_id(spy_id)
+	if spy_obj and xr_logic and xr_logic.restore_scheme_and_logic then
+		xr_logic.restore_scheme_and_logic(spy_obj)
+		if spy_obj.disable_info_portion then
+			spy_obj:disable_info_portion("npcx_is_companion")
+			spy_obj:disable_info_portion("npcx_beh_cannot_dismiss")
+		end
+	end
+
+	local se_spy = spy_id and alife_object and alife_object(spy_id)
+	if se_spy and se_save_var then
+		local name = se_spy:name()
+		se_save_var(spy_id, name, "companion", nil)
+		se_save_var(spy_id, name, "companion_cannot_dismiss", nil)
+		se_save_var(spy_id, name, "companion_cannot_teleport", nil)
+	end
+	if se_squad and SIMBOARD and SIMBOARD.remove_squad then
+		SIMBOARD:remove_squad(se_squad)
+	end
+end
+
+local function cleanup_family(task_id, family, var, stage)
+	var = type(var) == "table" and var or {}
+	local errors = {}
+	local function attempt(label, fn, ...)
+		if not fn then
+			table.insert(errors, tostring(label) .. ": function is unavailable")
+			return
+		end
+		local ok, result, detail = pcall(fn, ...)
+		if not ok then
+			table.insert(errors, tostring(label) .. ": " .. tostring(result))
+		elseif result == false then
+			table.insert(errors, tostring(label) .. ": " .. tostring(detail or "cleanup failed"))
+		end
+	end
+
+	if family == "setup_fetch_task" then
+		attempt("fetch variable", save_var, db.actor, task_id .. "_fetch", nil)
+		attempt("fetch count", save_var, db.actor, task_id .. "_fetch_count", nil)
+	elseif family == "setup_bounty_task" then
+		local target_id = var.target_id or (axr_task_manager and axr_task_manager.bounties_by_id and axr_task_manager.bounties_by_id[task_id])
+		attempt("bounty offline target", clear_offline_combat_target, target_id)
+		if axr_task_manager and axr_task_manager.bounties_by_id then
+			attempt("bounty registration", function()
+				axr_task_manager.bounties_by_id[task_id] = nil
+			end)
+		end
+		if z_taskboard_bounty_variants and z_taskboard_bounty_variants.ClearTask then
+			attempt("bounty variant", z_taskboard_bounty_variants.ClearTask, task_id)
+		end
+	elseif family == "drx_sl_create_quest_stash" then
+		if var.target_id and load_var(db.actor, tostring(var.target_id)) == task_id then
+			attempt("stash reverse binding", save_var, db.actor, tostring(var.target_id), nil)
+		end
+		if var.stash_type and get_story_se_item then
+			attempt("stash quest item", function()
+				release_server_object(get_story_se_item("drx_sl_quest_item_" .. tostring(var.stash_type)))
+			end)
+		end
+		if z_taskboard_fast_stash and z_taskboard_fast_stash.ClearTask then
+			attempt("stash variant", z_taskboard_fast_stash.ClearTask, task_id)
+		end
+	elseif family == "on_init_fate_task" then
+		if var.item_2_id then
+			attempt("radio target", item_radio and item_radio.clear_target, var.item_2_id)
+		end
+		attempt("radio quest item", xr_effects and xr_effects.remove_quest_item,
+			db.actor, db.actor, { task_id })
+	elseif family == "setup_measure_task" then
+		attempt("measurement HUD", tasks_measure and tasks_measure.close_measurement_hud)
+		attempt("measurement quest item", xr_effects and xr_effects.remove_quest_item,
+			db.actor, db.actor, { task_id })
+	elseif family == "setup_spy_task" then
+		attempt("spy state", cleanup_spy, var, stage)
+	elseif family == "setup_assault_task" or family == "setup_dominance_task" then
+		attempt("combat task target", clear_offline_combat_target, var.squad_id or var.target_id)
+	end
+
+	if family and has_family_cleanup_adapter(family) then
+		attempt("task storage", save_var, db.actor, task_id, nil)
+	end
+	return #errors == 0, #errors > 0 and table.concat(errors, " | ") or nil
+end
+
+local function execute_original_cancel(context)
+	if not context.original_on_cancel then return true end
+	if not (xr_logic and xr_logic.pick_section_from_condlist) then return false, "xr_logic is unavailable" end
+	local ok, err = pcall(xr_logic.pick_section_from_condlist, db.actor, db.actor, context.original_on_cancel)
+	return ok, err
+end
+
+local function execute_neutral_cleanup(context)
+	local errors = {}
+	local function record_error(label, err)
+		local message = tostring(label) .. ": " .. tostring(err or "cleanup failed")
+		table.insert(errors, message)
+		log_error(tostring(context.task_id) .. " | " .. message)
+	end
+	local function run_step(label, fn, ...)
+		if not fn then
+			record_error(label, "function is unavailable")
+			return false
+		end
+		local ok, result, detail = pcall(fn, ...)
+		if not ok then
+			record_error(label, result)
+			return false
+		end
+		if result == false then
+			record_error(label, detail)
+			return false
+		end
+		return true
+	end
+
+	local original_ok, original_err = execute_original_cancel(context)
+	if not original_ok then record_error("configured on_cancel", original_err) end
+
+	local deferred = {}
+	for _, effect in ipairs(context.effects) do
+		if effect.name == "pstor_reset" then
+			table.insert(deferred, effect)
+		else
+			local fn = xr_effects and xr_effects[effect.name]
+			run_step("cleanup effect " .. tostring(effect.name), fn, db.actor, db.actor, effect.params)
+		end
+	end
+
+	for _, info in ipairs(context.info_removals) do
+		run_step("remove info " .. tostring(info), clear_info, info)
+	end
+	if context.family == "on_init_delivery_task" then
+		-- Run these as separate best-effort steps. In particular, successfully
+		-- selecting on_cancel does not prove that remove_delivery_item's action
+		-- branch ran, so the idempotent removal is always repeated here.
+		run_step("delivery item", xr_effects and xr_effects.remove_delivery_item,
+			db.actor, db.actor, { context.task_id })
+		run_step("delivery flag", clear_info, context.task_id .. "_quest_item_received")
+		run_step("delivery offline target", clear_delivery_offline_combat, context.var)
+		run_step("delivery task storage", save_var, db.actor, context.task_id, nil)
+	else
+		run_step("family adapter " .. tostring(context.family), cleanup_family,
+			context.task_id, context.family, context.var, context.stage)
+	end
+	for _, effect in ipairs(deferred) do
+		local fn = xr_effects and xr_effects[effect.name]
+		run_step("deferred cleanup " .. tostring(effect.name), fn, db.actor, db.actor, effect.params)
+	end
+	return #errors == 0, #errors > 0 and table.concat(errors, " | ") or nil
+end
+
+-- Called by the temporary task on_cancel condlist while task_info is still valid.
+function execute_cancel_effect(actor, npc, p)
+	local task_id = p and p[1]
+	local context = task_id and pending_cancel[task_id]
+	if not context then return end
+	context.executed = true
+	local ok, err = execute_neutral_cleanup(context)
+	if not ok then
+		context.error = tostring(err or "cleanup failed")
+	end
+end
+
+if xr_effects then
+	xr_effects.pda_taskboard_cancel_execute = execute_cancel_effect
+end
+
+local function build_wrapper_condlist(task_id)
+	if not (xr_logic and xr_logic.parse_condlist and db and db.actor) then return nil end
+	xr_effects.pda_taskboard_cancel_execute = execute_cancel_effect
+	local raw = "%=pda_taskboard_cancel_execute(" .. tostring(task_id) .. ")%"
+	local ok, condlist = pcall(xr_logic.parse_condlist, db.actor, "pda_taskboard_cancel", "on_cancel", raw)
+	return ok and condlist or nil
+end
+
+local function configured_cancel_condlist(task_id)
+	local ini = task_manager and task_manager.task_ini
+	if ini and ini.r_string_to_condlist then
+		local ok, condlist = pcall(ini.r_string_to_condlist, ini, task_id, "on_cancel")
+		if ok and condlist then return condlist end
+	end
+	local raw = trim(ini_value(task_id, "on_cancel"))
+	if not (raw and xr_logic and xr_logic.parse_condlist and db and db.actor) then return nil end
+	local ok, condlist = pcall(xr_logic.parse_condlist, db.actor, "pda_taskboard_cancel", "configured_on_cancel", raw)
+	return ok and condlist or nil
+end
+
+local function engine_task_id(tsk)
+	if not tsk then return nil end
+	if tsk.get_id then
+		local ok, value = pcall(tsk.get_id, tsk)
+		if ok and value then return value end
+	end
+	return tsk.id
+end
+
+local function show_cancelled_news(actor, tsk)
+	actor = actor or (db and db.actor)
+	if not (actor and tsk) then return end
+	if xr_sound and xr_sound.set_sound_play then
+		pcall(xr_sound.set_sound_play, AC_ID, "pda_task")
+	end
+	-- Reuse the engine's stock, already correctly encoded localization
+	-- ("Mission/Задание отменено:") and remove its trailing colon because the
+	-- quest title is displayed by the notification on the following line.
+	local caption = game.translate_string("general_reverse_task")
+	caption = string.gsub(tostring(caption or ""), "%s*:%s*$", "")
+	if caption == "" or caption == "general_reverse_task" then
+		caption = game.translate_string("st_pda_taskboard_cancelled_news")
+	end
+	local title = game.translate_string(tsk:get_title() or "")
+	local icon = tsk:get_icon_name() or "ui_iconsTotal_storyline"
+	if actor:is_talking() then
+		actor:give_talk_message2(caption, title .. ".", icon, "iconed_answer_item")
+	else
+		actor:give_game_news(caption, title .. ".", icon, 0, 10000)
+	end
+end
+
+local function finalize_cancel_context(task_id, context)
+	if not context then return end
+	-- A later mod may wrap an older copy of this callback. Both wrappers can
+	-- then observe the same cancellation context, so finalize it only once.
+	if context.finalized then return end
+	context.finalized = true
+	if not context.executed and not context.error then
+		context.error = "on_cancel callback did not execute"
+		log_error(tostring(task_id) .. " | " .. context.error)
+	end
+	local status = context.error and "cleanup_error" or "complete"
+	cancel_results[task_id] = {
+		status = status,
+		mode = context.mode,
+		giver_id = context.giver_id,
+		reason = context.error
+	}
+	pending_cancel[task_id] = nil
+end
+
+local function install_wrappers()
+	if xr_effects then
+		xr_effects.pda_taskboard_cancel_execute = execute_cancel_effect
+	end
+
+	if task_manager and task_manager.task_callback
+		and task_manager.task_callback ~= installed_task_callback
+	then
+		upstream_task_callback = task_manager.task_callback
+		local upstream = upstream_task_callback
+		installed_task_callback = function(tsk, state)
+			local task_id = engine_task_id(tsk)
+			local context = task_id and pending_cancel[task_id]
+			local is_our_cancel = context and task and state == task.fail
+			local previous_active = active_cancel_task_id
+			if is_our_cancel then active_cancel_task_id = task_id end
+
+			local results = { pcall(upstream, tsk, state) }
+			active_cancel_task_id = previous_active
+
+			if is_our_cancel and results[1] then
+				finalize_cancel_context(task_id, context)
+			end
+			if not results[1] then error(results[2]) end
+			table.remove(results, 1)
+			return unpack(results)
+		end
+		task_manager.task_callback = installed_task_callback
+	end
+
+	if news_manager and news_manager.send_task
+		and news_manager.send_task ~= installed_news_sender
+	then
+		upstream_news_sender = news_manager.send_task
+		local upstream = upstream_news_sender
+		installed_news_sender = function(actor, news_type, tsk, ...)
+			local task_id = engine_task_id(tsk)
+			if news_type == "fail" and active_cancel_task_id
+				and task_id == active_cancel_task_id and pending_cancel[task_id]
+			then
+				local ok, err = pcall(show_cancelled_news, actor, tsk)
+				if not ok then log_error("cancel news failed: " .. tostring(err)) end
+				return
+			end
+			return upstream(actor, news_type, tsk, ...)
+		end
+		news_manager.send_task = installed_news_sender
+	end
+
+	if game_statistics and game_statistics.increment_statistic
+		and game_statistics.increment_statistic ~= installed_statistic_increment
+	then
+		upstream_statistic_increment = game_statistics.increment_statistic
+		local upstream = upstream_statistic_increment
+		installed_statistic_increment = function(value, custom_rank, custom_rept, ...)
+			if value == "tasks_cancelled" and active_cancel_task_id
+				and pending_cancel[active_cancel_task_id]
+			then
+				-- Preserve the cancellation counter while neutralising GAMMA's
+				-- default rank/reputation penalty for this one transition.
+				return upstream(value, 0, 0, ...)
+			end
+			return upstream(value, custom_rank, custom_rept, ...)
+		end
+		game_statistics.increment_statistic = installed_statistic_increment
+	end
+end
+
+cancellation_preflight = function(task_id, family)
+	if not (xr_effects and db and db.actor) then return false, "task effects are unavailable" end
+	if not adapter_available(family) then return false, "task adapter is unavailable" end
+	if family == "drx_sl_create_quest_stash" then
+		if not get_story_se_item or not (alife_release or alife_release_id) then
+			return false, "stash cleanup is unavailable"
+		end
+	elseif family == "setup_bounty_task" or family == "on_init_delivery_task"
+		or family == "setup_assault_task" or family == "setup_dominance_task" or family == "setup_spy_task"
+	then
+		if not (sim_offline_combat and sim_offline_combat.task_squads) then
+			return false, "offline combat cleanup is unavailable"
+		end
+	end
+	if family == "setup_spy_task" then
+		local tm = task_manager and task_manager.get_task_manager and task_manager.get_task_manager()
+		local entry = tm and tm.task_info and tm.task_info[task_id]
+		local stage = entry and (entry.stage or (entry.t and entry.t.stage))
+		if tonumber(stage) == 2 and not (axr_companions and axr_companions.companion_squads
+			and xr_logic and xr_logic.restore_scheme_and_logic and se_save_var
+			and SIMBOARD and SIMBOARD.remove_squad)
+		then
+			return false, "spy companion cleanup is unavailable"
+		end
+	end
+	for _, effect in ipairs(neutral_fail_effects(task_id, family)) do
+		if not xr_effects[effect.name] then
+			return false, "missing cleanup effect " .. tostring(effect.name)
+		end
+	end
+	for _, effect in ipairs(parsed_effects(ini_value(task_id, "on_cancel") or "")) do
+		if not xr_effects[effect.name] then
+			return false, "missing on_cancel effect " .. tostring(effect.name)
+		end
+	end
+	return true
+end
+
+local function build_cancel_context(task_id, entry, family, mode, restored)
+	local effects = neutral_fail_effects(task_id, family)
+	local var = load_var(db.actor, task_id)
+	return {
+		task_id = task_id,
+		family = family,
+		mode = mode,
+		giver_id = (restored and restored.giver_id) or entry.task_giver_id,
+		var = var,
+		stage = (restored and restored.stage) or entry.stage or (entry.t and entry.t.stage),
+		original_on_cancel = entry.on_cancel or configured_cancel_condlist(task_id),
+		original_on_fail = entry.on_fail,
+		original_on_complete = entry.on_complete,
+		effects = effects,
+		info_removals = neutral_info_removals(task_id, family, var),
+		status = "pending"
+	}
+end
+
+local function arm_cancel_context(tm, entry, context)
+	local wrapper = build_wrapper_condlist(context.task_id)
+	if not wrapper then return false, "cancel_wrapper_failed" end
+	pending_cancel[context.task_id] = context
+	cancel_results[context.task_id] = nil
+	entry.on_cancel = wrapper
+	entry.on_fail = nil
+	entry.on_complete = nil
+	local ok, reason = pcall(tm.set_task_cancelled, tm, context.task_id)
+	if ok and entry.cancelled_by_actor == true and entry.forced_status == "fail" then
+		return true
+	end
+
+	pending_cancel[context.task_id] = nil
+	entry.on_cancel = context.original_on_cancel
+	entry.on_fail = context.original_on_fail
+	entry.on_complete = context.original_on_complete
+	return false, ok and "cancel_transition_rejected" or tostring(reason)
+end
+
+function cancel_repeatable_task(task_id)
+	install_wrappers()
+	local tm = task_manager and task_manager.get_task_manager and task_manager.get_task_manager()
+	local entry = tm and tm.task_info and tm.task_info[task_id]
+	local family = task_family(task_id)
+	local ok, mode = cancellation_allowed(task_id, entry, family)
+	if not ok then return false, mode end
+	return arm_cancel_context(tm, entry, build_cancel_context(task_id, entry, family, mode))
+end
+
+function get_cancel_status(task_id)
+	local context = pending_cancel[task_id]
+	if context then return "pending", context.mode, context.giver_id end
+	local result = cancel_results[task_id]
+	if not result then return nil end
+	return result.status, result.mode, result.giver_id, result.reason
+end
+
+local function restore_pending_cancellations()
+	install_wrappers()
+	if type(pending_restore) ~= "table" then return end
+	local tm = task_manager and task_manager.get_task_manager and task_manager.get_task_manager()
+	if not (tm and tm.task_info and db and db.actor) then return end
+
+	local restore = pending_restore
+	pending_restore = nil
+	for task_id, saved in pairs(restore) do
+		local entry = tm.task_info[task_id]
+		local family = (saved and saved.family) or task_family(task_id)
+		local mode = saved and saved.mode
+		local allowed, reason = cancellation_allowed(task_id, entry, family, {
+			restoring_pending = true,
+			allow_blocked_pending = true,
+			mode = mode
+		})
+		if allowed then
+			local context = build_cancel_context(task_id, entry, family, mode, saved)
+			local armed, arm_reason = arm_cancel_context(tm, entry, context)
+			if not armed then
+				cancel_results[task_id] = {
+					status = "cleanup_error", mode = mode,
+					giver_id = saved.giver_id, reason = arm_reason
+				}
+			end
+		else
+			cancel_results[task_id] = {
+				status = "cleanup_error", mode = mode,
+				giver_id = saved and saved.giver_id,
+				reason = reason or "pending task is unavailable after load"
+			}
+		end
+	end
+end
+
+function save_state(m_data)
+	if not m_data then return end
+	local saved = {}
+	for task_id, context in pairs(pending_cancel) do
+		saved[task_id] = {
+			mode = context.mode,
+			giver_id = context.giver_id,
+			family = context.family,
+			stage = context.stage
+		}
+	end
+	m_data[SAVE_KEY] = next(saved) and saved or nil
+end
+
+function load_state(m_data)
+	if not m_data then return end
+	pending_restore = m_data[SAVE_KEY]
+	m_data[SAVE_KEY] = nil
+end
+
+local function on_game_load()
+	install_wrappers()
+	restore_pending_cancellations()
+end
+
+function on_game_start()
+	install_wrappers()
+	RegisterScriptCallback("save_state", save_state)
+	RegisterScriptCallback("load_state", load_state)
+	RegisterScriptCallback("on_game_load", on_game_load)
+end

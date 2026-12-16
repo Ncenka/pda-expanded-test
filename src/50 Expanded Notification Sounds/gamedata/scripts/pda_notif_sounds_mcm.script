@@ -1,0 +1,64 @@
+-- MCM menu for PDA Notification Sounds by Expand
+-- Defaults must match DEFAULTS in zzz_pda_notif_sounds.script (used when MCM is not installed).
+-- Categories and sound choices come from zzz_pda_notif_sounds.get_categories() / get_sound_choices().
+
+-- Value of an option as shown in the open MCM window (changed but not applied yet), else the saved value.
+-- UI_MCM:GetCurrentValue is only read, never patched; without it the preview uses the saved value.
+local function shown_value(gui, path, v)
+	if gui and type(gui.GetCurrentValue) == "function" then
+		local val = gui:GetCurrentValue(path, v.id, v)
+		if val ~= nil then return val end
+	end
+	local val = ui_mcm and ui_mcm.get(path .. "/" .. v.id)
+	if val == nil then return v.def end
+	return val
+end
+
+function on_mcm_load()
+	local cats, pages = zzz_pda_notif_sounds.get_categories()
+	local choices = zzz_pda_notif_sounds.get_sound_choices()
+	local hdr_clr = {255, 200, 200, 200}
+
+	-- list entries: value = choice key, string = ui_mcm_lst_pdans_<key>
+	local content = {}
+	for i = 1, #choices do
+		local key = choices[i][1]
+		content[i] = { key, "pdans_" .. key }
+	end
+
+	local root = { id = "pda_notif_sounds", gr = {
+		{ id = "pdans_general", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_pda_notif_sounds_title", size = {512, 50}, spacing = 20 },
+			{ id = "credits", type = "desc", text = "ui_mcm_pda_notif_sounds_credits" },
+			{ id = "enabled", type = "check", val = 1, def = true },
+			{ id = "custom_info", type = "desc", text = "ui_mcm_pda_notif_sounds_custom_info" },
+			{ id = "debug", type = "check", val = 1, def = false },
+		} },
+	} }
+	local by_page = {}
+	for i = 1, #pages do
+		local page = { id = pages[i], sh = true, gr = {
+			{ id = "page_desc", type = "desc", text = "ui_mcm_pda_notif_sounds_" .. pages[i] .. "_info" },
+		} }
+		by_page[pages[i]] = page.gr
+		root.gr[#root.gr+1] = page
+	end
+
+	for i = 1, #cats do
+		local id, page = cats[i][1], cats[i][2]
+		local gr = by_page[page]
+		local path = "pda_notif_sounds/" .. page
+		local snd_opt = { id = id .. "_snd", type = "list", val = 0, def = "default", content = content, hint = "pda_notif_sounds_snd" }
+		local vol_opt = { id = id .. "_vol", type = "track", val = 2, def = 100, min = 0, max = 150, step = 5, hint = "pda_notif_sounds_vol" }
+		gr[#gr+1] = { id = "hdr_" .. id, type = "title", text = "ui_mcm_pda_notif_sounds_cat_" .. id, align = "l", clr = hdr_clr }
+		gr[#gr+1] = { id = "desc_" .. id, type = "desc", text = "ui_mcm_pda_notif_sounds_cat_" .. id .. "_desc" }
+		gr[#gr+1] = snd_opt
+		gr[#gr+1] = vol_opt
+		-- MCM calls functor_ui with its window: the sample uses the values shown on screen, even before Apply
+		gr[#gr+1] = { id = id .. "_test", type = "button", hint = "pda_notif_sounds_test", functor_ui = { function(gui)
+			zzz_pda_notif_sounds.preview(id, shown_value(gui, path, snd_opt), shown_value(gui, path, vol_opt))
+		end } }
+	end
+
+	return root
+end

@@ -1,0 +1,381 @@
+-- PDA Expanded 2.0.0 by Expand: Better Taskboard, text fit
+-- Patch for "PDA Taskboard Redesign" (ui_pda_taskboard_tab.script): fits the category names of the left list and
+-- the task giver lines (name + faction) of the task cards into their boxes, so long text no longer runs over the
+-- task counter or out of the card.
+--
+-- How: wraps pda_taskboard_tab:DrawCategoryList / :DrawTaskList and task_list_element:RefreshCard. After the
+-- original has built the rows, every label is measured with the engine's own text metrics (AdjustWidthToText /
+-- AdjustHeightToText) and changed only if its text does not fit. Runs only when the taskboard rebuilds a list or
+-- switches a task variant, never per frame. Does nothing with other taskboard versions (their rows lack the tables
+-- this patch reads).
+
+local TAG = "[TaskboardTextFit]"
+local MCM_ROOT = "taskboard_text_fit"
+
+local find, gsub, sub, gmatch = string.find, string.gsub, string.sub, string.gmatch
+local min, tostring, type, pcall = math.min, tostring, type, pcall
+
+-- Used when MCM is not installed. Must match taskboard_text_fit_mcm.script.
+local DEFAULTS = {
+	enabled = true,
+	fit_categories = true,
+	fit_giver = true,
+	hide_faction_label = false,
+	long_name = 1,          -- 1 = shorten the name, 2 = hide the faction line
+	debug = false,
+}
+
+-- Fixed layout constants (UI units of the 1024x768 PDA layout)
+local COUNT_GAP = 4          -- space kept between a category name and its task counter
+local MIN_BOX_WIDTH = 24     -- below this the category name box is left as the taskboard made it
+local FIT_SLACK = 0.5        -- rounding allowance when comparing measured sizes with a box
+local ELLIPSIS = "..."       -- three dots: the letterica fonts have no single ellipsis glyph
+local NEWLINE = "\\n"        -- X-Ray complex-mode text uses the two characters \ and n as line break
+
+local cfg = {}
+local installed = false
+local reported = {}
+
+local function log(fmt, ...)
+	printf(TAG .. " " .. fmt, ...)
+end
+
+local function dbg(fmt, ...)
+	if cfg.debug then
+		printf(TAG .. " " .. fmt, ...)
+	end
+end
+
+-- One error line per kind, so a broken row does not flood the log on every list rebuild.
+local function report_once(key, msg)
+	if reported[key] then return end
+	reported[key] = true
+	log("! %s", tostring(msg))
+end
+
+local function load_settings()
+	for k, v in pairs(DEFAULTS) do
+		local val = ui_mcm and ui_mcm.get(MCM_ROOT .. "/" .. k)
+		if val == nil then val = v end
+		cfg[k] = val
+	end
+	cfg.long_name = tonumber(cfg.long_name) or DEFAULTS.long_name
+end
+
+-- -----------------------------------------------------------------------------
+-- Measuring. All helpers change the label; callers restore size, mode and text.
+-- -----------------------------------------------------------------------------
+
+-- Width of text on one line, in the window's units.
+local function line_width(wnd, text)
+	wnd:SetTextComplexMode(false)
+	wnd:SetText(text)
+	wnd:AdjustWidthToText()
+	return wnd:GetWidth()
+end
+
+-- Height of text wrapped to box_w (complex mode), in the window's units.
+local function wrapped_height(wnd, text, box_w, box_h)
+	wnd:SetTextComplexMode(true)
+	wnd:SetWndSize(vector2():set(box_w, box_h))
+	wnd:SetText(text)
+	wnd:AdjustHeightToText()
+	return wnd:GetHeight()
+end
+
+-- Usable line width in complex (wrapping) mode. CUILines::ParseText starts a new line when
+-- (line width + next char + width of "o") > box width, so a line is only safe up to box_w - width("o").
+local function wrap_limit(wnd, box_w)
+	return box_w - line_width(wnd, "o")
+end
+
+-- True when every word fits a wrapped line on its own: the engine wraps only at spaces, a longer word would stick out.
+local function words_fit(wnd, text, box_w)
+	local limit = wrap_limit(wnd, box_w)
+	local plain = gsub(text, "\\n", " ")
+	for word in gmatch(plain, "%S+") do
+		if line_width(wnd, word) > limit then
+			return false
+		end
+	end
+	return true
+end
+
+local function wrapped_fits(wnd, text, box_w, box_h)
+	if not words_fit(wnd, text, box_w) then return false end
+	return wrapped_height(wnd, text, box_w, box_h) <= box_h + FIT_SLACK
+end
+
+-- Cuts text so that it stays on one line of a wrapping (complex mode) box of box_w, with ELLIPSIS at the end.
+local function shorten_line(wnd, text, box_w)
+	local limit = wrap_limit(wnd, box_w)
+	if line_width(wnd, text) <= limit then
+		return text
+	end
+	for len = #text - 1, 1, -1 do
+		local cut = gsub(sub(text, 1, len), "[%s%.,:;%-]+$", "")
+		if cut ~= "" then
+			local candidate = cut .. ELLIPSIS
+			if line_width(wnd, candidate) <= limit then
+				return candidate
+			end
+		end
+	end
+	return ELLIPSIS
+end
+
+-- Same cleanup the taskboard does for its row text: no colour codes, line breaks or double spaces.
+local function compact(value)
+	if value == nil then return nil end
+	local text = tostring(value)
+	text = gsub(text, "%%c%[[^%]]+%]", "")
+	text = gsub(text, "%%c", "")
+	text = gsub(text, "\\n", " ")
+	text = gsub(text, "[\n\r\t]", " ")
+	text = gsub(text, "  +", " ")
+	text = gsub(text, "^%s+", "")
+	text = gsub(text, "%s+$", "")
+	if text == "" or text == "-" or text == "nil" then
+		return nil
+	end
+	return text
+end
+
+-- -----------------------------------------------------------------------------
+-- Category names (left list)
+-- -----------------------------------------------------------------------------
+
+-- Right edge of the counter text: it is right-aligned, so its text starts at (right edge - text width).
+local function counter_left(count)
+	local pos = count:GetWndPos()
+	if not pos then return nil end
+	local w, h = count:GetWidth(), count:GetHeight()
+	local text = count:GetText() or ""
+	local tw = line_width(count, text)
+	count:SetWndSize(vector2():set(w, h))
+	count:SetText(text)
+	return pos.x + w - tw
+end
+
+local function fit_category(item)
+	local name = item.category_name_label
+	if not name then return end
+
+	local text = name:GetText()
+	if not text or text == "" then return end
+
+	local pos = name:GetWndPos()
+	if not pos then return end
+	local orig_w, box_h = name:GetWidth(), name:GetHeight()
+
+	-- Narrow the box so it ends before the counter (the redesign's box runs under it).
+	local right = pos.x + orig_w
+	local count = item.category_count_label
+	if count then
+		local left = counter_left(count)
+		if left then
+			right = min(right, left - COUNT_GAP)
+		end
+	end
+	local box_w = right - pos.x
+	if box_w < MIN_BOX_WIDTH then
+		dbg("category '%s': no room left of the counter (%.1f), left unchanged", text, box_w)
+		return
+	end
+
+	-- Labels with colour codes must stay in complex mode (one-line mode would print the codes).
+	local coded = find(text, "%c", 1, true) ~= nil
+	local big = name:GetFont()
+	local small = GetFontLetterica16Russian and GetFontLetterica16Russian()
+
+	local font, complex, ellipsis, step = big, coded, false, "as is"
+
+	if coded then
+		if not wrapped_fits(name, text, box_w, box_h) and small then
+			font, step = small, "smaller font (coded)"
+		end
+	elseif line_width(name, text) <= box_w + FIT_SLACK then
+		step = "as is"
+	else
+		if small then name:SetFont(small) end
+		if small and line_width(name, text) <= box_w + FIT_SLACK then
+			font, step = small, "smaller font"
+		elseif wrapped_fits(name, text, box_w, box_h) then
+			font, complex, step = small or big, true, "two lines"
+		else
+			font, ellipsis, step = small or big, true, "shortened"
+		end
+	end
+
+	if cfg.debug then
+		if font then name:SetFont(font) end
+		dbg("category '%s': one-line width %.1f, wrapped height %.1f", text, line_width(name, text),
+			wrapped_height(name, text, box_w, box_h))
+	end
+
+	if font then name:SetFont(font) end
+	name:SetTextComplexMode(complex)
+	name:SetEllipsis(ellipsis)
+	name:SetWndSize(vector2():set(box_w, box_h))
+	name:SetText(text)
+	dbg("category '%s': %s (box %.1f x %.1f)", text, step, box_w, box_h)
+end
+
+-- -----------------------------------------------------------------------------
+-- Task giver (name + faction under the portrait)
+-- -----------------------------------------------------------------------------
+
+local function giver_candidates(wnd, card, box_w)
+	local name = compact(card.npc_name) or "-"
+	local community = compact(card.npc_community_name)
+	local list = {}
+
+	if not community then
+		list[#list+1] = name
+		return list, function() return shorten_line(wnd, name, box_w) end
+	end
+
+	-- Faction line: "Faction: X" while it fits one line (it has its own line, so the word costs the name nothing);
+	-- only the faction name when the full line would wrap; cut with "..." when even that is too wide.
+	local faction_line
+	local group_label = game.translate_string("ui_st_community") or ""
+	if group_label ~= "" and group_label ~= "ui_st_community" and not cfg.hide_faction_label then
+		local full = group_label .. ": " .. community
+		if line_width(wnd, full) <= wrap_limit(wnd, box_w) then
+			faction_line = full
+		end
+	end
+	faction_line = faction_line or shorten_line(wnd, community, box_w)
+
+	list[#list+1] = name .. NEWLINE .. faction_line
+
+	if cfg.long_name == 2 then
+		list[#list+1] = name
+		return list, function() return shorten_line(wnd, name, box_w) end
+	end
+	return list, function()
+		return shorten_line(wnd, name, box_w) .. NEWLINE .. faction_line
+	end
+end
+
+local function fit_giver(row, card)
+	local wnd = row.npc_info
+	if not (wnd and card) then return end
+
+	local box_w, box_h = wnd:GetWidth(), wnd:GetHeight()
+	if box_w <= 0 or box_h <= 0 then return end
+
+	local list, last_resort = giver_candidates(wnd, card, box_w)
+	local result, step
+	for i = 1, #list do
+		if wrapped_fits(wnd, list[i], box_w, box_h) then
+			result, step = list[i], i
+			break
+		end
+	end
+	if not result then
+		result, step = last_resort(), "shortened"
+	end
+
+	if cfg.debug then
+		local h = wrapped_height(wnd, result, box_w, box_h)
+		dbg("giver '%s': step %s, box %.1f x %.1f, result height %.1f, text '%s'",
+			tostring(card.npc_name), tostring(step), box_w, box_h, h, result)
+	end
+
+	wnd:SetTextComplexMode(true)
+	wnd:SetWndSize(vector2():set(box_w, box_h))
+	wnd:SetText(result)
+end
+
+-- -----------------------------------------------------------------------------
+-- Hooks
+-- -----------------------------------------------------------------------------
+
+local function after_categories(tab)
+	if not (cfg.enabled and cfg.fit_categories) then return end
+	local items = tab and tab.category_items
+	if type(items) ~= "table" then return end
+	for _, item in pairs(items) do
+		fit_category(item)
+	end
+end
+
+local function after_tasks(tab)
+	if not (cfg.enabled and cfg.fit_giver) then return end
+	local items = tab and tab.task_items
+	if type(items) ~= "table" then return end
+	for i = 1, #items do
+		local row = items[i]
+		if row then
+			fit_giver(row, row.card)
+		end
+	end
+end
+
+local function after_refresh_card(row)
+	if not (cfg.enabled and cfg.fit_giver) then return end
+	if row then
+		fit_giver(row, row.card)
+	end
+end
+
+local function guarded(key, fn, obj)
+	local ok, err = pcall(fn, obj)
+	if not ok then
+		report_once(key, key .. " failed: " .. tostring(err))
+	end
+end
+
+-- Wraps cls[method]: calls the original with all arguments, returns all its results, then fits the labels.
+local function wrap(cls, cls_name, method, after)
+	local orig = cls[method]
+	if type(orig) ~= "function" then
+		log("! %s.%s not found, this part is off", cls_name, method)
+		return false
+	end
+	local key = cls_name .. "." .. method
+	local function finish(self, ...)
+		guarded(key, after, self)
+		return ...
+	end
+	cls[method] = function(self, ...)
+		return finish(self, orig(self, ...))
+	end
+	return true
+end
+
+local function install()
+	if installed then return end
+	installed = true
+
+	local m = ui_pda_taskboard_tab
+	if type(m) ~= "table" then
+		log("PDA Taskboard not found, patch inactive")
+		return
+	end
+	local tab_cls, row_cls = m.pda_taskboard_tab, m.task_list_element
+	if not (tab_cls and row_cls and m.category_list_element) then
+		log("PDA Taskboard UI classes not found, patch inactive")
+		return
+	end
+
+	local a = wrap(tab_cls, "pda_taskboard_tab", "DrawCategoryList", after_categories)
+	local b = wrap(tab_cls, "pda_taskboard_tab", "DrawTaskList", after_tasks)
+	local c = wrap(row_cls, "task_list_element", "RefreshCard", after_refresh_card)
+	log("installed (categories %s, task lists %s, variant switch %s)", tostring(a), tostring(b), tostring(c))
+end
+
+-- -----------------------------------------------------------------------------
+-- Callbacks
+-- -----------------------------------------------------------------------------
+
+local function on_option_change()
+	load_settings()
+end
+
+function on_game_start()
+	load_settings()
+	install()
+	RegisterScriptCallback("on_option_change", on_option_change)
+end

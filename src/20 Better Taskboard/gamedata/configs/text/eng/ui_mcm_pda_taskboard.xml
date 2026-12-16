@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<string_table>	
+	<string id="ui_mcm_menu_pda_taskboard">
+		<text>Better Taskboard</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_banner">
+		<text>Better Taskboard</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_scanning_range">
+		<text>Scanning range</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_taskboard_key">
+		<text>Taskboard PDA shortcut</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_companions_give_tasks">
+		<text>Allow companions to give tasks</text>
+	</string>
+
+	<string id="ui_mcm_pda_taskboard_show_reward">
+		<text>Show reward estimate on task cards</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_bounty_variant_count">
+		<text>Maximum bounty targets</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_stash_variant_count">
+		<text>Maximum quest stash variants</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_async_refresh">
+		<text>Use background taskboard refresh</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_async_step_delay_ms">
+		<text>Background refresh delay, ms</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_async_budget_ms">
+		<text>Work limit per step, ms</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_async_npc_per_tick">
+		<text>NPCs processed per step</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_async_tasks_per_tick">
+		<text>Tasks prepared per step</text>
+	</string>
+	<string id="ui_mcm_pda_taskboard_debug_mode">
+		<text>Enable debug mode</text>
+	</string>
+</string_table>

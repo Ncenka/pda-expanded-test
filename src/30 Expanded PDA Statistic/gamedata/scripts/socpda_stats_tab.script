@@ -1,0 +1,821 @@
+--[[
+	PDA Expanded 2.0.0 by Expand: Expanded PDA Statistic
+	Own "Statistics" PDA tab (replaces the engine's CUIRankingWnd while MCM "socpda/socpda_stats/stats_tab" is on).
+
+	How it is shown
+	- For every PDA tab the engine asks pda.set_active_subdialog(section) for a script window
+	  (CUIPdaWnd::SetActiveSubdialog). We wrap that function: for "eptRanking" we return this window unless the
+	  original already returned one (NPC PDA, SMR glitched PDA...). Other tabs go straight to the original.
+	- Same content as the engine tab, read through the same public functions: pda.get_stat(i) for the statistics,
+	  [achievements] of system.ltx (name/desc/hint/icon/functor) for achievements, pda.coc_rankings_* for the
+	  stalker rankings. Plus "Deaths" and two arrow buttons that open the detailed kill lists.
+	- Refresh: when the tab is opened and every 3 s while it is open (the engine tab does the same).
+	  Hover hints are checked per frame only while this tab is the visible PDA page.
+--]]
+
+local TAG        = "[SoCPDA]"
+local XML_FILE   = "socpda_stats.xml"
+local REFRESH_MS = 3000
+
+local type, pairs, tostring, tonumber, printf = type, pairs, tostring, tonumber, printf
+local floor = math.floor
+local time_global = time_global
+
+-- Upper table: 4 x 4 cells of equal size (179 x 35), grid lines in socpda_stats.xml ("background": columns at
+-- x 53/232/411/590/768, rows at y 101/136/171/206/241). Text 28 px right of the cell's left edge (room for the
+-- arrow) and 9 px below its top.
+local function cell(col, row)
+	return { 53 + 179 * col + 28, 101 + 35 * row + 9 }
+end
+-- engine stat indexes of the upper table, filled into the cells row by row (order of the vanilla
+-- pda_ranking_16.xml): time, storms, deaths, money / mutants killed, PDAs delivered, boxes smashed, level
+-- changes / stalkers killed, tasks, artefacts, surrenders / helicopters, stashes, wounded helped, field dressings
+local UPPER = { 0, 1, "deaths", 18, 3, 8, 5, 12, 4, 2, 10, 13, 9, 6, 11, 14 }
+-- immersive mode: boxes smashed is hidden (nothing in the Zone could record it); the other upper cells move up
+local IMM_HIDDEN = { [5] = true }
+-- immersive mode without the achievements panel (MCM): the rankings panel moves to the middle of the lower area
+-- while no detail list is open (lists open in the achievements panel's place, left)
+local RANK_DX = -208
+-- immersive mode: hover hint of each statistic = where the stalker's PDA got it from (st_socpda_src_<name>)
+local STAT_SOURCE = {
+	[0] = "clock", [1] = "broadcast", [18] = "wallet", [3] = "kills_mon", [8] = "data",
+	[12] = "gps", [4] = "kills_npc", [2] = "contracts", [10] = "detector", [13] = "own", [9] = "own",
+	[6] = "stash", [11] = "own", [14] = "own",
+}
+-- arrow button (btn_details, 18 x 22) relative to its statistic's text
+local BTN_DX, BTN_DY = -23, -3
+-- the 3D / 2D PDA screen ends right of the background (x 792): hints must not go past it
+local HINT_RIGHT = 790
+local OPEN_COLOR = GetARGB(255, 255, 175, 70)   -- arrow of the open list
+local function stat_caption_id(i)
+	if i == 18 then return "pda_stat_money" end
+	return "pda_stat_" .. (i + 1)
+end
+
+local function call(mod, fname, ...)
+	local m = _G[mod]
+	local f = m and m[fname]
+	if type(f) == "function" then
+		return f(...)
+	end
+	return nil
+end
+
+-- "module.function" string from system.ltx -> function
+local function resolve_functor(s)
+	if type(s) ~= "string" then return nil end
+	local mod, fname = s:match("^([%w_]+)%.([%w_]+)$")
+	local m = mod and _G[mod]
+	local f = m and m[fname]
+	return type(f) == "function" and f or nil
+end
+
+-- detailed lists: kind (socpda_core.get_rows), statistic its arrow button sits at, caption, text when empty
+local DETAIL = {
+	mon   = { stat = 3,  caption = "st_socpda_detail_mon",   empty = "st_socpda_no_kills" },
+	npc   = { stat = 4,  caption = "st_socpda_detail_npc",   empty = "st_socpda_no_kills" },
+	task  = { stat = 2,  caption = "st_socpda_detail_task",  empty = "st_socpda_no_tasks" },
+	lvl   = { stat = 12, caption = "st_socpda_detail_lvl",   empty = "st_socpda_no_levels" },
+	pda   = { stat = 8,  caption = "st_socpda_detail_pda",   empty = "st_socpda_no_data" },
+	box   = { stat = 5,  caption = "st_socpda_detail_box",   empty = "st_socpda_no_data" },
+	art   = { stat = 10, caption = "st_socpda_detail_art",   empty = "st_socpda_no_data" },
+	stash = { stat = 6,  caption = "st_socpda_detail_stash", empty = "st_socpda_no_data" },
+	dress = { stat = 14, caption = "st_socpda_detail_dress", empty = "st_socpda_no_data" },
+	heli  = { stat = 9,  caption = "st_socpda_detail_heli",  empty = "st_socpda_no_data" },
+	wnd   = { stat = 11, caption = "st_socpda_detail_wnd",   empty = "st_socpda_no_data" },
+	surr  = { stat = 13, caption = "st_socpda_detail_surr",  empty = "st_socpda_no_data" },
+	time  = { stat = 0,  caption = "st_socpda_detail_time",  empty = "st_socpda_no_data" },
+	storms = { stat = 1, caption = "st_socpda_detail_storms", empty = "st_socpda_no_data" },
+	deaths = { stat = "deaths", caption = "st_socpda_detail_deaths", empty = "st_socpda_no_data" },
+	money = { stat = 18, caption = "st_socpda_detail_money", empty = "st_socpda_no_data" },
+	rev   = { stat = "rev", caption = "st_socpda_detail_rev", empty = "st_socpda_no_data" },
+}
+local DETAIL_ORDER = { "mon", "npc", "task", "lvl", "pda", "box", "art", "stash", "dress", "heli", "wnd",
+	"surr", "time", "storms", "deaths", "money", "rev" }
+
+local SINGLETON = nil
+
+------------------------------------------------------------------------------------------------------------------
+class "socpda_stats_tab" (CUIScriptWnd)
+
+function socpda_stats_tab:__init() super()
+	self.next_refresh = 0
+	self.detail = nil
+	self.groups = {}       -- faction -> header row widgets (kept, reused)
+	self.group_open = {}   -- faction -> true while its ranks are shown
+	self.group_toggle = nil
+	self:InitControls()
+	self:InitCallbacks()
+end
+
+function socpda_stats_tab:__finalize()
+end
+
+function socpda_stats_tab:InitControls()
+	local xml = CScriptXmlInit()
+	xml:ParseFile(XML_FILE)
+	self.xml = xml
+
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	xml:InitFrame("background", self)
+	xml:InitFrame("down_background", self)
+
+	-- statistics
+	self.cap, self.val = {}, {}
+	for _, i in ipairs(UPPER) do
+		if type(i) == "number" then
+			local cap = xml:InitTextWnd("stat_caption", self)
+			cap:SetTextST(stat_caption_id(i))
+			cap:AdjustWidthToText()
+			self.cap[i] = cap
+			self.val[i] = xml:InitTextWnd("stat_value", self)
+		end
+	end
+	self.cap_deaths = xml:InitTextWnd("stat_caption", self)
+	self.val_deaths = xml:InitTextWnd("stat_value", self)
+	self.cap_deaths:SetTextST("st_socpda_deaths")
+	self.cap_deaths:AdjustWidthToText()
+	self.cap_rev = xml:InitTextWnd("stat_caption", self)
+	self.val_rev = xml:InitTextWnd("stat_value", self)
+	self.cap_rev:SetTextST("st_socpda_revived")
+	self.cap_rev:AdjustWidthToText()
+	self.rev_shown = false
+	self.deaths_shown = false
+	self.imm = false          -- immersive layout in use
+	self.no_ach = false       -- achievements panel and counter hidden (immersive mode, MCM)
+	self.layout_key = nil     -- layout the widgets are placed for (LayoutStats)
+	self.pos = {}             -- stat index -> { x, y } of its caption, nil = hidden
+
+	-- details buttons (left of the captions of the statistics that have a detail list; placed by LayoutStats)
+	self.btn_det = {}
+	for i = 1, #DETAIL_ORDER do
+		local kind = DETAIL_ORDER[i]
+		local btn = xml:Init3tButton("btn_details", self)
+		self:Register(btn, "socpda_btn_" .. kind)
+		self.btn_det[kind] = btn
+	end
+	-- colored arrow over the button of the open list (a 3t button's own texture can't be tinted from script:
+	-- CUIStatic::SetTextureColor doesn't reach CUI3tButton's state textures). Disabled, so clicks go to the button.
+	self.btn_open = xml:InitStatic("btn_details_open", self)
+	self.btn_open:SetTextureColor(OPEN_COLOR)
+	self.btn_open:Enable(false)
+	self.btn_open:Show(false)
+
+	-- achievements
+	self.ach_bg = xml:InitFrame("achievements_background", self)
+	self.ach_caption = xml:InitTextWnd("achievements_caption", self)
+	self.ach_line = xml:InitFrameLine("achievements_line", self)
+	self.ach_list = xml:InitScrollView("achievements_wnd", self)
+	self.ach = {}
+	local sec = "achievements"
+	local n = ini_sys:section_exist(sec) and ini_sys:line_count(sec) or 0
+	for i = 0, n - 1 do
+		local _, id = ini_sys:r_line(sec, i, "", "")
+		if id and ini_sys:section_exist(id) then
+			local item = xml:InitStatic("achievements_itm", nil)
+			item:SetAutoDelete(false)
+			local icon = xml:InitStatic("achievements_itm:icon", item)
+			local name = xml:InitTextWnd("achievements_itm:name", item)
+			local descr = xml:InitTextWnd("achievements_itm:descr", item)
+			local tex = ini_sys:r_string_ex(id, "icon")
+			if tex and tex ~= "" then icon:InitTexture(tex) end
+			name:SetTextST(ini_sys:r_string_ex(id, "name") or id)
+			descr:SetTextST(ini_sys:r_string_ex(id, "desc") or "")
+			self.ach[#self.ach+1] = {
+				item = item,
+				functor = resolve_functor(ini_sys:r_string_ex(id, "functor")),
+				functor_name = ini_sys:r_string_ex(id, "functor"),
+				hint = ini_sys:r_string_ex(id, "hint"),
+				repeatable = ini_sys:r_bool_ex(id, "repeatable", false),
+				shown = false,
+			}
+		end
+	end
+
+	-- stalker rankings
+	self.coc_bg = xml:InitFrame("coc_ranking_background", self)
+	self.coc_line = xml:InitFrameLine("coc_ranking_line", self)
+	self.coc_list = xml:InitScrollView("coc_ranking_wnd", self)
+	self.coc_actor_list = xml:InitScrollView("coc_ranking_wnd_actor", self)
+	self.coc = {}
+	local size = tonumber(call("pda", "get_rankings_array_size")) or 50
+	self.coc_size = size
+	for i = 1, size + 1 do
+		self.coc[i] = self:CreateRankingItem()
+	end
+	self.coc_actor_list:AddWindow(self.coc[size + 1].item, false)
+	-- the rankings panel moves in immersive mode: remember where the XML put its parts (numbers only)
+	self.rank_wnds = { self.coc_bg, self.coc_line, self.coc_list, self.coc_actor_list }
+	self.rank_pos = {}
+	for i = 1, #self.rank_wnds do
+		local p = self.rank_wnds[i]:GetWndPos()
+		self.rank_pos[i] = { p and p.x or 0, p and p.y or 0 }
+	end
+
+	-- detailed kill list
+	self.det_bg = xml:InitFrame("detail_background", self)
+	self.det_back = xml:Init3tButton("detail_back", self)
+	self:Register(self.det_back, "socpda_btn_back")
+	self.det_caption = xml:InitTextWnd("detail_caption", self)
+	self.det_line = xml:InitFrameLine("detail_line", self)
+	self.det_list = xml:InitScrollView("detail_list", self)
+	self:ShowDetailWidgets(false)
+
+	-- hover hint (last, so it is drawn on top)
+	self.hint = utils_ui.UIHint(self)
+end
+
+function socpda_stats_tab:CreateRankingItem()
+	local xml = self.xml
+	local item = xml:InitStatic("coc_ranking_itm", nil)
+	item:SetAutoDelete(false)
+	local t = {
+		item = item,
+		icon = xml:InitStatic("coc_ranking_itm:icon", item),
+		name = xml:InitTextWnd("coc_ranking_itm:name", item),
+		descr = xml:InitTextWnd("coc_ranking_itm:descr", item),
+		base_h = item:GetHeight(),
+		in_list = false,
+		hint = "",
+		last_name = nil,
+	}
+	return t
+end
+
+function socpda_stats_tab:InitCallbacks()
+	for i = 1, #DETAIL_ORDER do
+		local kind = DETAIL_ORDER[i]
+		self:AddCallback("socpda_btn_" .. kind, ui_events.BUTTON_CLICKED, function() self:OpenDetail(kind) end, self)
+	end
+	self:AddCallback("socpda_btn_back", ui_events.BUTTON_CLICKED, self.OnDetailsBack, self)
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Refresh
+------------------------------------------------------------------------------------------------------------------
+-- Place a caption and value, or hide both when the statistic has no position.
+local function place_stat(cap, val, p)
+	cap:Show(p ~= nil)
+	val:Show(p ~= nil)
+	if p then
+		cap:SetWndPos(vector2():set(p[1], p[2]))
+		val:SetWndPos(vector2():set(p[1] + cap:GetWidth() + 5, p[2]))
+	end
+end
+
+-- Places statistics, arrow buttons and the lower panels for the normal or the immersive layout.
+-- rev: Revival System installed; no_ach: achievements hidden (immersive mode, MCM)
+function socpda_stats_tab:LayoutStats(show_deaths, imm, rev, no_ach)
+	local pos = {}
+	show_deaths = show_deaths and not imm
+	rev = imm and rev or false
+	local n = 0
+	for j = 1, #UPPER do
+		local i = UPPER[j]
+		if i == "deaths" and not show_deaths then
+			-- Keep the normal-mode grid positions when the Deaths cell is hidden.
+			if not imm then n = n + 1 end
+		elseif not (imm and IMM_HIDDEN[i]) then
+			pos[i] = cell(n % 4, floor(n / 4))
+			n = n + 1
+		end
+	end
+	if rev then pos.rev = cell(n % 4, floor(n / 4)) end
+	self.pos = pos
+	for i, cap in pairs(self.cap) do
+		place_stat(cap, self.val[i], pos[i])
+	end
+	for kind, btn in pairs(self.btn_det) do
+		local p = pos[DETAIL[kind].stat]
+		btn:Show(p ~= nil)
+		if p then
+			btn:SetWndPos(vector2():set(p[1] + BTN_DX, p[2] + BTN_DY))
+		end
+	end
+	place_stat(self.cap_deaths, self.val_deaths, pos.deaths)
+	place_stat(self.cap_rev, self.val_rev, pos.rev)
+	self.deaths_shown = show_deaths
+	self.rev_shown = rev
+	self.imm = imm
+	self.no_ach = no_ach
+	self.rank_dx = nil   -- placed again by ShowDetailWidgets
+	self:ShowDetailWidgets(self.detail ~= nil)
+end
+
+function socpda_stats_tab:RefreshStats()
+	local show_deaths = socpda_core.opt("show_deaths") and true or false
+	local imm = socpda_core.is_immersive()
+	-- Revival System (optional): its totals of this save, nil when it isn't installed
+	local revs = imm and socpda_core.revival_totals() or nil
+	self.revs = revs
+	local no_ach = imm and not socpda_core.opt("imm_achievements")
+	local key = (show_deaths and "d" or "-") .. (imm and "i" or "-") .. (revs and "r" or "-") .. (no_ach and "a" or "-")
+	if key ~= self.layout_key then
+		self.layout_key = key
+		self:LayoutStats(show_deaths, imm, revs ~= nil, no_ach)
+		if self.detail then
+			if self.pos[DETAIL[self.detail].stat] then
+				self.det_sig = nil   -- the list may have other rows in this mode
+				self:MarkOpenButton(self.detail)
+			else
+				self:CloseDetail()
+			end
+		end
+	end
+	local get_stat = pda and pda.get_stat
+	for i, value in pairs(self.val) do
+		if self.pos[i] then
+			local s
+			if i == DETAIL.art.stat then
+				s = socpda_core.artefacts_since_install()
+			elseif i == DETAIL.storms.stat then
+				s = socpda_core.storms_survived()
+			elseif imm and (i == 3 or i == 4) then
+				s = socpda_core.confirmed_kills(i == 3 and "mon" or "npc")
+			end
+			if s == nil then
+				s = type(get_stat) == "function" and get_stat(i) or ""
+			end
+			value:SetText(tostring(s or ""))
+		end
+	end
+	if self.deaths_shown then
+		self.val_deaths:SetText(tostring(socpda_core.get_deaths()))
+	end
+	if revs then
+		self.val_rev:SetText(tostring(tonumber(revs.total) or 0))
+	end
+	if self.detail then
+		self:FillDetail()
+	end
+end
+
+function socpda_stats_tab:RefreshAchievements()
+	if self.no_ach then return end   -- hidden (immersive mode, MCM)
+	self.ach_caption:SetText(game.translate_string("pda_stat_17") .. " " .. tostring(call("pda", "get_stat", 16) or ""))
+	local changed = false
+	for i = 1, #self.ach do
+		local a = self.ach[i]
+		if not (a.shown and not a.repeatable) then
+			local ok = false
+			if a.functor then
+				ok = a.functor() and true or false
+			end
+			if ok ~= a.shown then
+				a.shown = ok
+				changed = true
+			end
+		end
+	end
+	if changed or not self.ach_built then
+		self.ach_list:Clear()
+		for i = 1, #self.ach do
+			if self.ach[i].shown then
+				self.ach_list:AddWindow(self.ach[i].item, false)
+			end
+		end
+		self.ach_built = true
+	end
+end
+
+function socpda_stats_tab:SetRankingItem(t, index)
+	local name = call("pda", "coc_rankings_set_name", index) or ""
+	if name == t.last_name then return end
+	t.last_name = name
+	t.name:SetText(name)
+	t.descr:SetText(call("pda", "coc_rankings_set_description", index) or "")
+	t.descr:AdjustHeightToText()
+	local h = t.descr:GetHeight() + 30
+	if h < t.base_h then h = t.base_h end
+	local resized = h ~= t.item:GetHeight()
+	if resized then
+		t.item:SetWndSize(vector2():set(t.item:GetWidth(), h))
+	end
+	local icon = call("pda", "coc_rankings_set_icon", index)
+	if icon and icon ~= "" then t.icon:InitTexture(icon) end
+	t.hint = call("pda", "coc_rankings_set_hint", index) or ""
+	return resized
+end
+
+function socpda_stats_tab:RefreshRankings()
+	local can_show = pda and pda.coc_rankings_can_show
+	if type(can_show) ~= "function" then return end
+	local rebuild = false
+	for i = 1, self.coc_size do
+		local t = self.coc[i]
+		local show = can_show(i) and true or false
+		if show and self:SetRankingItem(t, i) and t.in_list then
+			rebuild = true   -- the list must place the items again after a height change
+		end
+		if show ~= t.in_list then
+			t.in_list = show
+			rebuild = true
+		end
+	end
+	if rebuild then
+		self.coc_list:Clear()
+		for i = 1, self.coc_size do
+			if self.coc[i].in_list then
+				self.coc_list:AddWindow(self.coc[i].item, false)
+			end
+		end
+	end
+	-- actor's own place, below the list
+	local a = self.coc[self.coc_size + 1]
+	local show = can_show(self.coc_size + 1) and true or false
+	if show then
+		self:SetRankingItem(a, self.coc_size + 1)
+	end
+	a.item:Show(show)
+end
+
+function socpda_stats_tab:RefreshAll()
+	self:RefreshStats()
+	if not self.detail then
+		self:RefreshAchievements()
+	end
+	self:RefreshRankings()
+	self.next_refresh = time_global() + REFRESH_MS
+end
+
+-- called by our pda.set_active_subdialog wrapper right before the engine shows the tab
+function socpda_stats_tab:OnOpen()
+	if self.detail then
+		self:CloseDetail()
+	end
+	-- rankings are recalculated each time the PDA opens: force the texts to be set again
+	for i = 1, #self.coc do
+		self.coc[i].last_name = nil
+	end
+	self.hint:Update()
+	self:RefreshAll()
+end
+
+-- a save was loaded: achievements and rankings belong to another game now
+function socpda_stats_tab:ResetSession()
+	for i = 1, #self.ach do
+		self.ach[i].shown = false
+	end
+	self.ach_built = false
+	for i = 1, #self.coc do
+		self.coc[i].last_name = nil
+	end
+	if self.detail then
+		self:CloseDetail()
+	end
+end
+
+function socpda_stats_tab:Update()
+	CUIScriptWnd.Update(self)
+	-- faction row clicked: rebuilt here, not inside the click (the list must not change during its own event)
+	if self.group_toggle then
+		local comm = self.group_toggle
+		self.group_toggle = nil
+		self.group_open[comm] = not self.group_open[comm] or nil
+		if self.detail then
+			self.det_sig = nil
+			self:FillDetail()
+		end
+	end
+	if time_global() >= self.next_refresh then
+		self:RefreshAll()
+	end
+	self:UpdateHint()
+end
+
+-- "Time in the Zone" style duration (same units as pda.get_time_elapsed)
+local function fmt_duration(sec)
+	if sec < 3600 then
+		return string.format("%d %s", sec / 60, game.translate_string("ui_st_mins"))
+	elseif sec < 86400 then
+		return string.format("%d %s", sec / 3600, game.translate_string("ui_st_hours"))
+	end
+	return string.format("%d %s", sec / 86400, game.translate_string("ui_st_days"))
+end
+
+-- hint of the death counter: only when the mod was installed mid-game and we know when
+local function deaths_hint()
+	local t = socpda_core.get_install_time()
+	if not (t and t >= 60) then return nil end
+	return string.format(game.translate_string("st_socpda_deaths_hint"), fmt_duration(t))
+end
+
+-- immersive mode: shown statistic with a source hint under the cursor (caption or value) -> true and its index
+-- in self.hint_stat
+function socpda_stats_tab:StatUnderCursor()
+	for i in pairs(STAT_SOURCE) do
+		if self.pos[i] and (self.cap[i]:IsCursorOverWindow() or self.val[i]:IsCursorOverWindow()) then
+			self.hint_stat = i
+			return true
+		end
+	end
+	return false
+end
+
+function socpda_stats_tab:UpdateHint()
+	local txt = nil
+	if self.deaths_shown and (self.cap_deaths:IsCursorOverWindow() or self.val_deaths:IsCursorOverWindow()) then
+		txt = deaths_hint()
+	elseif self.rev_shown and self.revs and (self.cap_rev:IsCursorOverWindow() or self.val_rev:IsCursorOverWindow()) then
+		local r = self.revs
+		txt = string.format(game.translate_string("st_socpda_revived_hint"), tonumber(r.base) or 0,
+			tonumber(r.safe) or 0, tonumber(r.spot) or 0)
+	elseif self.imm and self:StatUnderCursor() then
+		txt = game.translate_string("st_socpda_src_" .. STAT_SOURCE[self.hint_stat])
+	else
+		if not (self.detail or self.no_ach) and self.ach_list:IsCursorOverWindow() then
+			for i = 1, #self.ach do
+				local a = self.ach[i]
+				if a.shown and a.item:IsCursorOverWindow() then
+					txt = a.hint and game.translate_string(a.hint) or nil
+					break
+				end
+			end
+		elseif self.coc_list:IsCursorOverWindow() then
+			for i = 1, self.coc_size do
+				local t = self.coc[i]
+				if t.in_list and t.item:IsCursorOverWindow() then
+					txt = t.hint
+					break
+				end
+			end
+		end
+	end
+	self.hint:Update(txt)
+	-- utils_ui.UIHint keeps the box inside 1024 x 768, but the PDA screen ends at x ~790: open it left of the cursor
+	local dlg = txt and self.hint.dialog
+	if dlg and dlg:IsShown() then
+		local pos = dlg:GetWndPos()
+		local w = dlg:GetWidth()
+		if pos and pos.x + w > HINT_RIGHT then
+			local x = HINT_RIGHT - w
+			local c = GetCursorPosition and GetCursorPosition()
+			if c and c.x - w >= 0 then x = c.x - w end
+			dlg:SetWndPos(vector2():set(x, pos.y))
+		end
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Detailed kill lists
+------------------------------------------------------------------------------------------------------------------
+function socpda_stats_tab:ShowDetailWidgets(on)
+	self.det_bg:Show(on)
+	self.det_back:Show(on)
+	self.det_caption:Show(on)
+	self.det_line:Show(on)
+	self.det_list:Show(on)
+	local show_achievements = not (on or self.no_ach)
+	self.ach_bg:Show(show_achievements)
+	self.ach_caption:Show(show_achievements)
+	self.ach_line:Show(show_achievements)
+	self.ach_list:Show(show_achievements)
+	-- rankings stay on the right; without the achievements panel they sit in the middle while no list is open
+	local dx = (self.no_ach and not on) and RANK_DX or 0
+	if dx ~= self.rank_dx then
+		self.rank_dx = dx
+		for i = 1, #self.rank_wnds do
+			local p = self.rank_pos[i]
+			self.rank_wnds[i]:SetWndPos(vector2():set(p[1] + dx, p[2]))
+		end
+	end
+end
+
+function socpda_stats_tab:AddDetailRow(text, value)
+	local xml = self.xml
+	local row = xml:InitStatic("detail_row", nil)
+	local name = xml:InitTextWnd("detail_row:name", row)
+	local cnt = xml:InitTextWnd("detail_row:count", row)
+	name:SetText(text)
+	cnt:SetText(value)
+	self.det_list:AddWindow(row, true)
+end
+
+-- header row of one faction, created once per faction and reused (its button is registered only once)
+function socpda_stats_tab:GetGroupRow(comm)
+	local g = self.groups[comm]
+	if g then return g end
+	local xml = self.xml
+	local row = xml:InitStatic("detail_group", nil)
+	row:SetAutoDelete(false)
+	g = {
+		row = row,
+		cnt = xml:InitTextWnd("detail_group:count", row),
+		btn = xml:Init3tButton("detail_group:btn", row), -- last child: gets the click first
+	}
+	local name = "socpda_fac_" .. comm
+	self:Register(g.btn, name)
+	self:AddCallback(name, ui_events.BUTTON_CLICKED, function() self.group_toggle = comm end, self)
+	self.groups[comm] = g
+	return g
+end
+
+function socpda_stats_tab:AddRankRow(text, count)
+	local xml = self.xml
+	local row = xml:InitStatic("detail_rank", nil)
+	local name = xml:InitTextWnd("detail_rank:name", row)
+	local cnt = xml:InitTextWnd("detail_rank:count", row)
+	name:SetText(text)
+	cnt:SetText(tostring(count))
+	self.det_list:AddWindow(row, true)
+end
+
+function socpda_stats_tab:AddSummaryRow(text, value)
+	local xml = self.xml
+	local row = xml:InitStatic("detail_sum", nil)
+	local name = xml:InitTextWnd("detail_sum:name", row)
+	local cnt = xml:InitTextWnd("detail_sum:count", row)
+	name:SetText(text)
+	cnt:SetText(value)
+	self.det_list:AddWindow(row, true)
+end
+
+function socpda_stats_tab:AddSectionRow(text)
+	local xml = self.xml
+	local row = xml:InitStatic("detail_section", nil)
+	local name = xml:InitTextWnd("detail_section:name", row)
+	xml:InitFrameLine("detail_section:line", row)
+	name:SetText(text)
+	self.det_list:AddWindow(row, true)
+end
+
+function socpda_stats_tab:FillDetail()
+	local kind = self.detail
+	local d = DETAIL[kind]
+	if not d then return end
+	local rows = socpda_core.get_rows(kind)
+	-- skip the rebuild when nothing changed since the last fill (a toggle clears det_sig)
+	local parts = { kind }
+	for i = 1, #rows do
+		local row = rows[i]
+		parts[#parts+1] = row.text
+		parts[#parts+1] = row.value or tostring(row.count or "")
+		if row.ranks then
+			for j = 1, #row.ranks do
+				parts[#parts+1] = row.ranks[j].text
+				parts[#parts+1] = tostring(row.ranks[j].count)
+			end
+		end
+	end
+	local sig = table.concat(parts, "\0")
+	if sig == self.det_sig then return end
+	self.det_sig = sig
+
+	self.det_list:Clear()
+	local has_data = false
+	for i = 1, #rows do
+		local r = rows[i]
+		if r.summary then
+			self:AddSummaryRow(r.text, r.value or tostring(r.count))
+		elseif r.section then
+			self:AddSectionRow(r.text)
+		elseif r.ranks then
+			has_data = true
+			local g = self:GetGroupRow(r.comm)
+			local open = self.group_open[r.comm]
+			g.btn:TextControl():SetText((open and "- " or "+ ") .. r.text)
+			g.cnt:SetText(tostring(r.count))
+			self.det_list:AddWindow(g.row, false)
+			if open then
+				for j = 1, #r.ranks do
+					self:AddRankRow(r.ranks[j].text, r.ranks[j].count)
+				end
+			end
+		else
+			has_data = true
+			self:AddDetailRow(r.text, r.value or tostring(r.count))
+		end
+	end
+	if not has_data then
+		local empty = self.xml:InitTextWnd("detail_empty", nil)
+		empty:SetTextST(d.empty)
+		self.det_list:AddWindow(empty, true)
+	end
+end
+
+function socpda_stats_tab:OpenDetail(kind)
+	if self.detail == kind then
+		self:CloseDetail()
+		return
+	end
+	self.detail = kind
+	self.det_sig = nil
+	self.group_open = {}
+	self.group_toggle = nil
+	self.det_caption:SetTextST(DETAIL[kind].caption)
+	self.hint:Update()
+	self:ShowDetailWidgets(true)
+	self:MarkOpenButton(kind)
+	self:FillDetail()
+end
+
+function socpda_stats_tab:MarkOpenButton(kind)
+	local btn = kind and self.btn_det[kind]
+	if btn then
+		self.btn_open:SetWndPos(btn:GetWndPos())
+	end
+	self.btn_open:Show(btn and true or false)
+end
+
+function socpda_stats_tab:CloseDetail()
+	self.detail = nil
+	self.det_sig = nil
+	self.det_list:Clear()
+	self:ShowDetailWidgets(false)
+	self:MarkOpenButton(nil)
+	self:RefreshAchievements()
+end
+
+function socpda_stats_tab:OnDetailsBack()
+	if self.detail then
+		self:CloseDetail()
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+function get_ui()
+	SINGLETON = SINGLETON or socpda_stats_tab()
+	return SINGLETON
+end
+
+-- The engine keeps its own ranking window alive while ours is shown: the HUD updates it every 3 s
+-- (CUIMainIngameWnd::UpdateMainIndicators -> CUIPdaWnd::UpdateRankingWnd) and CUIPdaWnd::DrawHint draws ITS
+-- achievement / ranking hints whenever the active section is "eptRanking", over our window. Its items sit exactly
+-- under ours (same layout), so we park the hidden engine window off screen while our tab is used and put it back
+-- when the engine tab is used again. The window is fetched fresh each time (pda:GetActiveDialog() returns it
+-- inside SetActiveSubdialog, before our window replaces it); nothing is stored but numbers.
+local PARK_X, PARK_Y = -10000, -10000
+local engine_pos = nil   -- { x, y } of the engine window before it was parked
+local park_warned = false
+
+local function engine_ranking_wnd()
+	local pm = ActorMenu and ActorMenu.get_pda_menu and ActorMenu.get_pda_menu()
+	if not (pm and pm.GetActiveDialog) then
+		if not park_warned then
+			park_warned = true
+			printf("%s CUIPdaWnd:GetActiveDialog not available: engine hints may show over the Statistics tab", TAG)
+		end
+		return nil
+	end
+	return pm:GetActiveDialog()
+end
+
+local function park_engine_wnd(park)
+	local wnd = engine_ranking_wnd()
+	if not wnd then return end
+	local pos = wnd:GetWndPos()
+	if not pos then return end
+	local parked = pos.x == PARK_X and pos.y == PARK_Y
+	if park and not parked then
+		engine_pos = { pos.x, pos.y }
+		wnd:SetWndPos(vector2():set(PARK_X, PARK_Y))
+	elseif not park and parked then
+		local p = engine_pos or { 0, 0 }
+		wnd:SetWndPos(vector2():set(p[1], p[2]))
+	end
+end
+
+local patched = false
+
+local function install_patch()
+	if patched then return end
+	if not (pda and type(pda.set_active_subdialog) == "function") then
+		printf("%s pda.set_active_subdialog not found: the Statistics tab is not replaced", TAG)
+		return
+	end
+	local orig = pda.set_active_subdialog
+	pda.set_active_subdialog = function(section, ...)
+		if section ~= "eptRanking" then
+			return orig(section, ...)
+		end
+		local ret = orig(section, ...)
+		if ret ~= nil or not socpda_core.opt("stats_tab") then
+			if ret == nil then
+				park_engine_wnd(false)   -- the engine tab is shown: bring it back
+			end
+			return ret
+		end
+		park_engine_wnd(true)
+		local ui = get_ui()
+		ui:OnOpen()
+		return ui
+	end
+	patched = true
+end
+
+local function actor_on_first_update()
+	if SINGLETON then
+		SINGLETON:ResetSession()
+	end
+end
+
+function on_game_start()
+	local fatal_error = zzzzzzzzzz_pda_fatal_error_monkeypatch
+	if fatal_error and type(fatal_error.create_overrides_fatal_error_v1) == "function" then
+		-- Fatal Error installs on_game_load and handles eptRanking without forwarding it.
+		RegisterScriptCallback("actor_on_first_update", install_patch)
+	else
+		install_patch()
+	end
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+end

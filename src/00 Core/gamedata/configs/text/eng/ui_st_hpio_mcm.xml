@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
 	<string id="ui_mcm_menu_hpio">
-		<text>HD PDA Icons Overhaul</text>
+		<text>PDA Expanded</text>
 	</string>
 	<string id="ui_mcm_hpio_title">
-		<text>HD PDA Icons Overhaul by Expand</text>
+		<text>PDA Expanded by Expand</text>
 	</string>
 	<string id="ui_mcm_hpio_portrait_scale">
 		<text>Message portrait size</text>
@@ -65,5 +65,11 @@
 	</string>
 	<string id="ui_mcm_hpio_crosshair_opacity_desc">
 		<text>How solid the crosshair is. Higher is easier to see and covers more of the face.</text>
+	</string>
+	<string id="ui_mcm_hpio_map_zoom">
+		<text>Map zoom</text>
+	</string>
+	<string id="ui_mcm_hpio_map_zoom_desc">
+		<text>How close you can zoom the PDA map: higher = closer. The unmodded game uses 6. Applies after a game restart.</text>
 	</string>
 </string_table>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_expand_fe_pda_hp_ipaq_h1930">
+		<text>HP iPAQ h1930</text>
+	</string>
+	<string id="st_expand_fe_pda_dell_axim_x51v">
+		<text>Dell Axim X51v</text>
+	</string>
+	<string id="st_expand_fe_pda_juniper_archer">
+		<text>Juniper Archer Field PC</text>
+	</string>
+</string_table>

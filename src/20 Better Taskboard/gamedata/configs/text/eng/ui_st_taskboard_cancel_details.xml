@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- PDA Expanded 2.0.0 by Expand: Better Taskboard, cancel details -->
+<string_table>
+	<string id="st_tcd_name">
+		<text>Name:</text>
+	</string>
+	<string id="st_tcd_faction">
+		<text>Faction:</text>
+	</string>
+	<string id="st_tcd_location">
+		<text>Location:</text>
+	</string>
+	<string id="st_tcd_item">
+		<text>Item:</text>
+	</string>
+	<string id="st_tcd_in_inventory">
+		<text>In inventory:</text>
+	</string>
+</string_table>

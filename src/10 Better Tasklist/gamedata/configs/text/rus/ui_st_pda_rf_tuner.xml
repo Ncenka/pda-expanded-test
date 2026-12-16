@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_prt_title"><text>RF-приёмник PDA</text></string>
+	<string id="st_prt_off"><text>ВЫКЛ</text></string>
+	<string id="st_prt_status_off"><text>Приёмник выключен. Выберите частоту, чтобы включить</text></string>
+	<string id="st_prt_status_pda"><text>Приём через PDA</text></string>
+	<string id="st_prt_status_device"><text>Приём через RF-ресивер</text></string>
+	<string id="st_prt_status_no_power"><text>Нет заряженного PDA, приёмник не работает</text></string>
+	<string id="st_prt_btn_off"><text>Выкл.</text></string>
+	<string id="st_prt_tune"><text>Настройка частоты</text></string>
+	<string id="st_prt_package"><text>Посылка</text></string>
+	<string id="st_prt_fate_task"><text>Радиомолчание</text></string>
+	<string id="st_prt_bookmarks"><text>Закладки</text></string>
+	<string id="st_prt_no_bookmarks"><text>Закладок нет. Здесь появляются частоты RF-посылок, взятых заданий «Радиомолчание» и установленных сканеров артефактов.</text></string>
+	<string id="pda_btn_rf_tuner"><text>RF-приёмник</text></string>
+</string_table>

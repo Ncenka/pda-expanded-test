@@ -1,0 +1,1786 @@
+--[[
+==============================================
+-- PDA Expanded 2.0.0 by Expand: Better Tasklist (based on PDA My Tasks2)
+--
+-- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
+-- of the native "Missions list" button.
+-- Tasks: the list of taken (in progress) tasks.
+-- Data source: task_manager.get_task_manager().task_info (task_objects.CGeneralTask),
+-- filtered by db.actor:get_task(id, true) so only tasks in progress are shown.
+-- Map: the native map window (CUITaskWnd), its task list is hidden by modxml_pda_map_tasks.script.
+--
+-- Both are shown through a wrapper of pda.set_active_subdialog: for eptTasks it returns the
+-- tasks window, or nil so the PDA shows the native map window. The toggle button is a Lua window:
+-- one copy is a part of the tasks window, the other one is attached to the native map window.
+==============================================
+--]]
+
+local tab_id = "eptTasks"
+
+-- Selected sub tab: "tasks" or "map". Kept while the game runs, the map tab opens by default.
+local subtab = "map"
+
+-- Debug output to console / log (MCM "Verbose log", off by default), errors are always printed.
+-- rawget: never auto-load MCM from here, loading it too early during startup crashes the game.
+local function debug_enabled()
+	local mcm = rawget(_G, "ui_mcm")
+	if not mcm then
+		return false
+	end
+	local ok, v = pcall(mcm.get, "pda_map_tasks/debug_log")
+	return ok and v == true
+end
+
+local function log(fmt, ...)
+	if debug_enabled() then
+		printf("[Better Tasklist] " .. fmt, ...)
+	end
+end
+
+local function log_error(fmt, ...)
+	printf("![Better Tasklist] " .. fmt, ...)
+end
+
+local xml = CScriptXmlInit()
+xml:ParseFile("pda_map_tasks.xml")
+log("pda_map_tasks.xml parsed")
+
+-- These constants need to reflect the XML setup
+local row_width = 572
+local cat_row_width = 176
+local cat_row_height = 27
+local cat_btn_height = 25
+local cat_text_x = 8			-- label offset without an icon
+local cat_icon_x = 4
+local cat_icon_gap = 5			-- between the icon and the label
+local row_top = 35
+local row_padding_bottom = 10
+local row_margin_bottom = 5
+local giver_icon_height = 64
+local task_icon_height = 47
+local button_height = 27
+local button_gap = 5
+local column_gap = 5
+
+local tr = game.translate_string
+
+-- Tasks that must not be turned in remotely (from Fair Autocomplete Tasks Enhanced)
+local turn_in_blacklist = {
+	["task_fanat_training_1"] = true,
+	["task_fanat_training_2"] = true,
+	["task_fanat_training_3"] = true,
+	["devushka_1_give"] = true,
+	["devushka_3_give"] = true,
+	["devushka_4_give"] = true,
+	["devushka_5_give"] = true,
+	["devushka_help_1_give"] = true,
+	["devushka_help_2_give"] = true,
+	["hide_from_surge"] = true,
+	["hide_from_psi_storm"] = true,
+	["yan_stalker_sakharov_psi_helmet_upgrade"] = true,
+	["turn_off_brain_machine"] = true,
+	["turn_off_brain_scorcher"] = true,
+	["barrier_defense_monolith"] = true,
+	["barrier_defense_zombie"] = true,
+	["mar_base_owl_stalker_trader_task_1"] = true,
+	["mar_base_owl_stalker_trader_task_2"] = true,
+	-- the giver's dialog takes the item
+	["agr_u_bandit_boss_task_1"] = true,
+	["drx_sl_merc_pri_grifon_mlr_task_2"] = true,
+	["sim_default_csky_trader_task_1"] = true,
+}
+
+-- Task types that must be turned in personally:
+-- spy / hostage escort need squad cleanup when completed outside of dialog,
+-- New Tasks "Urgent Orders" reaches stage_complete as soon as the ecologists squad spawns,
+-- so turning it in remotely would skip the whole escort.
+local turn_in_excluded_functors = {
+	["spy_task_target_functor"] = true,
+	["simulation_task_target"] = true,
+	["urgent_orders_target_functor"] = true,
+}
+
+local defaults = {
+	compensation_percent = 40,
+	turn_in_item_tasks = false,
+}
+
+local function get_config(key)
+	if ui_mcm then
+		local v = ui_mcm.get("pda_map_tasks/" .. key)
+		if v ~= nil then
+			return v
+		end
+	end
+	return defaults[key]
+end
+
+-- task id -> true for tasks turned in from this tab, until task_callback fires
+local turned_in_remotely = {}
+
+-- task id -> true for tasks cancelled from this tab, until task_callback fires
+local cancelled_remotely = {}
+
+-- Second click on "Abandon" within this time (ms) confirms the cancel
+local cancel_confirm_time = 3000
+
+-- Turn in / abandon (ms): "Turn in" and "Abandon" of all rows stay disabled while the engine
+-- processes a task and for turn_in_cooldown after it. A task still in progress after
+-- turn_in_timeout is given up on, so the buttons can't stay locked.
+local turn_in_cooldown = 1500
+local turn_in_timeout = 15000
+local busy_poll_interval = 250		-- check whether the processed task is done
+local spinner_interval = 120
+local spinner_frames = { "-", "\\", "|", "/" }
+
+------------------------------------------------------------------------------------------------------------------
+--							REWARD COMPENSATION
+------------------------------------------------------------------------------------------------------------------
+-- CGeneralTask:give_reward() pays the reward_money / reward_item fields of the task section
+-- through get_speaker(). With no NPC used since the game was loaded it returns nil and the
+-- reward is silently lost. For tasks turned in from the PDA it is then compensated with money:
+-- compensation_percent of (money + base cost of items).
+-- on_complete rewards (reward_random_money, reward_item, ...) don't depend on the speaker.
+local function get_lost_reward_value(id)
+	local task_ini = task_manager.task_ini
+	local money, items_cost = 0, 0
+
+	local money_cond = task_ini:r_string_to_condlist(id, "reward_money")
+	local money_str = money_cond and xr_logic.pick_section_from_condlist(db.actor, db.actor, money_cond)
+	money = tonumber(money_str) or 0
+
+	local item_cond = task_ini:r_string_to_condlist(id, "reward_item")
+	local items_str = item_cond and xr_logic.pick_section_from_condlist(db.actor, db.actor, item_cond)
+	if items_str and items_str ~= "" then
+		for _, sec in ipairs(parse_names(items_str)) do
+			if ini_sys:section_exist(sec) then
+				items_cost = items_cost + (ini_sys:r_float_ex(sec, "cost") or 0)
+			else
+				log_error("get_lost_reward_value: task %s reward item [%s] does not exist", id, sec)
+			end
+		end
+	end
+
+	return money, items_cost
+end
+
+-- Item rewards of on_complete for tasks turned in from the PDA: items are not given,
+-- compensation_percent of their base cost is paid instead (exact item, no eco multiplier).
+-- Item reward effects are swapped for these on a copy of on_complete for the callback only.
+local item_reward_replacements = {
+	["reward_item"] = "pmap_compensate_item",
+	["reward_random_item"] = "pmap_compensate_random_item",
+}
+
+local function get_item_value(section_d)
+	local section, uses = utils_item.get_defined_uses(section_d)
+	if not (section and section ~= "" and ini_sys:section_exist(section)) then
+		log_error("compensation: reward item [%s] does not exist", section_d)
+		return 0
+	end
+	local cost = ini_sys:r_float_ex(section, "cost") or 0
+	if uses then
+		local max_uses = ini_sys:r_float_ex(section, "max_uses") or uses
+		if max_uses > 0 then
+			cost = cost * uses / max_uses
+		end
+	end
+	return cost
+end
+
+local function pay_item_compensation(section_d)
+	local value = get_item_value(section_d)
+	local percent = get_config("compensation_percent")
+	local amount = math.floor(value * percent / 100)
+	log("compensation: item %s | cost=%s | %s percent -> %s", section_d, value, percent, amount)
+	if amount > 0 then
+		dialogs.relocate_money(db.actor, amount, "in")
+	end
+end
+
+local function register_compensation_effects()
+	xr_effects.pmap_compensate_item = function(actor, npc, p)
+		if p and p[1] then
+			pay_item_compensation(p[1])
+		end
+	end
+	xr_effects.pmap_compensate_random_item = function(actor, npc, p)
+		if p and #p > 0 then
+			pay_item_compensation(p[math.random(#p)])
+		end
+	end
+end
+
+-- Condlist: { {section, infop_checks, effects}, ... }, effect: {name, type, params}, type 3/4 = xr_effects call
+local function replace_item_rewards(condlist)
+	local replaced = 0
+	local new_condlist = {}
+	for i, cond in ipairs(condlist) do
+		local new_cond = {}
+		for k, v in pairs(cond) do
+			new_cond[k] = v
+		end
+		if cond[3] then
+			local new_effects = {}
+			for j, effect in ipairs(cond[3]) do
+				local repl = (effect[2] == 3 or effect[2] == 4) and item_reward_replacements[effect[1]]
+				if repl then
+					new_effects[j] = { repl, effect[2], effect[3] }
+					replaced = replaced + 1
+				else
+					new_effects[j] = effect
+				end
+			end
+			new_cond[3] = new_effects
+		end
+		new_condlist[i] = new_cond
+	end
+	return new_condlist, replaced
+end
+
+local function compensate_lost_reward(id)
+	local money, items_cost = get_lost_reward_value(id)
+	local percent = get_config("compensation_percent")
+	local amount = math.floor((money + items_cost) * percent / 100)
+	log("compensation: task %s | reward_money=%s reward_item cost=%s | %s percent -> %s", id, money, items_cost, percent, amount)
+	if amount > 0 then
+		dialogs.relocate_money(db.actor, amount, "in")
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							DATA
+------------------------------------------------------------------------------------------------------------------
+local function collect_tasks()
+	local list = {}
+	local tm = task_manager.get_task_manager()
+	if not (tm and tm.task_info and db.actor) then
+		log_error("collect_tasks: task manager or actor not ready (tm=%s, task_info=%s, actor=%s)", tm ~= nil, tm and tm.task_info ~= nil, db.actor ~= nil)
+		return list
+	end
+
+	for id, tsk in pairs(tm.task_info) do
+		local t = db.actor:get_task(id, true)
+		log("collect_tasks: %s | status=%s | in progress=%s", id, tsk.status, t ~= nil)
+		if t then
+			list[#list + 1] = {
+				id = id,
+				obj = tsk,
+				game_task = t,
+				active = db.actor:is_active_task(t) and true or false,
+				storyline = tsk.storyline and true or false,
+			}
+		end
+	end
+
+	-- Active first, then storyline, then newest
+	table.sort(list, function(a, b)
+		if a.active ~= b.active then
+			return a.active
+		end
+		if a.storyline ~= b.storyline then
+			return a.storyline
+		end
+		local ta, tb = a.obj.inited_time, b.obj.inited_time
+		if ta and tb then
+			local diff = ta:diffSec(tb)
+			if diff ~= 0 then
+				return diff > 0
+			end
+		end
+		return a.id < b.id
+	end)
+
+	return list
+end
+
+-- Same check as the "I finished the task" dialog (axr_task_manager.get_first_finished_task):
+-- the task is at its stage_complete stage, default 254
+-- Same rules as the vanilla "I want to cancel the task" dialog (axr_task_manager ongoing_tasks),
+-- without the "only at the task giver" restriction: can_cancel is not false and the task has not
+-- reached its stage_complete (default 255). Storyline tasks are never cancelled from the PDA.
+-- Task conditions are done and it waits to be turned in: same check as the vanilla
+-- "I finished the task" dialog (stage == stage_complete, default 254). Spy tasks complete
+-- one stage earlier (as in Fair Autocomplete). Remote turn in restrictions don't apply here.
+local function is_task_ready(task)
+	local obj = task.obj
+	if obj.status == "completed" or obj.status == "fail" then
+		return false
+	end
+	local task_ini = task_manager.task_ini
+	local stage_complete = task_ini:r_float_ex(task.id, "stage_complete") or 254
+	if task_ini:r_string_ex(task.id, "target_functor") == "spy_task_target_functor" then
+		stage_complete = stage_complete - 1
+	end
+	return obj.stage ~= nil and obj.stage == stage_complete
+end
+
+local function can_cancel(task)
+	local id = task.id
+	local obj = task.obj
+
+	if task.storyline then
+		return false, "storyline"
+	end
+	if obj.status == "completed" or obj.status == "fail" then
+		return false, "status_" .. tostring(obj.status)
+	end
+
+	local task_ini = task_manager.task_ini
+	if task_ini:r_bool_ex(id, "can_cancel", true) == false then
+		return false, "can_cancel=false"
+	end
+
+	local stage_complete = task_ini:r_float_ex(id, "stage_complete") or 255
+	if not (obj.stage and obj.stage < stage_complete) then
+		return false, string.format("stage %s >= %s", tostring(obj.stage), stage_complete)
+	end
+
+	return true, "ok"
+end
+
+-- on_complete effects that take items from the actor's inventory: fetch tasks, courier (delivery),
+-- measurements (the measuring device), quest items, New Tasks artefacts / stash items, storyline items.
+-- Turning such tasks in from the PDA is optional (MCM, off by default).
+local item_taking_effects = {
+	["fetch_reward_and_remove"] = true,
+	["remove_item"] = true,
+	["remove_fetch_item"] = true,
+	["remove_quest_item"] = true,
+	["remove_delivery_item"] = true,
+	["remove_artefact_item"] = true,
+	["multifetch_remove"] = true,
+	["reward_item_cost_mult_and_remove"] = true,
+	["intercept_artifact_completed"] = true,
+	["nta_stash_task_completed"] = true,
+	["recover_mutant_data_unset"] = true,
+	["ht_alife_release_object"] = true,
+}
+
+-- The same for =script(module:function:...) effects
+local item_taking_script_effects = {
+	["tasks_recover_item_on_corpse"] = "cleanup_recover_item_on_corpse",
+	["tasks_chimera_scan"] = "task_cleanup",
+}
+
+local function is_item_taking_effect(name)
+	return item_taking_effects[name]
+		-- variants from other mods: remove_*item*, *_take_* (lttz_ll_take_x8_documents, ...)
+		or (name:find("^remove_") and name:find("item"))
+		or name:find("_take_")
+end
+
+-- Condlist: { {section, infop_checks, effects}, ... }, effect: {name, type, params}, type 3/4 = xr_effects call
+local function task_takes_items(obj)
+	for _, cond in ipairs(obj.on_complete or {}) do
+		for _, effect in ipairs(cond[3] or {}) do
+			if (effect[2] == 3 or effect[2] == 4) and type(effect[1]) == "string" then
+				local name, params = effect[1], effect[3]
+				if is_item_taking_effect(name) then
+					return true, name
+				end
+				if name == "script" and params and params[2] and item_taking_script_effects[params[1]] == params[2] then
+					return true, params[1]
+				end
+			end
+		end
+	end
+	return false
+end
+
+local function can_turn_in(task)
+	local id = task.id
+	local obj = task.obj
+
+	if task.storyline then
+		return false, "storyline"
+	end
+	if turn_in_blacklist[id] then
+		return false, "blacklisted"
+	end
+	if obj.status == "completed" or obj.status == "fail" then
+		return false, "status_" .. tostring(obj.status)
+	end
+
+	local task_ini = task_manager.task_ini
+	local functor = task_ini:r_string_ex(id, "target_functor")
+	if functor and turn_in_excluded_functors[functor] then
+		return false, "excluded_functor_" .. functor
+	end
+
+	if not get_config("turn_in_item_tasks") then
+		local takes, effect = task_takes_items(obj)
+		if takes then
+			return false, "takes_items_" .. effect
+		end
+	end
+
+	local stage_complete = task_ini:r_float_ex(id, "stage_complete") or 254
+	if obj.stage ~= stage_complete then
+		return false, string.format("stage %s ~= %s", tostring(obj.stage), stage_complete)
+	end
+
+	-- Task fails on its own when the giver dies
+	local se_giver = obj.task_giver_id and alife_object(obj.task_giver_id)
+	if obj.task_giver_id and not se_giver then
+		return false, "giver_not_found"
+	end
+	if se_giver and se_giver.alive and not se_giver:alive() then
+		return false, "giver_dead"
+	end
+
+	return true, "ok"
+end
+
+local function get_level_id(se_obj)
+	return game_graph():vertex(se_obj.m_game_vertex_id):level_id()
+end
+
+local function get_giver_info(giver_id)
+	local se_obj = giver_id and alife_object(giver_id)
+	-- Traders (Sidorovich, etc.) are not stalkers, but have the same character info
+	if not (se_obj and (IsStalker(nil, se_obj:clsid()) or IsTrader(nil, se_obj:clsid()))) then
+		log("get_giver_info: giver %s has no stalker/trader server object (se_obj=%s)", giver_id, se_obj and se_obj:name())
+		return nil
+	end
+
+	local npc = level.object_by_id(giver_id)
+	local name = npc and npc:character_name() or se_obj:character_name()
+	local comm = npc and npc:character_community() or se_obj:community()
+	local icon = npc and npc:character_icon() or se_obj:character_icon()
+	icon = (icon and icon ~= "") and icon or "ui\\ui_noise"
+
+	local str = name .. "\\n" .. tr("ui_st_community") .. ": " .. tr(comm)
+	-- Trader server objects have no alive()
+	if se_obj.alive and not se_obj:alive() then
+		str = str .. "\\n%c[255,200,60,60]" .. tr("st_pmap_giver_dead")
+	end
+	return str, icon
+end
+
+local function get_target_info(target_id)
+	local se_obj = target_id and alife_object(target_id)
+	if not se_obj then
+		log("get_target_info: no server object for target %s", target_id)
+		return ""
+	end
+
+	local lvl = alife():level_name(get_level_id(se_obj))
+	local str = tr(lvl)
+
+	local se_actor = alife():actor()
+	if se_actor and get_level_id(se_actor) == get_level_id(se_obj) then
+		local dist = se_obj.position:distance_to(db.actor:position())
+		str = str .. "\\n" .. string.format(tr("st_pmap_distance"), math.floor(dist))
+	end
+	return str
+end
+
+-- Map spot of the task: object id and spot type, nil if the task has no spot on the map.
+-- Engine task getters are used when the engine exports them, otherwise the Lua task data.
+local function call_method(obj, name)
+	if not obj[name] then
+		return nil
+	end
+	local ok, v = pcall(obj[name], obj)
+	return ok and v or nil
+end
+
+local function get_task_spot(task)
+	local t = task.game_task
+	local target_id = call_method(t, "get_map_object_id") or task.obj.current_target
+	local spot = call_method(t, "get_map_location") or task.obj.spot
+	target_id = tonumber(target_id)
+
+	if not (target_id and target_id ~= 65535 and spot and spot ~= "") then
+		return nil
+	end
+	if level.map_has_object_spot(target_id, spot) == 0 then
+		return nil
+	end
+	return target_id, spot
+end
+
+-- Engine (xray-monolith, level_script.cpp):
+--   level.map_pan_to(level_name, x, z, zoom_in)  -> CUIMapWnd::SetTargetMap(level_name, Fvector2(x, z), zoom_in)
+--   level.map_pan_to_level(level_name, zoom_in)  -> CUIMapWnd::SetTargetMap(level_name, zoom_in), level center only
+-- map_pan_to is the same call as the vanilla focus on a task (double click in the task list,
+-- CUITaskWnd::TaskSetTargetMap): switches to the level map and moves it to the world x / z.
+
+local function pan_map_to(target_id)
+	local se_obj = target_id and alife_object(target_id)
+	if not se_obj then
+		log("pan_map: target %s has no server object, map opened without focus", target_id)
+		return
+	end
+
+	local pos = se_obj.position
+	local lvl = alife():level_name(get_level_id(se_obj))
+	log("pan_map: target %s (%s) | level=%s current=%s | pos=%s", target_id, se_obj:name(), lvl, level.name(), pos)
+
+	if not level.map_pan_to then
+		log_error("pan_map: level.map_pan_to is not available in this engine")
+		return
+	end
+
+	local ok, err = pcall(level.map_pan_to, lvl, pos.x, pos.z, true)
+	if ok then
+		log("pan_map: level.map_pan_to(%s, %s, %s, true) called", lvl, pos.x, pos.z)
+	else
+		log_error("pan_map: level.map_pan_to failed: %s", err)
+	end
+end
+
+-- Shows the selected sub tab: the PDA asks pda.set_active_subdialog again for eptTasks.
+-- Deferred to the next frame: this is called from a button callback of the window that the
+-- PDA detaches and hides while switching. on_done runs after the switch.
+local function show_subtab(new_subtab, on_done)
+	subtab = new_subtab
+	CreateTimeEvent("pda_map_tasks", "switch_subtab", 0, function()
+		local pda_menu = ActorMenu.get_pda_menu()
+		if not (pda_menu and pda_menu:IsShown()) then
+			log("show_subtab: %s | PDA is closed, applied on the next open", subtab)
+			return true
+		end
+
+		-- Through the PDA tab control, so the PDA tab button is highlighted too
+		if pda_menu:GetActiveSection() ~= tab_id then
+			local tab_control = pda_menu:GetTabControl()
+			if tab_control then
+				tab_control:SetActiveTab(tab_id)
+			end
+		end
+		log("show_subtab: %s | active section=%s", subtab, pda_menu:GetActiveSection())
+		pda_menu:SetActiveSubdialog(tab_id)
+
+		if on_done then
+			CreateTimeEvent("pda_map_tasks", "switch_subtab_done", 0, function()
+				on_done()
+				return true
+			end)
+		end
+		return true
+	end)
+end
+
+local function format_elapsed(inited_time)
+	if not inited_time then
+		return ""
+	end
+	local sec = game.get_game_time():diffSec(inited_time)
+	local minutes = math.floor(sec / 60)
+	local hours = math.floor(minutes / 60)
+	local days = math.floor(hours / 24)
+	if days > 0 then
+		return string.format(tr("st_pmap_time_dh"), days, hours % 24)
+	end
+	return string.format(tr("st_pmap_time_hm"), hours, minutes % 60)
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							FILTERS
+------------------------------------------------------------------------------------------------------------------
+-- The left panel groups the tasks by type, level or giver faction.
+-- Types are the categories of the PDA Taskboard (Custom iTheon's PDA Taskboard by lizzardman,
+-- pda_taskboard.get_task_effect): the setup function of on_job_descr (or fetch_func),
+-- merged by its normalizer, or task_category_override when a task defines it.
+-- Labels are its st_pda_caption_<category> strings, a category without one goes to "rest".
+-- Storyline tasks never appear on the board and have no on_job_descr: they go to its "script" category.
+
+local type_normalizer = {
+	setup_supplies_fetch_task_lostzone_patch = "setup_fetch_task",
+	setup_generic_fetch_task = "setup_fetch_task",
+	drx_sl_create_quest_stash = "setup_bounty_task",
+	setup_dominance_task = "setup_assault_task",
+	multifetch_on_job_descr = "setup_fetch_task",
+}
+
+local type_story = "script"
+local type_rest = "rest"
+
+-- "ready" has a single category "all": the tasks ready to be turned in
+local filter_modes = { "type", "level", "faction", "ready" }
+
+-- Category keys for tasks without a level / faction, sorted after the named ones
+local key_unknown = "pmt_unknown"
+local key_all = "pmt_all"
+
+local function trim(s)
+	return s and (s:gsub("^%s+", ""):gsub("%s+$", "")) or s
+end
+
+local function has_caption(category)
+	local id = "st_pda_caption_" .. category
+	return tr(id) ~= id
+end
+
+local function get_type_label(category)
+	local id = "st_pda_caption_" .. category
+	local label = tr(id)
+	return (label ~= id) and label or tr("st_pmap_type_other")
+end
+
+local function get_task_type(task)
+	if task.storyline then
+		return type_story
+	end
+
+	local task_ini = task_manager.task_ini
+	local category = task_ini:r_string_ex(task.id, "task_category_override")
+	if not category then
+		local raw = task_ini:r_string_ex(task.id, "on_job_descr") or task_ini:r_string_ex(task.id, "fetch_func")
+		category = string.gmatch(raw or "", "=(.*)%(")() or type_rest
+		category = type_normalizer[category] or category
+	end
+
+	return has_caption(category) and category or type_rest
+end
+
+local function get_object_level(id)
+	local se_obj = id and id ~= 65535 and alife_object(id)
+	if not (se_obj and se_obj.m_game_vertex_id and se_obj.m_game_vertex_id ~= 65535) then
+		return nil
+	end
+	return alife():level_name(get_level_id(se_obj))
+end
+
+-- Level of the task target, or of the giver when the task has no target
+local function get_task_level(task)
+	return get_object_level(tonumber(task.obj.current_target)) or get_object_level(tonumber(task.obj.task_giver_id))
+end
+
+-- Faction of the giver (stalker, trader or the giver's squad), else the first sim_communities entry
+local function get_task_faction(task)
+	local giver_id = tonumber(task.obj.task_giver_id)
+	local se_obj = giver_id and alife_object(giver_id)
+	local comm
+	if se_obj then
+		local cls = se_obj:clsid()
+		if IsStalker(nil, cls) or IsTrader(nil, cls) then
+			local npc = level.object_by_id(giver_id)
+			comm = npc and npc:character_community() or se_obj:community()
+		elseif se_obj.get_squad_community then
+			comm = se_obj:get_squad_community()
+		end
+	end
+	if not comm or comm == "" then
+		local sim = task_manager.task_ini:r_string_ex(task.id, "sim_communities")
+		comm = sim and trim(str_explode(sim, ",")[1])
+	end
+	return (comm and comm ~= "") and comm or nil
+end
+
+-- Category key and label of a task for every filter mode
+local function set_task_filters(task)
+	local ttype = get_task_type(task)
+	local lvl = get_task_level(task)
+	local comm = get_task_faction(task)
+	task.filters = {
+		type    = { key = ttype, label = get_type_label(ttype) },
+		level   = { key = lvl or key_unknown, label = lvl and tr(lvl) or tr("st_pmap_cat_unknown_level") },
+		faction = { key = comm or key_unknown, label = comm and tr(comm) or tr("st_pmap_cat_unknown_faction") },
+	}
+end
+
+-- Category icons, types only: category icons of Custom iTheon's PDA Taskboard (100x100),
+-- when it is installed. Only known keys get one: a missing texture can't be detected from Lua.
+-- Levels, factions and the "all" category have no icon.
+local type_icons = {
+	["script"] = true,
+	["rest"] = true,
+	["setup_bounty_task"] = true,
+	["setup_assault_task"] = true,
+	["setup_spy_task"] = true,
+	["on_init_delivery_task"] = true,
+	["setup_measure_task"] = true,
+	["on_init_fate_task"] = true,
+	["setup_dominance_task"] = true,
+	["setup_fetch_task"] = true,
+	["recover_mutant_data_location"] = true,
+}
+
+-- Custom Taskboard ships pda_taskboard.script (the other taskboards don't); checked on disk,
+-- without loading the script
+local custom_taskboard_installed = nil
+local function has_custom_taskboard()
+	if custom_taskboard_installed == nil then
+		-- pda_taskboard.script: Custom iTheon's PDA Taskboard (lizzardman),
+		-- z_taskboard_data.script: Custom iTheons PDA Taskboard Gamma (same category icons)
+		local fs = getFS()
+		custom_taskboard_installed = (fs:exist("$game_scripts$", "pda_taskboard.script")
+			or fs:exist("$game_scripts$", "z_taskboard_data.script")) and true or false
+		log("Custom Taskboard installed: %s", custom_taskboard_installed)
+	end
+	return custom_taskboard_installed
+end
+
+-- Texture, width and height of the icon of a category, nil when it has none
+local function get_category_icon(mode, key)
+	if mode == "type" and type_icons[key] and has_custom_taskboard() then
+		return "ui_inGame2_pda_taskboard_custom_category_" .. key, 21, 21
+	end
+end
+
+-- Categories of the mode: "all" first, then the groups with their task counts
+local function build_categories(tasks, mode)
+	local by_key, list = {}, {}
+	for _, task in ipairs(tasks) do
+		local f = task.filters[mode]
+		local cat = by_key[f.key]
+		if not cat then
+			cat = { key = f.key, label = f.label, count = 0 }
+			by_key[f.key] = cat
+			list[#list + 1] = cat
+		end
+		cat.count = cat.count + 1
+	end
+
+	-- Storyline first and "other tasks" last for types, the rest by label
+	local rank = {}
+	if mode == "type" then
+		rank[type_story] = 1
+		rank[type_rest] = 1000
+	end
+	table.sort(list, function(a, b)
+		if (a.key == key_unknown) ~= (b.key == key_unknown) then
+			return b.key == key_unknown
+		end
+		local ra, rb = rank[a.key] or 999, rank[b.key] or 999
+		if ra ~= rb then
+			return ra < rb
+		end
+		return a.label < b.label
+	end)
+
+	table.insert(list, 1, { key = key_all, label = tr("st_pmap_cat_all"), count = #tasks })
+	return list
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							TAB WINDOW
+------------------------------------------------------------------------------------------------------------------
+local color_selected = GetARGB(255, 255, 230, 140)
+local color_normal = GetARGB(255, 215, 215, 215)
+local color_highlight = GetARGB(255, 255, 220, 120)	-- row frame tint of the task opened from the map
+
+local SINGLETON = nil
+function get_ui()
+	if not SINGLETON then
+		log("get_ui: creating tab window")
+		SINGLETON = pda_map_tasks_wnd()
+	end
+	SINGLETON:Refresh()
+	return SINGLETON
+end
+
+class "pda_map_tasks_wnd" (CUIScriptWnd)
+function pda_map_tasks_wnd:__init() super()
+	self.rows = {}
+	self.row_tasks = {}		-- row index -> task id
+	self.row_spots = {}		-- row index -> map spot object id, nil if the task has no spot
+	self.registered = {}	-- row index -> callbacks already added
+	self.turning_in = {}	-- task id -> time_global() of the click, while the engine processes completion
+	self.cancelling = {}	-- task id -> time_global() of the click, while the engine processes the cancel
+	self.cooldown_until = 0	-- time_global() until "Turn in" / "Abandon" stay disabled after a task is processed
+	self.spinner_frame = 1
+	self.spinner_at = 0
+	self.busy_poll_at = 0
+	self.cancel_confirm = nil	-- { id = task id, until_time = time_global() } after the first "Abandon" click
+	self.filter_mode = "type"	-- grouping of the left panel: type / level / faction
+	self.filter_key = key_all	-- selected category
+	self.cat_rows = {}
+	self.cat_keys = {}			-- category row index -> category key
+	self.cat_registered = {}	-- category row index -> callback already added
+	self:InitControls()
+end
+
+function pda_map_tasks_wnd:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+
+	-- Top band and the filter row of the map tab, with the toggle button and the info line
+	xml:InitFrame("frame_top", self)
+	xml:InitStatic("line_devider", self)
+	xml:InitStatic("center_background", self)
+	self.info = pda_map_tasks_info("tasks")
+	self:AttachChild(self.info)
+	self.toggle = pda_map_tasks_toggle("tasks")
+	self:AttachChild(self.toggle)
+
+	-- Left panel, top window: grouping mode
+	xml:InitFrame("frame_group", self)
+	xml:InitTextWnd("group_caption", self)
+	self.mode_buttons = {}
+	for _, mode in ipairs(filter_modes) do
+		local btn = xml:Init3tButton("btn_mode_" .. mode, self)
+		local name = "pmt_mode_" .. mode
+		self:Register(btn, name)
+		self:AddCallback(name, ui_events.BUTTON_CLICKED, function() self:OnFilterMode(mode) end, self)
+		self.mode_buttons[mode] = btn
+	end
+	-- Labels after the buttons, so they are drawn over them; text windows don't take the clicks
+	self.mode_labels = {}
+	for _, mode in ipairs(filter_modes) do
+		self.mode_labels[mode] = xml:InitTextWnd("label_mode_" .. mode, self)
+	end
+
+	-- Left panel, bottom window: categories
+	xml:InitFrame("frame_categories", self)
+	xml:InitTextWnd("categories_caption", self)
+	self.cat_list = xml:InitScrollView("cat_list", self)
+
+	self.list = xml:InitScrollView("list", self)
+	self:Register(self.list, "list")
+	self.empty = xml:InitTextWnd("empty", self)
+end
+
+-- Selected mode is marked by the text color, the same way as the selected category.
+-- The color is set on the separate label: a button recolors its own text by state.
+function pda_map_tasks_wnd:PaintModeButtons()
+	for mode, label in pairs(self.mode_labels) do
+		label:SetTextColor((mode == self.filter_mode) and color_selected or color_normal)
+	end
+end
+
+-- Category buttons are rebuilt with the list, so they follow the same rules as the task rows:
+-- Lua windows added without auto delete, names reused by index, callbacks added once per index
+function pda_map_tasks_wnd:DrawCategories(categories)
+	self.cat_list:Clear()
+	self.cat_rows = {}
+	self.cat_keys = {}
+
+	for i, cat in ipairs(categories) do
+		local row = pda_map_tasks_cat_row()
+		self.cat_rows[i] = row
+		self.cat_keys[i] = cat.key
+
+		local name = "pmt_cat_" .. i
+		self:Register(row.btn, name)
+		if not self.cat_registered[i] then
+			self.cat_registered[i] = true
+			self:AddCallback(name, ui_events.BUTTON_CLICKED, function() self:OnFilterCategory(i) end, self)
+		end
+
+		local selected = (cat.key == self.filter_key)
+		row.label:SetText(string.format("%s (%d)", cat.label, cat.count))
+		row.label:SetTextColor(selected and color_selected or color_normal)
+
+		-- Icon on the left, the label moves right by its width.
+		-- The label is a separate text window: the button's TextControl() has no position.
+		local icon, w, h = get_category_icon(self.filter_mode, cat.key)
+		local text_x = cat_text_x
+		if icon then
+			local y = math.floor((cat_btn_height - h) / 2)
+			row.icon:InitTexture(icon)
+			row.icon:SetWndRect(Frect():set(cat_icon_x, y, cat_icon_x + w, y + h))
+			row.icon:Show(true)
+			text_x = cat_icon_x + w + cat_icon_gap
+		else
+			row.icon:Show(false)
+		end
+		row.label:SetWndRect(Frect():set(text_x, 0, cat_row_width - 4, cat_btn_height))
+
+		self.cat_list:AddWindow(row, false)
+	end
+end
+
+function pda_map_tasks_wnd:OnFilterMode(mode)
+	if mode == self.filter_mode then
+		return
+	end
+	log("OnFilterMode: %s", mode)
+	self.filter_mode = mode
+	self.filter_key = key_all
+	self.refresh_pending = true
+end
+
+function pda_map_tasks_wnd:OnFilterCategory(i)
+	local key = self.cat_keys[i]
+	if not key or key == self.filter_key then
+		return
+	end
+	log("OnFilterCategory: %s | %s", self.filter_mode, key)
+	self.filter_key = key
+	-- Deferred: the category buttons are rebuilt by Refresh
+	self.refresh_pending = true
+end
+
+function pda_map_tasks_wnd:Refresh()
+	-- Rows are Lua objects added without auto delete: Clear() only detaches them,
+	-- dropping self.rows lets Lua free them. With auto delete the scroll view would
+	-- delete them too, and the second delete from Lua GC crashes the game.
+	self.list:Clear()
+	self.rows = {}
+	self.row_tasks = {}
+	self.row_spots = {}
+
+	local tasks = collect_tasks()
+	log("Refresh: %s task(s) in progress", #tasks)
+
+	-- Forget processed tasks (no longer in progress) and start the cooldown;
+	-- give up on tasks the engine did not process in time
+	local in_progress = {}
+	for _, task in ipairs(tasks) do
+		in_progress[task.id] = true
+	end
+	local now = time_global()
+	for _, busy in ipairs({ self.turning_in, self.cancelling }) do
+		for id, started in pairs(busy) do
+			if not in_progress[id] then
+				busy[id] = nil
+				self.cooldown_until = math.max(self.cooldown_until, now + turn_in_cooldown)
+				log("Refresh: task %s processed in %s ms", id, now - started)
+			elseif now - started > turn_in_timeout then
+				busy[id] = nil
+				turned_in_remotely[id] = nil
+				cancelled_remotely[id] = nil
+				log_error("Refresh: task %s is still in progress %s ms after the click, buttons unlocked", id, now - started)
+			end
+		end
+	end
+	local locked = (next(self.turning_in) ~= nil) or (next(self.cancelling) ~= nil) or (now < self.cooldown_until)
+	if now < self.cooldown_until then
+		-- Unlock the buttons when the cooldown ends
+		self.refresh_at = self.cooldown_until
+	end
+
+	-- Left panel: categories of the current mode, then only the tasks of the selected one
+	for _, task in ipairs(tasks) do
+		local ok, err = xpcall(function() set_task_filters(task) end, debug.traceback)
+		if not ok then
+			log_error("Refresh: failed to get filters for task %s\n%s", task.id, err)
+			local other = { key = key_unknown, label = tr("st_pmap_type_other") }
+			task.filters = { type = other, level = other, faction = other }
+		end
+		log("Refresh: %s | type=%s level=%s faction=%s", task.id, task.filters.type.key, task.filters.level.key, task.filters.faction.key)
+	end
+
+	local ready_mode = (self.filter_mode == "ready")
+	local categories
+	if ready_mode then
+		local ready_count = 0
+		for _, task in ipairs(tasks) do
+			task.ready = is_task_ready(task)
+			ready_count = ready_count + (task.ready and 1 or 0)
+		end
+		categories = { { key = key_all, label = tr("st_pmap_cat_all"), count = ready_count } }
+	else
+		categories = build_categories(tasks, self.filter_mode)
+	end
+	local key_exists = false
+	for _, cat in ipairs(categories) do
+		key_exists = key_exists or (cat.key == self.filter_key)
+	end
+	if not key_exists then
+		self.filter_key = key_all
+	end
+	self:PaintModeButtons()
+	self:DrawCategories(categories)
+
+	local visible = {}
+	for _, task in ipairs(tasks) do
+		local match
+		if ready_mode then
+			match = task.ready
+		else
+			match = self.filter_key == key_all or task.filters[self.filter_mode].key == self.filter_key
+		end
+		if match then
+			visible[#visible + 1] = task
+		end
+	end
+
+	-- Ready to turn in: tasks with the "Turn in" button first, then the ones to turn in personally.
+	-- The usual order (active, storyline, newest) is kept inside both groups: table.sort is not stable,
+	-- so the previous position is the tie-breaker.
+	if ready_mode then
+		for i, task in ipairs(visible) do
+			task.order = i
+			task.can_turn_in, task.turn_in_reason = can_turn_in(task)
+		end
+		table.sort(visible, function(a, b)
+			if a.can_turn_in ~= b.can_turn_in then
+				return a.can_turn_in
+			end
+			return a.order < b.order
+		end)
+	end
+	log("Refresh: filter %s | %s -> %s of %s task(s)", self.filter_mode, self.filter_key, #visible, #tasks)
+
+	local shown = 0
+	for i, task in ipairs(visible) do
+		task.turning_in = self.turning_in[task.id] and true or false
+		task.cancelling = self.cancelling[task.id] and true or false
+		task.locked = locked
+		task.cancel_confirm = self.cancel_confirm and self.cancel_confirm.id == task.id or false
+		task.can_turn_in, task.turn_in_reason = can_turn_in(task)
+		task.can_cancel, task.cancel_reason = can_cancel(task)
+		log("Refresh: row %s | %s | cancel: %s (%s)%s", i, task.id, task.can_cancel, task.cancel_reason, task.cancelling and " [cancelling]" or "")
+		task.spot_id, task.spot_type = get_task_spot(task)
+		log("Refresh: row %s | %s | map spot: %s %s", i, task.id, task.spot_id, task.spot_type)
+		log("Refresh: row %s | %s | active=%s storyline=%s giver=%s target=%s stage=%s | turn in: %s (%s)%s", i, task.id, task.active, task.storyline, task.obj.task_giver_id, task.obj.current_target, task.obj.stage, task.can_turn_in, task.turn_in_reason, task.turning_in and " [turning in]" or "")
+		local row = pda_map_tasks_row()
+		self.rows[i] = row
+		self.row_tasks[i] = task.id
+		self.row_spots[i] = task.spot_id
+
+		-- Button names are reused by row index, callbacks are added once per index
+		local btn_name = "pmt_set_active_" .. i
+		local btn_turn_in_name = "pmt_turn_in_" .. i
+		local btn_show_map_name = "pmt_show_map_" .. i
+		local btn_cancel_name = "pmt_cancel_" .. i
+		self:Register(row.btn_active, btn_name)
+		self:Register(row.btn_turn_in, btn_turn_in_name)
+		self:Register(row.btn_show_map, btn_show_map_name)
+		self:Register(row.btn_cancel, btn_cancel_name)
+		if not self.registered[i] then
+			self.registered[i] = true
+			self:AddCallback(btn_name, ui_events.BUTTON_CLICKED, function() self:OnSetActive(i) end, self)
+			self:AddCallback(btn_turn_in_name, ui_events.BUTTON_CLICKED, function() self:OnTurnIn(i) end, self)
+			self:AddCallback(btn_show_map_name, ui_events.BUTTON_CLICKED, function() self:OnShowMap(i) end, self)
+			self:AddCallback(btn_cancel_name, ui_events.BUTTON_CLICKED, function() self:OnCancel(i) end, self)
+		end
+
+		-- A broken task must not break the whole tab
+		local ok, err = xpcall(function() row:Fill(task) end, debug.traceback)
+		if ok then
+			-- Task opened from the map spot menu
+			if task.id == self.highlight_task then
+				row.frame:SetColor(color_highlight)
+			end
+			self.list:AddWindow(row, false)
+			shown = shown + 1
+		else
+			self.rows[i] = nil
+			log_error("Refresh: failed to fill row for task %s\n%s", task.id, err)
+		end
+	end
+
+	-- Header counts all taken tasks, the categories show how many are in each group
+	self.info:SetInfo(string.format(tr("st_pmap_header"), #tasks))
+	self.empty:SetText(tr(ready_mode and "st_pmap_empty_ready" or "st_pmap_empty"))
+	self.empty:Show(shown == 0)
+	log("Refresh: done, %s row(s) shown", shown)
+end
+
+function pda_map_tasks_wnd:OnSetActive(i)
+	local id = self.row_tasks[i]
+	local t = id and db.actor:get_task(id, true)
+	log("OnSetActive: row %s | task %s | found=%s", i, id, t ~= nil)
+	if t then
+		db.actor:set_active_task(t)
+	else
+		log_error("OnSetActive: task %s is not in progress anymore", id)
+	end
+
+	-- Rebuilding the list here would destroy the button whose callback is running,
+	-- so the refresh is deferred to the next Update
+	self.refresh_pending = true
+end
+
+function pda_map_tasks_wnd:OnShowMap(i)
+	local id = self.row_tasks[i]
+	local target_id = self.row_spots[i]
+	log("OnShowMap: row %s | task %s | target=%s", i, id, target_id)
+
+	-- Pan after the map has been shown
+	show_subtab("map", target_id and function() pan_map_to(target_id) end)
+end
+
+-- A task is being turned in / abandoned, or the cooldown after it is running
+function pda_map_tasks_wnd:IsLocked()
+	return (next(self.turning_in) ~= nil) or (next(self.cancelling) ~= nil) or (time_global() < self.cooldown_until)
+end
+
+function pda_map_tasks_wnd:OnTurnIn(i)
+	local id = self.row_tasks[i]
+	if not id or self:IsLocked() then
+		return
+	end
+
+	local tm = task_manager.get_task_manager()
+	local obj = tm and tm.task_info[id]
+	local t = obj and db.actor:get_task(id, true)
+	if not t then
+		log_error("OnTurnIn: task %s is not in progress anymore", id)
+		self.refresh_pending = true
+		return
+	end
+
+	-- Re-check, the task could have changed since the list was built
+	local ok, reason = can_turn_in({ id = id, obj = obj, storyline = obj.storyline and true or false })
+	log("OnTurnIn: row %s | task %s | can turn in=%s (%s)", i, id, ok, reason)
+	if not ok then
+		self.refresh_pending = true
+		return
+	end
+
+	-- Engine picks up forced_status on its next task check and calls task_manager.task_callback,
+	-- which runs on_complete (rewards, goodwill, removing fetched items)
+	tm:set_task_completed(id)
+	self.turning_in[id] = time_global()
+	turned_in_remotely[id] = true
+
+	-- Refresh now to show "turning in"; Update refreshes again once the engine has processed the task
+	self.refresh_pending = true
+end
+
+function pda_map_tasks_wnd:OnCancel(i)
+	local id = self.row_tasks[i]
+	if not id or self:IsLocked() then
+		return
+	end
+
+	-- First click asks for confirmation, the second one within cancel_confirm_time cancels
+	local now = time_global()
+	local confirm = self.cancel_confirm
+	if not (confirm and confirm.id == id and now <= confirm.until_time) then
+		self.cancel_confirm = { id = id, until_time = now + cancel_confirm_time }
+		log("OnCancel: row %s | task %s | waiting for confirmation", i, id)
+		local row = self.rows[i]
+		if row then
+			row.btn_cancel:TextControl():SetText(tr("st_pmap_cancel_confirm"))
+		end
+		return
+	end
+	self.cancel_confirm = nil
+
+	local tm = task_manager.get_task_manager()
+	local obj = tm and tm.task_info[id]
+	local t = obj and db.actor:get_task(id, true)
+	if not t then
+		log_error("OnCancel: task %s is not in progress anymore", id)
+		self.refresh_pending = true
+		return
+	end
+
+	-- Re-check, the task could have changed since the list was built
+	local ok, reason = can_cancel({ id = id, obj = obj, storyline = obj.storyline and true or false })
+	log("OnCancel: row %s | task %s | can cancel=%s (%s) | on_cancel=%s", i, id, ok, reason, obj.on_cancel ~= nil)
+	if not ok then
+		self.refresh_pending = true
+		return
+	end
+
+	-- Same call as the vanilla cancel dialog: the engine fails the task with cancelled_by_actor,
+	-- task_manager.task_callback runs on_cancel (or on_fail, see the task_callback wrapper)
+	tm:set_task_cancelled(id)
+	self.cancelling[id] = now
+	cancelled_remotely[id] = true
+
+	self.refresh_pending = true
+end
+
+function pda_map_tasks_wnd:Update()
+	CUIScriptWnd.Update(self)
+
+	local now = time_global()
+	if next(self.turning_in) or next(self.cancelling) then
+		-- Spinner of the rows being processed, without rebuilding the list
+		if now >= self.spinner_at then
+			self.spinner_at = now + spinner_interval
+			self.spinner_frame = self.spinner_frame % #spinner_frames + 1
+			for _, row in pairs(self.rows) do
+				row:UpdateSpinner(spinner_frames[self.spinner_frame])
+			end
+		end
+
+		-- Rebuild the list as soon as the engine has processed the task, or on timeout
+		if now >= self.busy_poll_at then
+			self.busy_poll_at = now + busy_poll_interval
+			for _, busy in ipairs({ self.turning_in, self.cancelling }) do
+				for id, started in pairs(busy) do
+					if not db.actor:get_task(id, true) or now - started > turn_in_timeout then
+						self.refresh_pending = true
+					end
+				end
+			end
+		end
+	end
+
+	-- Unconfirmed "Abandon" click expired: restore the button text
+	if self.cancel_confirm and time_global() > self.cancel_confirm.until_time then
+		self.cancel_confirm = nil
+		self.refresh_pending = true
+	end
+
+	if self.refresh_at and time_global() >= self.refresh_at then
+		self.refresh_at = nil
+		self.refresh_pending = true
+	end
+
+	if self.refresh_pending then
+		self.refresh_pending = false
+		log("Update: deferred refresh")
+		self:Refresh()
+	end
+end
+
+-- Shows the task in the list: resets a filter that hides it, highlights its row and scrolls to it.
+-- Called right after Refresh, when the window is shown.
+function pda_map_tasks_wnd:FocusTask(id)
+	self.highlight_task = id
+
+	local function find_row()
+		for i, row_id in pairs(self.row_tasks) do
+			if row_id == id and self.rows[i] then
+				return self.rows[i]
+			end
+		end
+	end
+
+	self:Refresh()
+	if not find_row() then
+		log("FocusTask: %s hidden by filter %s | %s, showing all tasks", id, self.filter_mode, self.filter_key)
+		if self.filter_mode == "ready" then
+			self.filter_mode = "type"
+		end
+		self.filter_key = key_all
+		self:Refresh()
+	end
+
+	local row = find_row()
+	if not row then
+		log_error("FocusTask: task %s is not in the list", id)
+		return
+	end
+
+	-- Row positions are set when the list recalculates its size: SetScrollPos does it first
+	self.list:SetScrollPos(0)
+	local y = math.floor(row:GetWndPos().y)
+	self.list:SetScrollPos(y)
+	log("FocusTask: %s | row y=%s | scroll %s of %s", id, y, self.list:GetCurrentScrollPos(), self.list:GetMaxScrollPos())
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							TOGGLE BUTTON AND INFO LINE
+------------------------------------------------------------------------------------------------------------------
+-- The native "Missions list" button (hidden by modxml_pda_map_tasks.script) is replaced by a button
+-- in the style of the map filters in the same place, switching between the task list and the map. Every copy belongs to
+-- one sub tab and is visible only with it: on the map it opens the tasks, on the tasks the map.
+-- The info line takes the hidden storyline task row: the active task on the map, the count of
+-- taken tasks on the task list.
+local info_update_interval = 1000
+
+-- Title of the active task, nil without one
+local function get_active_task_title()
+	local tm = task_manager.get_task_manager()
+	if not (tm and tm.task_info and db.actor) then
+		return nil
+	end
+	for id, obj in pairs(tm.task_info) do
+		local t = db.actor:get_task(id, true)
+		if t and db.actor:is_active_task(t) then
+			return obj.current_title and tr(obj.current_title) or t:get_title() or id
+		end
+	end
+	return nil
+end
+
+class "pda_map_tasks_toggle" (CUIScriptWnd)
+function pda_map_tasks_toggle:__init(own_subtab) super()
+	self.own_subtab = own_subtab
+	-- The window is the size of the button, so it takes no clicks from the map around it
+	xml:InitWindow("toggle", 0, self)
+	-- Filter circle: filled on the task list
+	self.btn = xml:Init3tButton((own_subtab == "tasks") and "toggle_btn_on" or "toggle_btn", self)
+	-- CUIScriptWnd starts hidden (CUIDialogWnd); as a child it is not shown by ShowDialog.
+	-- Mouse input reaches hidden children, so the button worked while nothing was drawn.
+	self:Show(true)
+
+	self:Register(self.btn, "toggle_btn")
+	self:AddCallback("toggle_btn", ui_events.BUTTON_CLICKED, self.OnClick, self)
+end
+
+function pda_map_tasks_toggle:OnClick()
+	local target = (self.own_subtab == "map") and "tasks" or "map"
+	log("toggle %s: switching to %s", self.own_subtab, target)
+	show_subtab(target)
+end
+
+-- CUIScriptWnd, not CUIWindow: only CUIScriptWnd has the wrapper that lets the engine call Update from Lua
+class "pda_map_tasks_info" (CUIScriptWnd)
+function pda_map_tasks_info:__init(own_subtab) super()
+	self.own_subtab = own_subtab
+	xml:InitWindow("info", 0, self)
+	self.text = xml:InitTextWnd("info_text", self)
+	self:Show(true)
+end
+
+-- Called when the sub tab is shown
+function pda_map_tasks_info:Sync()
+	self.update_at = 0
+end
+
+function pda_map_tasks_info:SetInfo(text)
+	self.text:SetText(text)
+end
+
+function pda_map_tasks_info:Update()
+	CUIScriptWnd.Update(self)
+
+	-- The tasks window sets its own text, the map shows the active task
+	if self.own_subtab ~= "map" then
+		return
+	end
+	local now = time_global()
+	if self.update_at and now < self.update_at then
+		return
+	end
+	self.update_at = now + info_update_interval
+	local title = get_active_task_title()
+	self:SetInfo(title and string.format(tr("st_pmap_active_task"), title) or tr("st_pmap_no_active_task"))
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							CATEGORY ROW
+------------------------------------------------------------------------------------------------------------------
+class "pda_map_tasks_cat_row" (CUIWindow)
+function pda_map_tasks_cat_row:__init() super()
+	self:SetWndSize(vector2():set(cat_row_width, cat_row_height))
+	self.btn = xml:Init3tButton("cat_btn", self)
+	-- Created after the button, so they are drawn over it; statics and text windows don't take the clicks
+	self.icon = xml:InitStatic("cat_icon", self)
+	self.label = xml:InitTextWnd("cat_label", self)
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							ROW
+------------------------------------------------------------------------------------------------------------------
+class "pda_map_tasks_row" (CUIWindow)
+function pda_map_tasks_row:__init() super()
+	self.frame = xml:InitFrame("row_frame", self)
+	self.title = xml:InitTextWnd("row_title", self)
+	self.giver_icon = xml:InitStatic("row_giver_icon", self)
+	self.giver_info = xml:InitTextWnd("row_giver_info", self)
+	self.task_icon = xml:InitStatic("row_task_icon", self)
+	self.meta = xml:InitTextWnd("row_meta", self)
+	self.descr = xml:InitTextWnd("row_descr", self)
+	self.btn_active = xml:Init3tButton("row_btn_set_active", self)
+	self.active_mark = xml:InitTextWnd("row_active_mark", self)
+	self.btn_show_map = xml:Init3tButton("row_btn_show_map", self)
+	self.btn_turn_in = xml:Init3tButton("row_btn_turn_in", self)
+	self.btn_cancel = xml:Init3tButton("row_btn_cancel", self)
+	self.turning_in_mark = xml:InitTextWnd("row_turning_in_mark", self)
+end
+
+function pda_map_tasks_row:Fill(task)
+	local obj = task.obj
+	local t = task.game_task
+
+	-- Title
+	local title = obj.current_title and tr(obj.current_title) or t:get_title() or ""
+	if task.storyline then
+		title = "%c[255,238,155,23]" .. tr("st_pmap_storyline") .. " %c[default]" .. title
+	end
+	self.title:SetText(title)
+
+	-- Task giver
+	local giver_str, giver_icon = get_giver_info(obj.task_giver_id)
+	self.giver_icon:InitTexture(giver_icon or "ui\\ui_noise")
+	self.giver_info:SetText(giver_str or tr("st_pmap_giver_none"))
+
+	-- Task icon, target location, time since taken
+	local icon = t:get_icon_name() or obj.icon
+	self.task_icon:InitTexture((icon and icon ~= "") and icon or "ui\\ui_noise")
+
+	local meta = get_target_info(obj.current_target)
+	local elapsed = format_elapsed(obj.inited_time)
+	if elapsed ~= "" then
+		meta = (meta ~= "" and (meta .. "\\n") or "") .. tr("st_pmap_taken") .. " " .. elapsed
+	end
+	self.meta:SetText(meta)
+
+	-- Description
+	self.descr:SetText(obj.current_descr and tr(obj.current_descr) or "")
+
+	-- Active state
+	self.btn_active:Show(not task.active)
+	self.active_mark:Show(task.active)
+
+	-- Button column: set active, show on map (only with a map spot), turn in, abandon,
+	-- or a status mark while the engine processes turning in / abandoning.
+	-- Visible buttons are stacked without gaps.
+	local x = self.btn_active:GetWndPos().x
+	local y = self.btn_active:GetWndPos().y
+	self.button_count = 1
+
+	local function place(wnd)
+		y = y + button_height + button_gap
+		wnd:SetWndPos(vector2():set(x, y))
+		self.button_count = self.button_count + 1
+	end
+
+	local has_spot = task.spot_id ~= nil
+	self.btn_show_map:Show(has_spot)
+	if has_spot then
+		place(self.btn_show_map)
+	end
+
+	local busy = task.turning_in or task.cancelling
+
+	-- Disabled while another task is processed and during the cooldown after it
+	local show_turn_in = task.can_turn_in and not busy
+	self.btn_turn_in:Show(show_turn_in)
+	if show_turn_in then
+		self.btn_turn_in:Enable(not task.locked)
+		place(self.btn_turn_in)
+	end
+
+	local show_cancel = task.can_cancel and not busy
+	self.btn_cancel:Show(show_cancel)
+	if show_cancel then
+		self.btn_cancel:Enable(not task.locked)
+		self.btn_cancel:TextControl():SetText(tr(task.cancel_confirm and "st_pmap_cancel_confirm" or "st_pmap_cancel"))
+		place(self.btn_cancel)
+	end
+
+	-- Status with a spinner (UpdateSpinner) while the engine processes the task
+	self.busy_text = busy and tr(task.cancelling and "st_pmap_cancelling" or "st_pmap_turning_in") or nil
+	self.turning_in_mark:Show(busy)
+	if busy then
+		self:UpdateSpinner(spinner_frames[1])
+		place(self.turning_in_mark)
+	end
+
+	self:AdjustHeight()
+end
+
+function pda_map_tasks_row:UpdateSpinner(frame)
+	if self.busy_text then
+		self.turning_in_mark:SetText(self.busy_text .. " " .. frame)
+	end
+end
+
+function pda_map_tasks_row:AdjustHeight()
+	self.giver_info:AdjustHeightToText()
+	self.meta:AdjustHeightToText()
+	self.descr:AdjustHeightToText()
+
+	-- Description goes under the task icon / meta block (icon and meta side by side)
+	local descr_y = row_top + math.max(task_icon_height, self.meta:GetHeight()) + column_gap
+	self.descr:SetWndPos(vector2():set(self.descr:GetWndPos().x, descr_y))
+
+	local content_height = math.max(
+		giver_icon_height + column_gap + self.giver_info:GetHeight(),
+		(descr_y - row_top) + self.descr:GetHeight(),
+		self.button_count * button_height + (self.button_count - 1) * button_gap
+	)
+
+	local frame_height = row_top + content_height + row_padding_bottom
+	log("AdjustHeight: giver=%s meta=%s descr=%s -> row height %s", self.giver_info:GetHeight(), self.meta:GetHeight(), self.descr:GetHeight(), frame_height)
+	self.frame:SetHeight(frame_height)
+	self:SetWndSize(vector2():set(row_width, frame_height + row_margin_bottom))
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							PDA HOOK
+------------------------------------------------------------------------------------------------------------------
+-- Toggle button and info line of the native map window. The window (CUITaskWnd) belongs to the
+-- engine and is created again with the PDA, so it is marked by its window name (not used by the
+-- engine) once they are attached. The mark is unique for this Lua session: after a save is loaded
+-- the old ones are gone (a Lua owned child detaches itself when Lua destroys it), new ones are attached.
+local map_info = nil
+local map_toggle = nil
+local map_bar_mark = string.format("pda_tasks|pmap|%d", math.random(1, 1000000000))
+
+local function attach_map_bar()
+	-- While pda.set_active_subdialog runs for eptTasks the active dialog is already the native window
+	local pda_menu = ActorMenu.get_pda_menu()
+	local task_wnd = pda_menu and pda_menu:GetActiveDialog()
+	if not task_wnd then
+		log_error("attach_map_bar: native map window not available")
+		return
+	end
+
+	if not map_info then
+		map_info = pda_map_tasks_info("map")
+		map_toggle = pda_map_tasks_toggle("map")
+	end
+	if task_wnd:WindowName() ~= map_bar_mark then
+		log("attach_map_bar: attaching to %s", task_wnd:WindowName())
+		task_wnd:AttachChild(map_info)
+		task_wnd:AttachChild(map_toggle)
+		task_wnd:SetWindowName(map_bar_mark)
+	end
+	map_info:Sync()
+end
+
+-- The PDA outlives a save loaded from the game, the Lua session does not. xray-monolith keeps
+-- Lua windows attached to an engine window after their Lua session is gone, and the next Update
+-- of the old toggle button calls into it: "attempt to call a nil value" (Quark detaches them).
+-- So they are detached while this session is still alive, when the actor is destroyed.
+-- The PDA is closed by then, and a closed PDA has the native map window as its active dialog.
+local function detach_map_bar()
+	if not map_info then
+		return
+	end
+	local pda_menu = ActorMenu.get_pda_menu()
+	local task_wnd = pda_menu and pda_menu:GetActiveDialog()
+	if not (task_wnd and task_wnd:WindowName() == map_bar_mark) then
+		log("detach_map_bar: toggle button is not attached to the active dialog, nothing to detach")
+		return
+	end
+	task_wnd:DetachChild(map_info)
+	task_wnd:DetachChild(map_toggle)
+	task_wnd:SetWindowName("pda_tasks")
+	log("detach_map_bar: detached")
+end
+
+local function on_actor_destroy()
+	local ok, err = xpcall(detach_map_bar, debug.traceback)
+	if not ok then
+		log_error("detach_map_bar failed\n%s", err)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							MAP SPOT MENU
+------------------------------------------------------------------------------------------------------------------
+-- Right click menu of a map spot (CUIMapWnd -> pda.property_box_add_properties / property_box_clicked
+-- -> script callbacks): "Show in task list" for spots of taken tasks.
+
+-- Task to show in the list when the tasks sub tab opens
+local focus_task_id = nil
+
+-- Id of the taken task whose map spot is on the object, nil if none (active task first)
+local function find_task_by_spot(object_id)
+	for _, task in ipairs(collect_tasks()) do
+		if get_task_spot(task) == object_id then
+			return task.id
+		end
+	end
+	return nil
+end
+
+local function on_spot_menu_add(property_ui, id, level_name, hint)
+	local ok, res = xpcall(function() return find_task_by_spot(id) end, debug.traceback)
+	if not ok then
+		log_error("map spot menu: failed to find the task of object %s\n%s", id, res)
+		return
+	end
+	if res then
+		log("map spot menu: object %s | task %s", id, res)
+		property_ui:AddItem(tr("st_pmap_show_in_list"))
+	end
+end
+
+local function on_spot_menu_clicked(property_ui, id, level_name, prop)
+	if prop ~= tr("st_pmap_show_in_list") then
+		return
+	end
+	local task_id = find_task_by_spot(id)
+	log("map spot menu: show in list | object %s | task %s", id, task_id)
+	if not task_id then
+		log_error("map spot menu: object %s has no task anymore", id)
+		return
+	end
+	focus_task_id = task_id
+	show_subtab("tasks")
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							CUSTOM ITHEONS PDA TASKBOARD GAMMA
+------------------------------------------------------------------------------------------------------------------
+-- The taskboard tab shows taken tasks in its own "Cancel task" category, the same list as this mod.
+-- The category is drawn when z_taskboard_data.cancel_tasks is not empty, so the tab methods that
+-- build the category list see an empty table instead. Its files stay untouched: saving, loading
+-- and the rest of the taskboard keep the real table. Not installed: nothing is done.
+local taskboard_methods = { "DrawCategoryList", "DrawCategoryListIncremental", "Update" }
+
+local function hide_taskboard_cancel_list()
+	local fs = getFS()
+	if not (fs:exist("$game_scripts$", "z_taskboard_data.script") and fs:exist("$game_scripts$", "ui_pda_taskboard_tab.script")) then
+		log("taskboard: Custom iTheons PDA Taskboard Gamma not installed")
+		return
+	end
+
+	local data = z_taskboard_data
+	local tab_class = ui_pda_taskboard_tab and ui_pda_taskboard_tab.pda_taskboard_tab
+	if not (data and type(data.cancel_tasks) == "table" and tab_class) then
+		log_error("taskboard: unknown version (cancel_tasks=%s, tab class=%s), cancel list not hidden", data and type(data.cancel_tasks), tab_class ~= nil)
+		return
+	end
+
+	for _, name in ipairs(taskboard_methods) do
+		local original = tab_class[name]
+		if type(original) ~= "function" then
+			log_error("taskboard: pda_taskboard_tab:%s not found, cancel list may stay visible", name)
+		else
+			tab_class[name] = function(self, ...)
+				local real = data.cancel_tasks
+				local temp = {}
+				data.cancel_tasks = temp
+				local res = { pcall(original, self, ...) }
+				-- Restore even on error; tasks the call accepted belong to the real list
+				data.cancel_tasks = real
+				for _, entry in ipairs(temp) do
+					real[#real + 1] = entry
+				end
+				if not res[1] then
+					error(res[2], 0)
+				end
+				return unpack(res, 2)
+			end
+		end
+	end
+	log("taskboard: \"Cancel task\" category hidden")
+end
+
+-- Installed on the first update, after the hooks other mods add on game load: Fatal Error's hook handles
+-- eptTasks itself and does not call the hooks installed before it. What it shows instead of the map is kept.
+local tab_hook_installed = false
+local function install_tab_hook()
+	if tab_hook_installed then
+		return
+	end
+	tab_hook_installed = true
+
+	local original_set_active_subdialog = pda.set_active_subdialog
+	pda.set_active_subdialog = function(section)
+		local wnd = original_set_active_subdialog(section)
+		-- NPC PDA, glitched PDA (SMR) etc. show their own content: keep it
+		if section ~= tab_id or wnd then
+			return wnd
+		end
+
+		log("set_active_subdialog: %s | sub tab %s", section, subtab)
+		if subtab == "tasks" then
+			wnd = get_ui()
+			wnd.info:Sync()
+			if focus_task_id then
+				local id = focus_task_id
+				focus_task_id = nil
+				local ok, err = xpcall(function() wnd:FocusTask(id) end, debug.traceback)
+				if not ok then
+					log_error("set_active_subdialog: failed to show task %s in the list\n%s", id, err)
+				end
+			end
+			return wnd
+		end
+
+		-- The highlight of a task opened from the map lasts until the map is shown again
+		if SINGLETON then
+			SINGLETON.highlight_task = nil
+		end
+
+		-- nil: the PDA shows the native map window
+		local ok, err = xpcall(attach_map_bar, debug.traceback)
+		if not ok then
+			log_error("set_active_subdialog: failed to attach the toggle button\n%s", err)
+		end
+		return nil
+	end
+	log("pda.set_active_subdialog override installed")
+end
+
+local overrides_installed = false
+local function create_overrides()
+	if overrides_installed then
+		return
+	end
+	overrides_installed = true
+
+	register_compensation_effects()
+
+	local ok, err = xpcall(hide_taskboard_cancel_list, debug.traceback)
+	if not ok then
+		log_error("taskboard: failed to hide the cancel list\n%s", err)
+	end
+
+	-- Called by name from bind_stalker_ext.actor_on_task_callback, so the wrapper is picked up
+	local original_task_callback = task_manager.task_callback
+	task_manager.task_callback = function(tsk, state)
+		local id = tsk and tsk:get_id()
+		local remote = id and turned_in_remotely[id]
+		-- Must be checked before the original runs: give_reward() needs a speaker to pay
+		local lost = remote and (state == task.completed) and (get_speaker() == nil)
+		if remote then
+			turned_in_remotely[id] = nil
+			log("task_callback: %s | completed=%s | speaker=%s", id, state == task.completed, not lost)
+		end
+
+		-- Cancel from the PDA: for a task cancelled by the actor the original runs only on_cancel.
+		-- Tasks without on_cancel run on_fail instead (goodwill penalty, cleanup), so the cancel
+		-- is not free and task state is not left behind. Swapped for this callback only.
+		local cancel_rtask
+		if id and cancelled_remotely[id] then
+			cancelled_remotely[id] = nil
+			local r = task_manager.get_task_manager().task_info[id]
+			local use_fail = (state == task.fail) and r and r.cancelled_by_actor and (not r.on_cancel) and r.on_fail
+			log("task_callback: %s | cancelled from PDA | has on_cancel=%s -> runs %s", id, r and r.on_cancel ~= nil, use_fail and "on_fail" or "on_cancel")
+			if use_fail then
+				r.on_cancel = r.on_fail
+				cancel_rtask = r
+			end
+		end
+
+		-- Swap item rewards for compensation, only for this callback
+		local rtask, original_on_complete
+		if remote and state == task.completed then
+			rtask = task_manager.get_task_manager().task_info[id]
+			if rtask and rtask.on_complete then
+				local replaced_condlist, replaced = replace_item_rewards(rtask.on_complete)
+				log("task_callback: %s | %s item reward effect(s) replaced with compensation", id, replaced)
+				if replaced > 0 then
+					original_on_complete = rtask.on_complete
+					rtask.on_complete = replaced_condlist
+				end
+			end
+		end
+
+		-- reward_stash picks a box near the actor (treasure_manager.box_in_same_map). When turning in
+		-- from the PDA the actor can be anywhere, so the stash is picked near the task giver instead,
+		-- as if the task was turned in personally. task_giver_id may be the giver's squad.
+		local original_box_in_same_map
+		if remote and state == task.completed then
+			local giver_id = rtask and rtask.task_giver_id
+			local se_giver = giver_id and alife_object(giver_id)
+			if se_giver then
+				original_box_in_same_map = treasure_manager.box_in_same_map
+				treasure_manager.box_in_same_map = function(box_id)
+					return simulation_objects.is_on_the_nearby_level(se_giver, alife_object(box_id))
+				end
+				log("task_callback: %s | reward stash is picked near the giver %s (%s)", id, giver_id, se_giver:name())
+			else
+				log("task_callback: %s | giver %s not found, reward stash is picked near the actor", id, giver_id)
+			end
+		end
+
+		local function run()
+			original_task_callback(tsk, state)
+			if lost then
+				local ok, err = xpcall(function() compensate_lost_reward(id) end, debug.traceback)
+				if not ok then
+					log_error("task_callback: compensation failed for %s\n%s", id, err)
+				end
+			end
+		end
+		local ok, err
+		if remote and state == task.completed then
+			ok, err = pcall(better_tasklist_reward.collect, run)
+		else
+			ok, err = pcall(run)
+		end
+		if original_on_complete then
+			rtask.on_complete = original_on_complete
+		end
+		if original_box_in_same_map then
+			treasure_manager.box_in_same_map = original_box_in_same_map
+		end
+		if cancel_rtask then
+			cancel_rtask.on_cancel = nil
+		end
+		if not ok then
+			error(err, 0)
+		end
+	end
+	log("task_manager.task_callback override installed")
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_game_load", create_overrides)
+	RegisterScriptCallback("actor_on_first_update", install_tab_hook)
+	RegisterScriptCallback("actor_on_net_destroy", on_actor_destroy)
+	RegisterScriptCallback("map_spot_menu_add_property", on_spot_menu_add)
+	RegisterScriptCallback("map_spot_menu_property_clicked", on_spot_menu_clicked)
+end

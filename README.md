@@ -1,19 +1,16 @@
-# HD PDA Icons Overhaul
+# PDA Expanded
 
-Better PDA pictures for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.: HD icons and task pictures, pictures of the exact quest
-item or mutant, larger message portraits, an NPC portraits fix and add-ons for PDA Taskboard Redesign. Pick the parts
-in the MO2 installer.
+One PDA mod for S.T.A.L.K.E.R. Anomaly G.A.M.M.A.: task list, taskboard, statistics, notes, notification sounds, map
+zoom, HD maps, HD pictures and patches for Fatal Error. Pick the parts in the MO2 installer (English or Russian).
 
-[Releases](https://github.com/expand0501/hd-pda-icons-overhaul/releases).
+See the [English instructions](src/README_EN.txt) or the [Russian instructions](src/README_RU.txt) (Windows-1251).
 
-See the [English instructions](src/README_EN.txt) or the [Russian instructions](src/README_RU.txt).
+Report issues with the MO2 profile, engine build, installed parts and the X-Ray log.
 
-Report issues with the MO2 profile, engine build, installed parts and the `[HPIO]`, `[QIP]` or `[TROP]` lines from the X-Ray log.
-
-By Expand. Built for PDA Taskboard Redesign and G.A.M.M.A. (Dux's Innemurable Characters Kit,
-Tasks QoL Pack); HD pictures made with Real-ESRGAN and renders of S.T.A.L.K.E.R. Anomaly models.
+By Expand; credits are in the instructions.
 
 ## По-русски
 
-Картинки КПК для G.A.M.M.A.: HD иконки и картинки заданий, картинки нужного предмета или мутанта и дополнения для
-PDA Taskboard Redesign. Части выбираются в установщике MO2. [Инструкция на русском](src/README_RU.txt).
+Один мод для КПК в G.A.M.M.A.: список заданий, доска заданий, статистика, заметки, звуки уведомлений, приближение
+карты, HD карты, HD картинки и патчи для Fatal Error. Части выбираются в установщике MO2 (на русском или английском).
+[Инструкция на русском](src/README_RU.txt).

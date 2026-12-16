@@ -1,118 +1,1447 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>HD PDA Icons Overhaul 1.0.5 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.0.0 by Expand</moduleName>
+  <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
     <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
   </requiredInstallFiles>
   <installSteps order="Explicit">
-    <installStep name="PDA pictures / Картинки КПК">
+    <installStep name="Language / Язык">
       <optionalFileGroups order="Explicit">
-        <group name="Pictures / Картинки" type="SelectAny">
-          <plugins order="Explicit">
-            <plugin name="HD PDA icons and task pictures / HD иконки и картинки заданий">
-              <description>Sharper versions of the game's pictures: notifications, achievements, money, items and tasks.
-
-Чёткие версии картинок игры: уведомления, достижения, деньги, предметы и задания.</description>
-              <image path="fomod\images\hd.jpg" />
-              <files>
-                <folder source="01 HD pictures\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Recommended" /></typeDescriptor>
-            </plugin>
-            <plugin name="Exact quest item pictures / Картинки нужных предметов">
-              <description>&quot;Bring item&quot; quests show a picture of the exact item the quest asks for, and kill-mutant quests show the mutant. Quests without such a picture keep their own.
-
-В заданиях «принеси предмет» показывается именно тот предмет, который требуется, а в заданиях на охоту за мутантами показан сам мутант. Если картинки нет, остаётся обычная.</description>
-              <image path="fomod\images\quest_items.jpg" />
-              <files>
-                <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Recommended" /></typeDescriptor>
-            </plugin>
-            <plugin name="Larger PDA message portraits / Крупные портреты в сообщениях КПК">
-              <description>The NPC portrait in HUD PDA messages is bigger (twice by default), the text keeps its size. The size is a slider in MCM.
-
-Портрет NPC в сообщениях КПК на экране крупнее (по умолчанию вдвое), размер текста не меняется. Размер настраивается ползунком в MCM.</description>
-              <files>
-                <folder source="07 Larger message portraits\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Recommended" /></typeDescriptor>
-            </plugin>
-            <plugin name="NPC portraits fix / Исправление портретов NPC">
-              <description>NPCs from Dux's Innemurable Characters Kit that show a faction emblem get a similar face of the same faction. Needs base GAMMA's Dux's Innemurable Characters Kit; does nothing without it. Shows after a game restart.
-
-NPC из Dux's Innemurable Characters Kit, у которых вместо портрета эмблема группировки, получают похожее лицо той же группировки. Нужен Dux's Innemurable Characters Kit из базовой GAMMA, без него ничего не меняется. Действует после перезапуска игры.</description>
-              <files>
-                <folder source="08 NPC portraits fix\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Recommended" /></typeDescriptor>
-            </plugin>
-          </plugins>
-        </group>
-        <group name="Picture style / Стиль картинок" type="SelectAny">
-          <plugins order="Explicit">
-            <plugin name="Scanlines and softer colours / Полосы развёртки и мягкие цвета">
-              <description>This mod's icons, task and quest item pictures get faint scanlines and slightly duller colours, like the portraits of KVMA Portraits Overhaul. In the picture: without it on the left, with it on the right.
-
-Значки, картинки заданий и предметов этого мода получают лёгкие полосы развёртки и чуть менее насыщенные цвета, как портреты KVMA Portraits Overhaul. На примере: слева без эффекта, справа с ним.</description>
-              <image path="fomod\images\scanlines.jpg" />
-              <files>
-                <folder source="09 Scanline style\gamedata" destination="gamedata" priority="1" />
-              </files>
-              <typeDescriptor><type name="Optional" /></typeDescriptor>
-            </plugin>
-          </plugins>
-        </group>
+        <group name="Language / Язык" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="English">
+            <description>The installer pages are in English. The mod itself follows the language of the game.</description>
+            <image path="fomod\images\lang_en.jpg" />
+            <conditionFlags><flag name="lang">en</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Русский">
+            <description>Страницы установщика будут на русском. Язык самого мода зависит от языка игры.</description>
+            <image path="fomod\images\lang_ru.jpg" />
+            <conditionFlags><flag name="lang">ru</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
       </optionalFileGroups>
     </installStep>
-    <installStep name="PDA Taskboard Redesign add-ons / Дополнения для PDA Taskboard Redesign">
+    <installStep name="Better Tasklist">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
       <optionalFileGroups order="Explicit">
-        <group name="Need PDA Taskboard Redesign / Нужен PDA Taskboard Redesign" type="SelectAny">
-          <plugins order="Explicit">
-            <plugin name="Portraits for offline quest givers fix / Исправление портретов далёких заказчиков">
-              <description>Task cards show the portrait of quest givers who are far away instead of a gray noise square, and taken assassination quests show the target.
-
-На карточках заданий вместо серого шума показывается портрет далёкого заказчика, а во взятых заказах на убийство показана цель.</description>
-              <files>
-                <folder source="03 Offline portraits fix\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Recommended" /></typeDescriptor>
-            </plugin>
-            <plugin name="Icon frames / Рамки для картинок">
-              <description>A thin frame with a bevelled corner around portraits and task pictures on task cards and around HUD PDA notification icons, on the portraits of the PDA Contacts tab and on the Encyclopedia pictures. The notification, contacts and Encyclopedia frames work without PDA Taskboard Redesign.
-
-Тонкая рамка со скошенным углом вокруг портретов и картинок на карточках заданий и вокруг значков уведомлений КПК, на портретах вкладки КПК «Контакты» и на картинках справочника. Эти рамки работают и без PDA Taskboard Redesign.</description>
-              <image path="fomod\images\frames.jpg" />
-              <files>
-                <folder source="04 Icon frames\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Recommended" /></typeDescriptor>
-            </plugin>
-            <plugin name="Black and white kill targets / Чёрно-белые цели">
-              <description>The picture of a kill target on task cards is shown in black and white (DirectX 10/11 only).
-
-Картинка цели на убийство на карточке задания становится чёрно-белой (только DirectX 10/11).</description>
-              <image path="fomod\images\gray.jpg" />
-              <files>
-                <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Optional" /></typeDescriptor>
-            </plugin>
-            <plugin name="Kill target crosshair / Прицел на цели">
-              <description>A sniper scope crosshair over the face of a kill target on task cards.
-
-Прицельная сетка на лице цели на карточках заказов на убийство.</description>
-              <image path="fomod\images\crosshair.jpg" />
-              <files>
-                <folder source="06 Kill target crosshair\gamedata" destination="gamedata" priority="0" />
-              </files>
-              <typeDescriptor><type name="Recommended" /></typeDescriptor>
-            </plugin>
-          </plugins>
-        </group>
+        <group name="Better Tasklist" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Tasklist">
+            <description>Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.</description>
+            <image path="fomod\images\tasklist_en.jpg" />
+            <conditionFlags><flag name="en_tasklist">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Better Taskboard">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Taskboard" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Taskboard">
+            <description>A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, a choice of bounty targets and stashes, and a list for cancelling tasks. Fixes are included: long text stays inside its box, fetch tasks name the right item, cancel cards show details. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.</description>
+            <image path="fomod\images\frames.jpg" />
+            <conditionFlags><flag name="en_taskboard">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Task cards" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Portraits of far away quest givers">
+            <description>Task cards show the portrait of a quest giver who is far away instead of grey noise, and taken assassination tasks show the target.</description>
+            <image path="fomod\images\offline_en.jpg" />
+            <conditionFlags><flag name="en_offline">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Icon frames">
+            <description>A thin frame with a cut corner around portraits and pictures on task cards, PDA notifications, the Contacts tab and the Encyclopedia.</description>
+            <image path="fomod\images\frames.jpg" />
+            <conditionFlags><flag name="en_frames">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Kill target crosshair">
+            <description>A sniper crosshair over the face of a kill target. Needs Better Taskboard.</description>
+            <image path="fomod\images\crosshair.jpg" />
+            <conditionFlags><flag name="en_crosshair">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Black and white kill targets">
+            <description>The picture of a kill target is black and white (DirectX 10/11). Needs Better Taskboard.</description>
+            <image path="fomod\images\gray.jpg" />
+            <conditionFlags><flag name="en_gray">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Expanded PDA Statistic">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Expanded PDA Statistic" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Expanded PDA Statistic">
+            <description>A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Replaces SoC style PDA statistic window; its saved data is kept.</description>
+            <image path="fomod\images\statistic.jpg" />
+            <conditionFlags><flag name="en_statistic">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="PDA Notes">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="PDA Notes" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Notes">
+            <description>Write your own notes in sections. The window opens with the Home key (change it in MCM); the notes can also be read in the PDA Encyclopedia. Notes are stored in the save game.</description>
+            <image path="fomod\images\notes_en.jpg" />
+            <conditionFlags><flag name="en_notes">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Expanded Notification Sounds">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Expanded Notification Sounds" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Expanded Notification Sounds">
+            <description>Choose the sound and volume of every type of PDA notification in MCM, or mute it. 11 new sounds and 15 slots for your own. Nothing changes until you pick a sound.</description>
+            <image path="fomod\images\sounds_en.jpg" />
+            <conditionFlags><flag name="en_sounds">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Map Zoom">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Map Zoom" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Map Zoom">
+            <description>Lets you zoom the PDA map in much closer. The limit is set in MCM, page PDA Expanded, from 6 (unmodded) to 30; 27 by default. A change works after a game restart. Replaces Advanced map scale in the PDA.</description>
+            <image path="fomod\images\zoom_en.jpg" />
+            <conditionFlags><flag name="en_zoom">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="HD Map">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Choose your Meadow (Pole) level" type="SelectAtMostOne"><plugins order="Explicit">
+          <plugin name="Default GAMMA">
+            <description>Grey PDA maps of the levels and the global map in up to 4096 px (IL BetterMaps Grey). For the usual GAMMA levels.</description>
+            <image path="fomod\images\hdmap_en.jpg" />
+            <conditionFlags><flag name="en_map">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Redux X Meadow">
+            <description>The same maps, with the Meadow map made for "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.</description>
+            <image path="fomod\images\hdmap_meadow_en.jpg" />
+            <conditionFlags><flag name="en_map_redux">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="HD PDA pictures">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="HD icons and task pictures">
+            <description>Sharper versions of the game's pictures: notifications, achievements, money, items and tasks.</description>
+            <image path="fomod\images\hd.jpg" />
+            <conditionFlags><flag name="en_hd">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Exact quest item pictures">
+            <description>"Bring item" quests show the exact item, hunting quests show the mutant.</description>
+            <image path="fomod\images\quest_items.jpg" />
+            <conditionFlags><flag name="en_quest">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Larger message portraits">
+            <description>The NPC portrait in PDA messages on the HUD is twice as big. The size is set in MCM.</description>
+            <image path="fomod\images\portraits_en.jpg" />
+            <conditionFlags><flag name="en_portraits">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="NPC portraits fix">
+            <description>NPCs from Dux's Innemurable Characters Kit (base GAMMA) get a face of the same faction instead of an emblem. Works after a game restart.</description>
+            <image path="fomod\images\npc_portraits_en.jpg" />
+            <conditionFlags><flag name="en_npcfix">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Picture style" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Scanlines and softer colours">
+            <description>HD icons, task and quest item pictures get faint scanlines and softer colours, like KVMA Portraits Overhaul. Left: without, right: with it.</description>
+            <image path="fomod\images\scanlines.jpg" />
+            <conditionFlags><flag name="en_scanlines">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: do you use it?">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Fatal Error 1.7.9.6 by Ncenka" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="No">
+            <description>Skip the Fatal Error pages.</description>
+            <image path="fomod\images\skip_en.jpg" />
+            <conditionFlags><flag name="en_nofe">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Yes, install the patches">
+            <description>Only with Fatal Error 1.7.9.6: without it the game will not work. Adds the tier limits (turning in tasks from the PDA, the RF receiver app and Artefact Almanac need an HP iPAQ h1945 or a higher tier) and a "Back to Launcher" button in the RF receiver app. Replaces Fatal Error Patches and Improvements.</description>
+            <image path="fomod\images\tiers_limit_en.jpg" />
+            <conditionFlags><flag name="en_fe">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: PDA items">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="PDA item icons" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="New PDA icons">
+            <description>Rendered icons for every Fatal Error PDA. Badges, size and resolution are on the next page.</description>
+            <image path="fomod\images\tiers-on.png" />
+            <conditionFlags><flag name="en_icons">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Keep my current icons">
+            <description>PDA icons stay as Fatal Error or your icon mod sets them.</description>
+            <image path="fomod\images\keep_en.jpg" />
+            <conditionFlags><flag name="en_keepicons">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="PDA names" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Model names">
+            <description>Version 0.1, v2.0 and v3.1 become HP iPAQ h1930, Dell Axim X51v and Juniper Archer Field PC.</description>
+            <image path="fomod\images\model-names.png" />
+            <conditionFlags><flag name="en_names">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Milspec PDA names in MCM">
+            <description>The Milspec PDA page in MCM uses the same model names.</description>
+            <image path="fomod\images\milspec_en.jpg" />
+            <conditionFlags><flag name="en_milspec">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: icon style">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Tier badges" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="With tier badges">
+            <description>Every PDA shows its tier.</description>
+            <image path="fomod\images\tiers-on.png" />
+            <conditionFlags><flag name="en_tier">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Without tier badges">
+            <description>Only the PDA itself.</description>
+            <image path="fomod\images\tiers-off.png" />
+            <conditionFlags><flag name="en_notier">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Icon size" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="1x1">
+            <description>Must match "FE - PDA Icons" in the Fatal Error installer: 1x1.</description>
+            <image path="fomod\images\size-1x1.png" />
+            <conditionFlags><flag name="en_s1">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="2x1">
+            <description>Must match "FE - PDA Icons" in the Fatal Error installer: 2x1.</description>
+            <image path="fomod\images\size-2x1.png" />
+            <conditionFlags><flag name="en_s2">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Icon resolution" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="HD Icons Framework (100 px)">
+            <description>For builds with HD Inventory Icons Framework, GAMMA included.</description>
+            <image path="fomod\images\icons_hd_en.jpg" />
+            <conditionFlags><flag name="en_r100">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Standard (50 px)">
+            <description>For builds without HD Inventory Icons Framework.</description>
+            <image path="fomod\images\icons_nonhd_en.jpg" />
+            <conditionFlags><flag name="en_r50">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: fixes">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="PDA screen" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Fix Advantech zoom">
+            <description>Only for Fatal Error's "New PDA 3D Models" in GAMMA. The Advantech P37B screen is no longer cut off when zoomed in. The picture shows it before the fix.</description>
+            <image path="fomod\images\advantech-zoom-before.jpg" />
+            <conditionFlags><flag name="en_advantech">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Launcher icons" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Grey Almanac icon">
+            <description>The Artefact Almanac icon matches the other launcher icons.</description>
+            <image path="fomod\images\almanac_en.jpg" />
+            <conditionFlags><flag name="en_almanac">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="BIOS icon without frame">
+            <description>Removes the thin square frame around the BIOS icon.</description>
+            <image path="fomod\images\bios_en.jpg" />
+            <conditionFlags><flag name="en_bios">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Task Board icon without black background">
+            <description>The background of the Task Board icon becomes transparent.</description>
+            <image path="fomod\images\taskboard_icon_en.jpg" />
+            <conditionFlags><flag name="en_boardicon">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Living Devices">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Patch for Living Devices v1.6 by Erandis" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Living Devices patch">
+            <description>Only with Living Devices v1.6. The PDA screen no longer lights what is behind it, and broken or switched-off devices do not glow. Keep PDA Expanded below Living Devices in MO2.</description>
+            <image path="fomod\images\living_en.jpg" />
+            <conditionFlags><flag name="en_living">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Better Tasklist">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Better Tasklist" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Tasklist (список заданий)">
+            <description>Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.</description>
+            <image path="fomod\images\tasklist_ru.jpg" />
+            <conditionFlags><flag name="ru_tasklist">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Better Taskboard">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Доска заданий" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Taskboard (доска заданий)">
+            <description>Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника, список для отмены заданий. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет, в списке отмены видны подробности. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.</description>
+            <image path="fomod\images\frames.jpg" />
+            <conditionFlags><flag name="ru_taskboard">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Карточки заданий" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Портреты далёких заказчиков">
+            <description>На карточках вместо серого шума показывается портрет далёкого заказчика, а во взятых заказах на убийство показана цель.</description>
+            <image path="fomod\images\offline_ru.jpg" />
+            <conditionFlags><flag name="ru_offline">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Рамки для картинок">
+            <description>Тонкая рамка со срезанным углом вокруг портретов и картинок на карточках заданий, в уведомлениях КПК, на вкладке «Контакты» и в справочнике.</description>
+            <image path="fomod\images\frames.jpg" />
+            <conditionFlags><flag name="ru_frames">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Прицел на цели">
+            <description>Прицельная сетка на лице цели в заказах на убийство. Нужен Better Taskboard.</description>
+            <image path="fomod\images\crosshair.jpg" />
+            <conditionFlags><flag name="ru_crosshair">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Чёрно-белые цели">
+            <description>Картинка цели в заказах на убийство чёрно-белая (DirectX 10/11). Нужен Better Taskboard.</description>
+            <image path="fomod\images\gray.jpg" />
+            <conditionFlags><flag name="ru_gray">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Expanded PDA Statistic">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Expanded PDA Statistic" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Expanded PDA Statistic (статистика)">
+            <description>Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Заменяет SoC style PDA statistic window, накопленные данные сохраняются.</description>
+            <image path="fomod\images\statistic.jpg" />
+            <conditionFlags><flag name="ru_statistic">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="PDA Notes: заметки">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="PDA Notes" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Notes (заметки)">
+            <description>Пишите свои заметки и раскладывайте их по разделам. Окно открывается клавишей Home (меняется в MCM), прочитать заметки можно и в справочнике КПК. Заметки хранятся в сохранении.</description>
+            <image path="fomod\images\notes_ru.jpg" />
+            <conditionFlags><flag name="ru_notes">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Expanded Notification Sounds">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Expanded Notification Sounds" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Expanded Notification Sounds (звуки)">
+            <description>В MCM можно выбрать звук и громкость для каждого типа уведомлений КПК или выключить его. 11 новых звуков и 15 мест для своих. Пока вы ничего не выбрали, звуки остаются прежними.</description>
+            <image path="fomod\images\sounds_ru.jpg" />
+            <conditionFlags><flag name="ru_sounds">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Map Zoom: приближение карты">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Map Zoom" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Map Zoom (приближение карты)">
+            <description>Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.</description>
+            <image path="fomod\images\zoom_ru.jpg" />
+            <conditionFlags><flag name="ru_zoom">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="HD Map: карта высокого качества">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Выберите вашу локацию «Поляна»" type="SelectAtMostOne"><plugins order="Explicit">
+          <plugin name="Обычная GAMMA">
+            <description>Серые карты локаций и общая карта для КПК в разрешении до 4096 px (IL BetterMaps Grey). Для обычных локаций GAMMA.</description>
+            <image path="fomod\images\hdmap_ru.jpg" />
+            <conditionFlags><flag name="ru_map">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Redux X Meadow">
+            <description>Те же карты, но карта Поляны сделана для мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.</description>
+            <image path="fomod\images\hdmap_meadow_ru.jpg" />
+            <conditionFlags><flag name="ru_map_redux">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="HD картинки КПК">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="HD иконки и картинки заданий">
+            <description>Чёткие версии картинок игры: уведомления, достижения, деньги, предметы и задания.</description>
+            <image path="fomod\images\hd.jpg" />
+            <conditionFlags><flag name="ru_hd">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Картинки нужных предметов">
+            <description>В заданиях «принеси предмет» показан именно нужный предмет, в заданиях на охоту показан сам мутант.</description>
+            <image path="fomod\images\quest_items.jpg" />
+            <conditionFlags><flag name="ru_quest">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Крупные портреты в сообщениях">
+            <description>Портрет NPC в сообщениях КПК на экране вдвое крупнее. Размер настраивается в MCM.</description>
+            <image path="fomod\images\portraits_ru.jpg" />
+            <conditionFlags><flag name="ru_portraits">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Исправление портретов NPC">
+            <description>NPC из Dux's Innemurable Characters Kit (есть в базовой GAMMA) получают лицо своей группировки вместо эмблемы. Действует после перезапуска игры.</description>
+            <image path="fomod\images\npc_portraits_ru.jpg" />
+            <conditionFlags><flag name="ru_npcfix">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Стиль картинок" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Полосы развёртки и мягкие цвета">
+            <description>HD иконки, картинки заданий и предметов получают лёгкие полосы развёртки и мягкие цвета, как в KVMA Portraits Overhaul. Слева без эффекта, справа с ним.</description>
+            <image path="fomod\images\scanlines.jpg" />
+            <conditionFlags><flag name="ru_scanlines">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: он у вас установлен?">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Fatal Error 1.7.9.6 от Ncenka" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="Нет">
+            <description>Пропустить страницы Fatal Error.</description>
+            <image path="fomod\images\skip_ru.jpg" />
+            <conditionFlags><flag name="ru_nofe">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Да, установить патчи">
+            <description>Только вместе с Fatal Error 1.7.9.6: без него игра не заработает. Добавляет ограничения по тиру (для сдачи заданий из КПК, радиоприёмника и Artefact Almanac нужен HP iPAQ h1945 или КПК более высокого тира) и кнопку «Назад в меню» в радиоприёмнике. Заменяет Fatal Error Patches and Improvements.</description>
+            <image path="fomod\images\tiers_limit_ru.jpg" />
+            <conditionFlags><flag name="ru_fe">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: предметы КПК">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Иконки КПК" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="Новые иконки КПК">
+            <description>Иконки-рендеры для всех КПК из Fatal Error. Значки, размер и разрешение выбираются на следующей странице.</description>
+            <image path="fomod\images\tiers-on.png" />
+            <conditionFlags><flag name="ru_icons">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Оставить мои иконки">
+            <description>Иконки КПК остаются такими, как их задаёт Fatal Error или ваш мод на иконки.</description>
+            <image path="fomod\images\keep_ru.jpg" />
+            <conditionFlags><flag name="ru_keepicons">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Названия КПК" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Названия моделей">
+            <description>Версии 0.1, 2.0 и 3.1 получают названия HP iPAQ h1930, Dell Axim X51v и Juniper Archer Field PC.</description>
+            <image path="fomod\images\model-names.png" />
+            <conditionFlags><flag name="ru_names">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Названия в MCM Milspec PDA">
+            <description>На странице Milspec PDA в MCM используются те же названия моделей.</description>
+            <image path="fomod\images\milspec_ru.jpg" />
+            <conditionFlags><flag name="ru_milspec">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: вид иконок">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Значки тира" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="Со значками тира">
+            <description>На каждом КПК виден его тир.</description>
+            <image path="fomod\images\tiers-on.png" />
+            <conditionFlags><flag name="ru_tier">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Без значков тира">
+            <description>Только сам КПК.</description>
+            <image path="fomod\images\tiers-off.png" />
+            <conditionFlags><flag name="ru_notier">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Размер иконок" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="1x1">
+            <description>Должен совпадать с пунктом «FE - PDA Icons» в установщике Fatal Error: 1x1.</description>
+            <image path="fomod\images\size-1x1.png" />
+            <conditionFlags><flag name="ru_s1">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="2x1">
+            <description>Должен совпадать с пунктом «FE - PDA Icons» в установщике Fatal Error: 2x1.</description>
+            <image path="fomod\images\size-2x1.png" />
+            <conditionFlags><flag name="ru_s2">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Разрешение иконок" type="SelectExactlyOne"><plugins order="Explicit">
+          <plugin name="HD Icons Framework (100 px)">
+            <description>Для сборок с HD Inventory Icons Framework, в том числе GAMMA.</description>
+            <image path="fomod\images\icons_hd_ru.jpg" />
+            <conditionFlags><flag name="ru_r100">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+          <plugin name="Обычное (50 px)">
+            <description>Для сборок без HD Inventory Icons Framework.</description>
+            <image path="fomod\images\icons_nonhd_ru.jpg" />
+            <conditionFlags><flag name="ru_r50">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Fatal Error: исправления">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Экран КПК" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Исправить приближение Advantech">
+            <description>Только для варианта «New PDA 3D Models» в Fatal Error с GAMMA. Экран Advantech P37B больше не обрезается при приближении. На картинке вид до исправления.</description>
+            <image path="fomod\images\advantech-zoom-before.jpg" />
+            <conditionFlags><flag name="ru_advantech">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Иконки меню приложений" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Серая иконка альманаха">
+            <description>Иконка Artefact Almanac не выделяется среди остальных иконок меню.</description>
+            <image path="fomod\images\almanac_ru.jpg" />
+            <conditionFlags><flag name="ru_almanac">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Иконка BIOS без рамки">
+            <description>Убирает тонкую квадратную рамку вокруг иконки BIOS.</description>
+            <image path="fomod\images\bios_ru.jpg" />
+            <conditionFlags><flag name="ru_bios">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Иконка доски заданий без чёрного фона">
+            <description>Фон иконки доски заданий становится прозрачным.</description>
+            <image path="fomod\images\taskboard_icon_ru.jpg" />
+            <conditionFlags><flag name="ru_boardicon">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Living Devices">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Патч для Living Devices v1.6 от Erandis" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Патч для Living Devices">
+            <description>Только вместе с Living Devices v1.6. Экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. В MO2 поставьте PDA Expanded ниже Living Devices.</description>
+            <image path="fomod\images\living_ru.jpg" />
+            <conditionFlags><flag name="ru_living">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
       </optionalFileGroups>
     </installStep>
   </installSteps>
+  <conditionalFileInstalls><patterns>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_tasklist" value="on" />
+        </dependencies>
+        <files>
+          <folder source="10 Better Tasklist\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_taskboard" value="on" />
+        </dependencies>
+        <files>
+          <folder source="20 Better Taskboard\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_offline" value="on" />
+        </dependencies>
+        <files>
+          <folder source="03 Offline portraits fix\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_frames" value="on" />
+        </dependencies>
+        <files>
+          <folder source="04 Icon frames\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_crosshair" value="on" />
+        </dependencies>
+        <files>
+          <folder source="06 Kill target crosshair\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_gray" value="on" />
+        </dependencies>
+        <files>
+          <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_statistic" value="on" />
+        </dependencies>
+        <files>
+          <folder source="30 Expanded PDA Statistic\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_notes" value="on" />
+        </dependencies>
+        <files>
+          <folder source="40 PDA Notes\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_sounds" value="on" />
+        </dependencies>
+        <files>
+          <folder source="50 Expanded Notification Sounds\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_zoom" value="on" />
+        </dependencies>
+        <files>
+          <folder source="60 Map Zoom\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map_redux" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_hd" value="on" />
+        </dependencies>
+        <files>
+          <folder source="01 HD pictures\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_quest" value="on" />
+        </dependencies>
+        <files>
+          <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_portraits" value="on" />
+        </dependencies>
+        <files>
+          <folder source="07 Larger message portraits\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_npcfix" value="on" />
+        </dependencies>
+        <files>
+          <folder source="08 NPC portraits fix\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_scanlines" value="on" />
+        </dependencies>
+        <files>
+          <folder source="09 Scanline style\gamedata" destination="gamedata" priority="1" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+        </dependencies>
+        <files>
+          <folder source="80 FE PDA App Access\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_names" value="on" />
+        </dependencies>
+        <files>
+          <folder source="85 FE PDA Model Names\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_milspec" value="on" />
+        </dependencies>
+        <files>
+          <folder source="91 FE Milspec PDA Model Names\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_advantech" value="on" />
+        </dependencies>
+        <files>
+          <folder source="88 FE Advantech Zoom Fix\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_almanac" value="on" />
+        </dependencies>
+        <files>
+          <folder source="90 FE Grey Almanac Icon\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_bios" value="on" />
+        </dependencies>
+        <files>
+          <folder source="98 FE No BIOS Frame\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_boardicon" value="on" />
+        </dependencies>
+        <files>
+          <folder source="99 FE Transparent Task Board Icon\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_living" value="on" />
+        </dependencies>
+        <files>
+          <folder source="100 FE Living Devices Patch\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_notier" value="on" />
+          <flagDependency flag="en_s1" value="on" />
+          <flagDependency flag="en_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="81 FE 1x1 No Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="86 FE 1x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_notier" value="on" />
+          <flagDependency flag="en_s2" value="on" />
+          <flagDependency flag="en_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="82 FE 2x1 No Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="87 FE 2x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_tier" value="on" />
+          <flagDependency flag="en_s1" value="on" />
+          <flagDependency flag="en_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="83 FE 1x1 With Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="86 FE 1x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_tier" value="on" />
+          <flagDependency flag="en_s2" value="on" />
+          <flagDependency flag="en_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="84 FE 2x1 With Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="87 FE 2x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_notier" value="on" />
+          <flagDependency flag="en_s1" value="on" />
+          <flagDependency flag="en_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="92 FE 1x1 No Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="96 FE 1x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_notier" value="on" />
+          <flagDependency flag="en_s2" value="on" />
+          <flagDependency flag="en_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="93 FE 2x1 No Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="97 FE 2x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_tier" value="on" />
+          <flagDependency flag="en_s1" value="on" />
+          <flagDependency flag="en_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="94 FE 1x1 With Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="96 FE 1x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_fe" value="on" />
+          <flagDependency flag="en_icons" value="on" />
+          <flagDependency flag="en_tier" value="on" />
+          <flagDependency flag="en_s2" value="on" />
+          <flagDependency flag="en_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="95 FE 2x1 With Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="97 FE 2x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_tasklist" value="on" />
+        </dependencies>
+        <files>
+          <folder source="10 Better Tasklist\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_taskboard" value="on" />
+        </dependencies>
+        <files>
+          <folder source="20 Better Taskboard\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_offline" value="on" />
+        </dependencies>
+        <files>
+          <folder source="03 Offline portraits fix\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_frames" value="on" />
+        </dependencies>
+        <files>
+          <folder source="04 Icon frames\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_crosshair" value="on" />
+        </dependencies>
+        <files>
+          <folder source="06 Kill target crosshair\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_gray" value="on" />
+        </dependencies>
+        <files>
+          <folder source="05 Black and white targets\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_statistic" value="on" />
+        </dependencies>
+        <files>
+          <folder source="30 Expanded PDA Statistic\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_notes" value="on" />
+        </dependencies>
+        <files>
+          <folder source="40 PDA Notes\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_sounds" value="on" />
+        </dependencies>
+        <files>
+          <folder source="50 Expanded Notification Sounds\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_zoom" value="on" />
+        </dependencies>
+        <files>
+          <folder source="60 Map Zoom\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map_redux" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_hd" value="on" />
+        </dependencies>
+        <files>
+          <folder source="01 HD pictures\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_quest" value="on" />
+        </dependencies>
+        <files>
+          <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_portraits" value="on" />
+        </dependencies>
+        <files>
+          <folder source="07 Larger message portraits\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_npcfix" value="on" />
+        </dependencies>
+        <files>
+          <folder source="08 NPC portraits fix\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_scanlines" value="on" />
+        </dependencies>
+        <files>
+          <folder source="09 Scanline style\gamedata" destination="gamedata" priority="1" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+        </dependencies>
+        <files>
+          <folder source="80 FE PDA App Access\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_names" value="on" />
+        </dependencies>
+        <files>
+          <folder source="85 FE PDA Model Names\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_milspec" value="on" />
+        </dependencies>
+        <files>
+          <folder source="91 FE Milspec PDA Model Names\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_advantech" value="on" />
+        </dependencies>
+        <files>
+          <folder source="88 FE Advantech Zoom Fix\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_almanac" value="on" />
+        </dependencies>
+        <files>
+          <folder source="90 FE Grey Almanac Icon\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_bios" value="on" />
+        </dependencies>
+        <files>
+          <folder source="98 FE No BIOS Frame\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_boardicon" value="on" />
+        </dependencies>
+        <files>
+          <folder source="99 FE Transparent Task Board Icon\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_living" value="on" />
+        </dependencies>
+        <files>
+          <folder source="100 FE Living Devices Patch\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_notier" value="on" />
+          <flagDependency flag="ru_s1" value="on" />
+          <flagDependency flag="ru_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="81 FE 1x1 No Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="86 FE 1x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_notier" value="on" />
+          <flagDependency flag="ru_s2" value="on" />
+          <flagDependency flag="ru_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="82 FE 2x1 No Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="87 FE 2x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_tier" value="on" />
+          <flagDependency flag="ru_s1" value="on" />
+          <flagDependency flag="ru_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="83 FE 1x1 With Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="86 FE 1x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_tier" value="on" />
+          <flagDependency flag="ru_s2" value="on" />
+          <flagDependency flag="ru_r100" value="on" />
+        </dependencies>
+        <files>
+          <folder source="84 FE 2x1 With Tier\gamedata" destination="gamedata" priority="0" />
+          <folder source="87 FE 2x1 Config\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_notier" value="on" />
+          <flagDependency flag="ru_s1" value="on" />
+          <flagDependency flag="ru_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="92 FE 1x1 No Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="96 FE 1x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_notier" value="on" />
+          <flagDependency flag="ru_s2" value="on" />
+          <flagDependency flag="ru_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="93 FE 2x1 No Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="97 FE 2x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_tier" value="on" />
+          <flagDependency flag="ru_s1" value="on" />
+          <flagDependency flag="ru_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="94 FE 1x1 With Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="96 FE 1x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_fe" value="on" />
+          <flagDependency flag="ru_icons" value="on" />
+          <flagDependency flag="ru_tier" value="on" />
+          <flagDependency flag="ru_s2" value="on" />
+          <flagDependency flag="ru_r50" value="on" />
+        </dependencies>
+        <files>
+          <folder source="95 FE 2x1 With Tier Non-HD\gamedata" destination="gamedata" priority="0" />
+          <folder source="97 FE 2x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+  </patterns></conditionalFileInstalls>
 </config>

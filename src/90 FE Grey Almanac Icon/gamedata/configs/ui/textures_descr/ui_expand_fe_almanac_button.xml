@@ -1,0 +1,11 @@
+<w>
+	<!-- The enabled and disabled states show the tinted icon behind the button. -->
+	<file name="ui\almanac_marks">
+		<texture id="expand_fe_almanac_button_e" x="452" y="4" width="8" height="8" />
+		<texture id="expand_fe_almanac_button_d" x="452" y="4" width="8" height="8" />
+	</file>
+	<file name="ui\almanac_app">
+		<texture id="expand_fe_almanac_button_h" x="0" y="256" width="256" height="256" />
+		<texture id="expand_fe_almanac_button_t" x="0" y="256" width="256" height="256" />
+	</file>
+</w>

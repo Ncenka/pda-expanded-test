@@ -1,0 +1,200 @@
+-- Shared utility helpers for PDA Taskboard.
+
+function compact_text(value)
+	if value == nil then return nil end
+
+	local text = tostring(value)
+
+	-- Strip formatting only for checks and title resolving.
+	text = string.gsub(text, "%%c%[[^%]]+%]", "")
+	text = string.gsub(text, "%%c", "")
+	text = string.gsub(text, "\\n", " ")
+	text = string.gsub(text, "\n", " ")
+	text = string.gsub(text, "\r", " ")
+	text = string.gsub(text, "\t", " ")
+	text = string.gsub(text, "  +", " ")
+	text = string.gsub(text, "^%s+", "")
+	text = string.gsub(text, "%s+$", "")
+
+	if text == "" or text == "-" or text == "nil" then
+		return nil
+	end
+
+	return text
+end
+
+function clean_title(value, options)
+	options = options or {}
+
+	local title = compact_text(value)
+	if not title then return nil end
+
+	-- Remove only an empty trailing separator. Meaningful inner separators stay intact:
+	-- "Идти в науку - значит терпеть муку" remains unchanged.
+	title = string.gsub(title, "%s*%-%s*$", "")
+	title = string.gsub(title, "%s*–%s*$", "")
+	title = string.gsub(title, "%s*—%s*$", "")
+	title = string.gsub(title, "%s*−%s*$", "")
+	title = string.gsub(title, "%s*―%s*$", "")
+	title = string.gsub(title, "%s*‐%s*$", "")
+	title = string.gsub(title, "%s*‑%s*$", "")
+	title = compact_text(title)
+
+	if not title then return nil end
+
+	if options.reject_generic then
+		-- Fetch tasks can emit generic captions instead of real titles.
+		if title == "ui_inv_needs:" then return nil end
+		if string.len(title) <= 24 and string.match(title, ":$") then return nil end
+	end
+
+	if options.reject_keys then
+		-- Untranslated keys usually look like simulation_task_1_name.
+		if string.find(title, "_") and not string.find(title, " ") then return nil end
+	end
+
+	return title
+end
+
+function normalize_formatted_text(value)
+	if value == nil then return nil end
+	if not compact_text(value) then return nil end
+
+	local text = tostring(value)
+
+	-- Preserve color tags and line breaks. Only keep the original cleanup for a
+	-- space after literal UI newlines.
+	text = string.gsub(text, "\\n ", "\\n")
+	text = string.gsub(text, "^%s+", "")
+	text = string.gsub(text, "%s+$", "")
+
+	return text
+end
+
+function first_line_and_tail(text)
+	if not text then return nil, nil end
+
+	local literal_pos = string.find(text, "\\n", 1, true)
+	local newline_pos = string.find(text, "\n", 1, true)
+	local pos = nil
+	local sep_len = 0
+
+	if literal_pos and newline_pos then
+		if literal_pos < newline_pos then
+			pos = literal_pos
+			sep_len = 2
+		else
+			pos = newline_pos
+			sep_len = 1
+		end
+	elseif literal_pos then
+		pos = literal_pos
+		sep_len = 2
+	elseif newline_pos then
+		pos = newline_pos
+		sep_len = 1
+	end
+
+	if not pos then
+		return text, nil
+	end
+
+	local first = string.sub(text, 1, pos - 1)
+	local tail = string.sub(text, pos + sep_len)
+
+	-- UI strings often add one extra space after \n.
+	tail = string.gsub(tail, "^%s+", "")
+
+	if not compact_text(tail) then
+		tail = nil
+	end
+
+	return first, tail
+end
+
+function looks_like_counter_text(value)
+	local text = compact_text(value)
+	if not text then return false end
+
+	if string.match(text, "^[xх]%d+") then return true end
+	if string.find(text, "в инвентаре") then return true end
+	if string.find(text, "в тайниках") then return true end
+
+	return false
+end
+
+function split_legacy_details(value)
+	local details = normalize_formatted_text(value)
+	if not details then return nil, nil end
+
+	if looks_like_counter_text(details) then
+		return nil, details
+	end
+
+	local first, tail = first_line_and_tail(details)
+	local subtitle = clean_title(first)
+	local body = normalize_formatted_text(tail)
+
+	if not subtitle then
+		return nil, body
+	end
+
+	return subtitle, body
+end
+
+function join_lines(lines)
+	if not lines or #lines == 0 then return nil end
+	return table.concat(lines, "\\n")
+end
+
+function safe_translate(value)
+	if not value or value == "" then return nil end
+
+	local translated = game.translate_string(value)
+	if translated and translated ~= "" and translated ~= value then
+		return translated
+	end
+
+	return translated or value
+end
+
+function now_ms()
+	if os and os.clock then
+		return os.clock() * 1000
+	end
+
+	if device then
+		local ok, value = pcall(function()
+			return device():time_global()
+		end)
+		if ok and value then
+			return value
+		end
+	end
+
+	if time_global then
+		return time_global()
+	end
+
+	return 0
+end
+
+function table_count(t)
+	local count = 0
+	for _ in pairs(t or {}) do
+		count = count + 1
+	end
+	return count
+end
+
+function task_count(data)
+	local count = 0
+	for _, tasks in pairs(data or {}) do
+		count = count + #tasks
+	end
+	return count
+end
+
+function option_enabled(value)
+	return value == true or value == 1 or value == "1" or value == "true"
+end

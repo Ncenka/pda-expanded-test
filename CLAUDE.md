@@ -1,10 +1,43 @@
-# HD PDA Icons Overhaul
+# PDA Expanded
 
-Goal: one mod with installer options instead of four PDA picture mods (Expand, 2026-12-14).
+Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). Continues HD PDA Icons Overhaul 1.0.5
+(git history included) as 2.0.0. Not tested in game.
 
-## Decisions
+## Decisions (Expand, 2026-12-16)
 
-- FOMOD parts are **fixed** by the installed option (Expand, 2026-12-14). Defaults on: 01-04, 06, 07; off: 05, 09 (08 on since 2026-12-14).
+- Page order: Language, Better Tasklist, Better Taskboard, Expanded PDA Statistic, PDA Notes, Expanded Notification
+  Sounds, Map Zoom, HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has a picture and text.
+- All authors gave permission for the merged parts (Expand, 2026-12-16).
+- Reward: only tasks turned in from the PDA. **MCM** `pda_map_tasks/compensation_percent` (40); **fixed**: one message,
+  round up to 50 (`better_tasklist_reward.script`). No money = no message, no rounding. Money paid later by a timer is separate.
+- Map zoom: **MCM** `hpio/map_zoom` 6-30 (27).
+- HD Map: IL BetterMaps Grey set (default), or the same with our Meadow map for Redux X Meadow.
+- MCM ids, script names and save keys are those of the merged mods: settings and saves stay, and a leftover old mod is
+  overridden instead of hooking twice. Only visible names changed.
+- 03-06, 09 and the tier limits: **fixed** by the installed option, switches in MCM as before.
+
+## Parts (`src/<folder>/gamedata`)
+
+00 Core (always; `hpio_mcm`: the "PDA Expanded" MCM page), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
+30 Expanded PDA Statistic, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 70/71 HD Map, 80-99 Fatal Error,
+100 Living Devices patch. Folder numbers are not the page order.
+
+- Installer: `tools/installer/make_fomod.py` writes `src/fomod/*.xml` (edit its table, never the XML) and must run again
+  after a version change; `tools/installer/pictures.py` draws the pictures. Pages exist once per language; files install
+  through conditions that check language + option, so a hidden page installs nothing.
+- 10: `ui_pda_map_tasks.script` is ours now (from PDA My Tasks2). Its `pda.set_active_subdialog` hook is added on
+  `actor_on_first_update`: Fatal Error's own hook (on_game_load) doesn't call earlier ones for `eptTasks`.
+- Reward hook: `news_manager.relocate_money` is swapped during the task callback, payments stay untouched, because Yellow Stash
+  Chance reads them through `dialogs.relocate_money`. It also wraps `xr_effects.pmap_compensate_*`: keep those names.
+- 20: the redesign's `pda_16.xml` is left out on purpose: identical to base GAMMA's (293 iTheon) and it would replace Fatal Error's.
+- 60: the engine reads `max_zoom` only from game.ltx at start, so the script rewrites our DLTX file
+  `mod_game_pdax_map_zoom.ltx`; no runtime change of engine configs.
+- 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
+  (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
+- Tests: `tests/unit` (reward, map zoom).
+
+### Pictures (01-09)
+
 - 09 Scanline style: KVMA-like scanlines and saturation .65 baked into copies of the 01 and 02 sheets (`tools/scanlines.py`,
   run again after either sheet changes). The sniper picture's reticle is the 06 overlay texture at 60 % (Expand, 2026-12-15).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
@@ -21,43 +54,32 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
 
-## Parts (`src/<option>/gamedata`)
-
-00 Core (required), 01 HD pictures, 02 Quest item pictures, 03 Offline portraits fix, 04 Icon frames,
-05 Black and white targets, 06 Kill target crosshair, 07 Larger message portraits,
-09 Scanline style (no MCM switch),
-08 NPC portraits fix (no MCM switch: a change needs a game restart; map tool `tools/npc-map/`, notes `docs/npc-portraits.md`). Demo pictures: `tools/demo.py` (screenshot
-`tools/taskboard_shot.png`); the reticle texture: `tools/scope.py`. Code is maintained here. The generators of the 01 and 09 sheets (Blender renders, `compose.py`, `pack.py`, ...) are in `tools/` since 2026-12-16
-(`hd-pda-notification-icons` is retired and archived); `pack.py` writes into `src/01 HD pictures`. The 02 sheet's generators are
-in `tools/quest-items/` (they write into `src/02 Quest item pictures`; notes `docs/quest-pictures.md`), the frame textures in
-`tools/frames/`. The retired source mods are in `D:\Claude Mods\_retired-mods\`.
+Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), `tools/scope.py` (06), `tools/npc-map/` (08).
 
 ## Dependencies and conflicts
 
-- 03, 05 and 06 need PDA Taskboard Redesign (v1.3-test); 04 frames notifications without it. Not in base GAMMA 0.9.5.
-- 08 needs only `29- Dux's Innemurable Characters Kit` (base GAMMA; its NPCs and 248 of the 390 portraits, the
-  rest vanilla); disabled in profile `Claude Test` (2026-12-14). Without it, another mod's emblem NPC could get one
-  of the 10 Dux portraits in the fallback lists (missing picture; no such mod known).
-- Replaces the six merged mods (the four PDA picture mods, PDA Message Portrait Size, NPC Portraits Fix): disable them.
-- 07 uses DXML (modded exes); it scales whatever layout other mods leave.
+- 03, 05, 06 need 20. 08 needs `29- Dux's Innemurable Characters Kit`. 80-99 need Fatal Error 1.7.9.6.
+- Replaces the mods listed in the readmes. Load below the taskboard mods, Fatal Error, Living Devices and Redux X Meadow.
+- Profile `Claude Test` (2026-12-16): no file of ours replaces a winning file of another mod, apart from the merged ones
+  (textures not checked).
 
 ## Related installed mods
 
-- PDA My Tasks2: `ui_pda_map_tasks.script`, `pda_map_tasks_row:Fill` wrapped by 04.
-- PDA_Taskboard_Redesign_v1.3-test: the taskboard scripts patched by 02-06.
-- 463- Tasks QoL Pack: `tasks_fetch.script`, patched by 02.
-- Taskboard Redesign Text Fit (ours): wraps the same `DrawTaskList`.
-- UI Rework G.A.M.M.A. Style (`modxml_ui_pda_msg.script`): sets the message layout that 07 scales.
+- Yellow Stash Chance (ours): wraps `task_manager.task_callback`, `dialogs.relocate_money`.
+- fatal-error-1796test: `mac_mcm.script`, `pda_16.xml`, its `pda.set_active_subdialog` hook.
+- 293 iTheon, 478 lizzardman, 463 Tasks QoL Pack: base GAMMA taskboard files replaced or patched by 20.
+- UI Rework G.A.M.M.A. Style: message layout that 07 scales. Living Devices v1.6: replaced by 100.
 
 ## Open items
 
-- 1.0.0 confirmed tested by Expand and released (2026-12-15).
-- After 1.0.0: 23 pictures of the 01 and 09 sheets fixed after Expand's notes (2026-12-16, generator `tools/marked2.py`); not released, not checked in game.
-- GitHub: public `expand0501/hd-pda-icons-overhaul`; stable release v1.0.0.
-- Other mods' windows that draw the vanilla picture ids unstretched would show them 3x too big. Not checked: a non-GAMMA mod redefining the same ids
-  (ours wins by file name unless its name sorts later); gamma-main and dev2 spot-checked, none redefine them.
+- Nothing of 2.0.0 is tested in game, the MO2 installer included.
+- The old repositories stay until 2.0.0 is tested; then move their `docs/` and generators (Meadow map, notes icon and strings, FE
+  icons) here and archive them in `D:\Claude Mods\_retired-mods`. Until then part details: the `CLAUDE.md` of `soc-style-pda`, `pda-notes`,
+  `pda-notification-sounds`, `taskboard-redesign-fixes`, `meadow-grey-pda-map`, `fatal-error-patches-and-improvements`.
+- No git remote: GitHub name and visibility are Expand's choice.
+- The installer pictures are drawn, except statistics and task cards (game screenshots).
 
 ## More detail
 
-- `docs/notes.md`: art decisions of the 01 pictures (renders, composites, painted look, per-picture choices) and the full rebuild steps.
-- `docs/history.md`: changelog of the retired mod HD PDA Notification Icons (1.0.x-1.2.4).
+- `docs/notes.md`: art decisions of the 01 pictures. `docs/npc-portraits.md`, `docs/quest-pictures.md`.
+- `docs/history.md`: changelog of HD PDA Notification Icons.

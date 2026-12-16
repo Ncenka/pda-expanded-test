@@ -1,0 +1,1212 @@
+-- Living Devices v1.6 by Erandis, patched by Living Devices Patch (Expand).
+local C = {
+    echo_globe   = { 1.00, 0.50, 0.00 },
+    bear_globe   = { 1.00, 0.48, 0.12 },
+    veles_globe  = { 1.00, 0.58, 0.03 },
+    radio_globe  = { 1.00, 0.72, 0.19 },
+
+    veles_scr    = { 0.62, 1.00, 0.69 },
+    svarog_scr   = { 0.71, 0.86, 1.00 },
+    lcd_grey     = { 0.96, 1.00, 0.86 },
+}
+
+local function globe_light(bone, rgb, flare)
+    return { bones = { bone }, rgb = rgb, power = 0.45, range = 0.145, lift = 1.0,
+             breathe = true, flare = flare, vis = { bone }, blink = flare }
+end
+
+local function screen_light(anchor, rgb, flare, vis)
+    local e = { rgb = rgb, power = 0.25, range = 0.13, lift = 1.5, screen = true, flare = flare, vis = vis }
+    if anchor.lerp then e.lerp = anchor.lerp else e.bones = anchor end
+    return e
+end
+
+local function sunk(e)
+    e.lift = -2.0
+    e.power = 0.4
+    return e
+end
+
+local function wash(e)
+    e.lift = 5.0
+    e.power = 0.06
+    return e
+end
+
+local VELES_SCREEN = { lerp = { "light_bone_2", "light_bone_5", 1.1 } }
+
+local PROFILES = {
+
+    dev_diolator_detector_1_hud = { activity = "artefact", on_early = 0.7, no_beep = true, lights = {
+        globe_light("light_bone_1", C.echo_globe, false) } },
+
+    dev_diolator_detector_2_hud = { activity = "artefact", on_early = 0.7, lights = {
+        globe_light("light_bone_1", C.bear_globe, true),
+        screen_light({ "screen_bone_1" }, C.lcd_grey, false, { "screen_bone_1", "screen_bone" }) } },
+    dev_diolator_detector_grizzly_hud = { activity = "artefact", on_early = 0.7, lights = {
+        globe_light("light_bone_1", C.bear_globe, true),
+        screen_light({ "screen_bone_1" }, C.lcd_grey, false, { "screen_bone_1", "screen_bone" }) } },
+    dev_diolator_detector_3_hud = { activity = "artefact", beep_opt = true, on_early = 0.5, lights = {
+        globe_light("light_bone_1", C.veles_globe, true),
+        screen_light(VELES_SCREEN, C.veles_scr, true, { "cover_power" }) } },
+    dev_diolator_detector_4_hud = { activity = "artefact", beep_opt = true, on_early = 0.5, lights = {
+        globe_light("light_bone_1", C.veles_globe, true),
+        screen_light(VELES_SCREEN, C.svarog_scr, true, { "cover_power" }) } },
+
+    dev_radio_diolator_hud = { activity = nil, no_dim = true, lights = {
+        globe_light("light_bone.001", C.radio_globe, false),
+        screen_light({ "screen_bone" }, C.lcd_grey, false, { "screen_bone" }) } },
+
+    diolator_anomaly_detector_hud = { activity = "anomaly", lights = {
+        sunk(screen_light({ lerp = { "wpn_body", "light_bone_1", 1.22 } }, C.lcd_grey, true, nil)),
+        wash(screen_light({ lerp = { "wpn_body", "light_bone_1", 1.22 } }, C.lcd_grey, true, nil)) } },
+    dosimeter_diolator_hud = { activity = "radiation", on_early = 0.7, lights = {
+        screen_light({ "cover" }, C.lcd_grey, true, { "cover" }) } },
+}
+
+local GRYF_TEX = "item\\item_gryf_detector"
+local GRYF_OFFSETS = {
+    dev_diolator_detector_1_hud       = { { -0.0003, -0.0010,  0.0022 } },
+    dev_diolator_detector_2_hud       = { { -0.0001,  0.0005, -0.0004 }, { 0.0003,  0.0037, -0.0007 } },
+    dev_diolator_detector_grizzly_hud = { { -0.0001,  0.0005, -0.0004 }, { 0.0003,  0.0037, -0.0007 } },
+    dev_diolator_detector_3_hud       = { {  0.0036,  0.0002, -0.0065 }, { -0.0001, -0.0011, -0.0051 } },
+    dev_diolator_detector_4_hud       = { {  0.0036, -0.0009, -0.0043 }, { -0.0001, -0.0028, -0.0029 } },
+}
+local GRYF_COLORS = {
+    dev_diolator_detector_3_hud = { [2] = { 0.93, 1.00, 0.91 } },
+    dev_diolator_detector_4_hud = { [2] = { 0.91, 0.99, 1.00 } },
+}
+
+local PROFILE_BY_SECTION = {
+    detector_simple     = "dev_diolator_detector_1_hud",
+    detector_advanced   = "dev_diolator_detector_2_hud",
+    detector_grizzly    = "dev_diolator_detector_grizzly_hud",
+    detector_elite      = "dev_diolator_detector_3_hud",
+    detector_scientific = "dev_diolator_detector_4_hud",
+    detector_anomaly    = "diolator_anomaly_detector_hud",
+    detector_radio      = "dev_radio_diolator_hud",
+    detector_geiger     = "dosimeter_diolator_hud",
+}
+
+local DEFAULTS = {
+    enabled        = true,
+    brightness     = 1.0,
+    range          = 2.5,
+    ingame_key     = (DIK_keys and DIK_keys.DIK_O) or 24,
+    ingame_mod     = 1,
+    breathe_period = 3.5,
+    breathe_depth  = 0.6,
+    activity       = true,
+    flare          = 1.0,
+    textures       = true,
+    blink          = true,
+    veles_beeps    = false,
+    dimtex         = true,
+    smooth         = true,
+    screen         = 1.0,
+    flicker        = true,
+    psi_screen     = true,
+    echo_flash_brightness = 0.5,
+    echo_flash_range      = 0.12,
+    echo_ditch            = 0.35,
+
+    predict        = true,
+    attached       = true,
+    debug          = false,
+}
+local cfg = {}
+
+local NOT_IN_MCM = { predict = true, attached = true, textures = true, dimtex = true, smooth = true }
+
+local function load_settings()
+    for k, def in pairs(DEFAULTS) do
+        local ok, v = false, nil
+        if not NOT_IN_MCM[k] then
+            ok, v = pcall(function() return ui_mcm and ui_mcm.get("detector_glow/" .. k) end)
+        end
+        if NOT_IN_MCM[k] then
+            cfg[k] = def
+        elseif ok and v ~= nil and type(v) == type(def) then
+            cfg[k] = v
+        else
+            cfg[k] = def
+        end
+    end
+end
+
+local function dbg(msg)
+    if cfg.debug then printf("[detector glow] " .. msg) end
+end
+
+local FADE_IN_SEC      = 0.20
+local FADE_OUT_SEC     = 0.25
+local HIDE_FADE_SEC    = 0.10
+local SCAN_MS          = 250
+local BATTERY_MS       = 2000
+local LOW_BATT_MARGIN  = 0.10
+local ENV_FLICKER_MS   = 500
+local ELEC_FLICKER_MIN = 0.4
+local NEAR_REACH       = 0.19
+local DEFAULT_AF_RADIUS = 30
+local ANOMALY_RADIUS   = 20
+local SETTLE_GIVEUP_MS = 2000
+local LIFT_FREEZE_TICKS = 10
+
+local cur = nil
+local level_now = 0.0
+local last_ms = nil
+local t_sec = 0.0
+local next_scan = 0
+local next_batt = 0
+local charged = true
+local activity_p = 0.0
+local beep_timer = 0.0
+local beep_env = 0.0
+local beep_period = nil
+local low_batt = 0.0
+local env_flicker = false
+local next_env = 0
+local flick_psi, flick_next = 1.0, 0
+local flick_batt, flick_batt_next = 1.0, 0
+local flick_elec, flick_elec_next = 1.0, 0
+local prev_cam = nil
+local next_pos_log = 0
+local visual_cache = {}
+local bad_bone_cache = {}
+local settle_since, settle_id = nil, nil
+
+-- false only when the engine or a mod switched the device off (broken or shut down, e.g. Fatal Error)
+local function device_enabled(obj)
+    local ok, v = pcall(obj.is_device_enabled, obj)
+    return not (ok and v == false)
+end
+
+local function clamp(x, a, b) if x < a then return a elseif x > b then return b end return x end
+
+local function kill_lights()
+
+    if cur and cur.glow and #cur.glow > 0 then
+        local det = db.actor and db.actor:active_detector()
+        if det and det:id() == cur.id then
+            for _, p in ipairs(cur.glow) do
+                pcall(function() det:set_shader(p.id, nil, p.base, true) end)
+            end
+        end
+    end
+    if cur and cur.lights then
+        for _, w in pairs(cur.lights) do
+            if w.kind == "att" then
+                pcall(function() w.l.enabled = false end)
+                pcall(function() w.att:detach_light() end)
+                pcall(function() db.actor:remove_attachment(w.name) end)
+            else
+                pcall(function() w.l.enabled = false; w.l:update() end)
+            end
+        end
+    end
+    cur = nil
+end
+
+local function profile_key_for(sect)
+    local key = visual_cache[sect]
+    if key ~= nil then return key or nil end
+    key = false
+    local hud = ini_sys:r_string_ex(sect, "hud")
+    local vis = hud and ini_sys:r_string_ex(hud, "item_visual")
+    if vis then
+        local base = string.lower(vis):gsub("%.ogf$", ""):match("([^\\/]+)$")
+        if base and PROFILES[base] then key = base end
+    end
+    if not key then
+
+        for s, k in pairs(PROFILE_BY_SECTION) do
+            if sect == s or string.find(sect, "^" .. s) then key = k break end
+        end
+    end
+    visual_cache[sect] = key
+    dbg(tostring(sect) .. ": hud model " .. tostring(vis) .. " -> profile " .. tostring(key or "none"))
+    return key or nil
+end
+
+local ATT_PARENT_BONE = "l_hand"
+
+local ATT_MODEL       = "dynamics\\devices\\dev_detector_1\\dev_diolator_detector_1_hud"
+local ATT_LIGHT_BONE  = "wpn_body"
+local ATT_ROOT_BONE   = 0
+
+local function set_range(l, r, old)
+
+    if old and math.abs(r - old) < 0.002 then return old end
+    l.range = r * 2 + 1
+    l.range = r
+    return r
+end
+
+local function make_script_light(e)
+    local ok, l = pcall(function()
+        local x = script_light()
+        if not x then return nil end
+        x.enabled    = false
+        x.shadow     = false
+        x.volumetric = false
+        x.hud_mode   = true
+        x.type       = 1
+        x.range      = e.range * cfg.range
+        x.color      = fcolor():set(0, 0, 0, 1)
+        x.enabled    = true
+        x:update()
+        return x
+    end)
+    if ok and l then return { kind = "script", l = l } end
+    return nil
+end
+
+local function make_attached_light(e, i)
+    local name = "detector_glow_light_" .. i
+    local ok, w = pcall(function()
+        if db.actor:get_attachment(name) then db.actor:remove_attachment(name) end
+        local a = db.actor:add_attachment(name, ATT_MODEL)
+        if not a then return nil end
+        a:set_type(0)
+        a:set_parent_bone(ATT_PARENT_BONE)
+        a:set_position(0, 0, 0)
+        a:set_rotation(0, 0, 0)
+        a:set_scale(1)
+        a:set_bone_visible(ATT_ROOT_BONE, false, true)
+        local l = attachment_script_light()
+        if not l then db.actor:remove_attachment(name) return nil end
+        l.type       = 1
+        l.shadow     = false
+        l.hud_mode   = true
+        l.color      = fcolor():set(0, 0, 0, 1)
+        l.enabled    = true
+        a:attach_light(l)
+        a:set_light_bone(ATT_LIGHT_BONE)
+        return { kind = "att", att = a, l = l, name = name,
+                 range = set_range(l, e.range * cfg.range * 1.65, nil) }
+    end)
+    if ok and w then return w end
+    pcall(function() db.actor:remove_attachment(name) end)
+    return nil
+end
+
+local function make_light(e, i)
+    if cfg.attached then
+        local w = make_attached_light(e, i)
+        if w then return w end
+        dbg("engine-attached light failed - falling back to a script light")
+    end
+    return make_script_light(e)
+end
+
+local function bones_of(e)
+    if e.lerp then return { e.lerp[1], e.lerp[2] } end
+    return e.bones
+end
+
+local function validate_bones(det, key, prof)
+    if bad_bone_cache[key] then return bad_bone_cache[key] end
+    local ok_root, root = pcall(function() return det:bone_position("wpn_body", true) end)
+    if not ok_root or not root or root.x ~= root.x then return nil end
+    local bad, checked, n_bad = {}, 0, 0
+    for _, e in ipairs(prof.lights) do
+        for _, b in ipairs(bones_of(e)) do
+            if b ~= "wpn_body" and bad[b] == nil then
+                checked = checked + 1
+                local ok, p = pcall(function() return det:bone_position(b, true) end)
+                if not ok or not p or p.x ~= p.x then return nil end
+                dbg(key .. ": bone " .. b .. " is " .. string.format("%.4f", p:distance_to(root)) .. " m from wpn_body")
+                if p:distance_to(root) < 0.0001 then
+                    bad[b] = true
+                    n_bad = n_bad + 1
+                else
+                    bad[b] = false
+                end
+            end
+        end
+    end
+    if checked > 0 and n_bad == checked then return nil end
+    for b, is_bad in pairs(bad) do
+        if is_bad then dbg(key .. ": bone " .. b .. " not found on this model - skipped") end
+    end
+    bad_bone_cache[key] = bad
+    return bad
+end
+
+local taken = {}
+local bone_state = {}
+
+local function dar_list(sect)
+    local ok, list = pcall(function() return detec_bone_hide.valid_detectors[sect] end)
+    return ok and list or nil
+end
+
+local function take_bones(sect, prof)
+    local list = dar_list(sect)
+    taken[sect] = taken[sect] or {}
+    for _, e in ipairs(prof.lights) do
+        for _, b in ipairs(e.vis or {}) do
+            if list then list[b] = nil end
+            taken[sect][b] = true
+        end
+    end
+end
+
+local function release_bones()
+    for sect, bones in pairs(taken) do
+        local list = dar_list(sect)
+        if list then
+            for b in pairs(bones) do list[b] = true end
+        end
+    end
+    taken = {}
+    bone_state = {}
+end
+
+local function set_vis(det, bone, on)
+    if bone_state[bone] == on then return end
+    local ok = pcall(function() det:set_bone_visible(bone, on, false, true) end)
+    if ok then bone_state[bone] = on end
+end
+
+local DIM_STEPS = { 100, 85, 70, 55, 40 }
+local blend_acc = 0
+local dim_ok_cache = {}
+
+local function norm_tex(t)
+    return string.lower(tostring(t or "")):gsub("/", "\\"):gsub("%.dds$", "")
+end
+
+local function variant(base, lvl)
+    if lvl >= 100 then return base end
+    return base:gsub("^item\\", "item\\detector_glow\\") .. "_b" .. lvl
+end
+
+local function variants_present(base)
+    if dim_ok_cache[base] ~= nil then return dim_ok_cache[base] end
+    local ok = true
+    for _, lvl in ipairs(DIM_STEPS) do
+        if lvl < 100 then
+            local found = false
+            pcall(function() found = getFS():exist("$game_textures$", variant(base, lvl) .. ".dds") and true or false end)
+            if not found then ok = false break end
+        end
+    end
+    dim_ok_cache[base] = ok
+    dbg("globe dimming textures for " .. base .. ": " .. (ok and "found" or "not installed"))
+    return ok
+end
+
+local function find_glow_pieces(det)
+    local out = {}
+    pcall(function()
+        for id, m in pairs(det:get_shaders(true)) do
+            local n = tonumber(id)
+            local tex = m and norm_tex(m.texture)
+
+            local dimmed = tex and tex:match("^item\\detector_glow\\(.+)_b%d+$")
+            if dimmed then tex = "item\\" .. dimmed end
+            if n and tex and (tex == "item\\item_emissions" or tex == "item\\item_emissions_grizzly")
+               and variants_present(tex) then
+                out[#out + 1] = { id = n, base = tex, lvl = -1 }
+            end
+        end
+    end)
+    return out
+end
+
+local FIN_TEX = "item\\detector_glow\\echo_fin"
+
+local function find_fin(det)
+    local out = nil
+    pcall(function()
+        for id, m in pairs(det:get_shaders(true)) do
+            local tex = m and norm_tex(m.texture)
+            if tex and tex:find(FIN_TEX, 1, true) == 1 then
+                out = { id = tonumber(id), tex = tex }
+                break
+            end
+        end
+    end)
+    return out
+end
+
+local function set_fin_glow(det, powered)
+    local s = powered and math.floor(clamp(cfg.echo_ditch, 0, 1) * 20 + 0.5) * 5 or 0
+    local tex = string.format("%s\\s%03d", FIN_TEX, s)
+    if cur.fin.tex ~= tex then
+        local ok = pcall(function() det:set_shader(cur.fin.id, nil, tex, true) end)
+        if ok then cur.fin.tex = tex end
+    end
+end
+
+local function set_glow_level(det, lvl)
+    if not (cur and cur.glow) then return end
+    for _, p in ipairs(cur.glow) do
+        if p.lvl ~= lvl then
+            local ok = pcall(function() det:set_shader(p.id, nil, variant(p.base, lvl), true) end)
+            if ok then p.lvl = lvl end
+        end
+    end
+end
+
+local function build(det, sect)
+    local key = profile_key_for(sect)
+    if not key then
+        dbg("no profile for " .. tostring(sect))
+        cur = { id = det:id(), sect = sect, prof = nil, lights = {}, anchors = {} }
+        return
+    end
+    local prof = PROFILES[key]
+    local bad = validate_bones(det, key, prof)
+    if not bad then
+
+        local now = time_global()
+        if not settle_since or settle_id ~= det:id() then
+            settle_since, settle_id = now, det:id()
+        end
+        if now - settle_since < SETTLE_GIVEUP_MS then return end
+        dbg(key .. ": bones never settled - no light on this model")
+        bad = {}
+        for _, e in ipairs(prof.lights) do
+            for _, b in ipairs(bones_of(e)) do bad[b] = true end
+        end
+        bad_bone_cache[key] = bad
+    end
+    settle_since, settle_id = nil, nil
+    cur = { id = det:id(), sect = sect, key = key, prof = prof, lights = {}, anchors = {} }
+    pcall(function()
+        for _, m in pairs(det:get_shaders(true)) do
+            local tex = string.lower(tostring(m and m.texture or "")):gsub("/", "\\")
+            if tex:find(GRYF_TEX, 1, true) == 1 then
+                cur.offsets = GRYF_OFFSETS[key]
+                cur.colors = GRYF_COLORS[key]
+                break
+            end
+        end
+    end)
+    dbg(tostring(sect) .. ": model " .. (cur.offsets and "GRYF (light offsets on)" or "DAR"))
+    bone_state = {}
+    if cfg.textures then take_bones(sect, prof) end
+    local breathes = false
+    if not prof.no_dim then
+        for _, e in ipairs(prof.lights) do
+            if e.breathe then breathes = true break end
+        end
+    end
+    cur.glow = (cfg.dimtex and breathes) and find_glow_pieces(det) or {}
+    cur.fin = find_fin(det)
+    dbg(tostring(sect) .. ": " .. #cur.glow .. " glow texture piece(s) for globe dimming")
+    local n = 0
+    for i, e in ipairs(prof.lights) do
+        local anchor = {}
+        if e.lerp then
+
+            if not bad[e.lerp[1]] and not bad[e.lerp[2]] then anchor = { e.lerp[1], e.lerp[2] } end
+        else
+            for _, b in ipairs(e.bones) do
+                if not bad[b] then anchor[#anchor + 1] = b end
+            end
+        end
+        if #anchor > 0 then
+            cur.anchors[i] = anchor
+            cur.lights[i] = make_light(e, i)
+            if cur.lights[i] then n = n + 1 end
+        end
+    end
+    level_now = 0.0
+    activity_p = 0.0
+    beep_env = 0.0
+    next_scan = 0
+    next_batt = 0
+    charged = true
+    dbg(tostring(sect) .. " -> " .. key .. " | lights: " .. tostring(n) .. " of " .. tostring(#prof.lights))
+end
+
+local function nearest_distance(radius, pred)
+    local origin = db.actor:position()
+    local best = nil
+    level.iterate_nearest(origin, radius, function(obj)
+        if obj and pred(obj) then
+            local d = origin:distance_to(obj:position())
+            if not best or d < best then best = d end
+        end
+    end)
+    return best
+end
+
+local function is_free_artefact(obj)
+
+    return IsArtefact(obj) and obj:parent() == nil
+end
+
+local function is_live_anomaly(obj)
+    return IsAnomaly(obj) and obj:clsid() ~= clsid.zone_campfire
+end
+
+local detect_cache = {}
+
+local function detect_info(sect)
+    local info = detect_cache[sect]
+    if info then return info end
+    info = { types = {}, count = 0 }
+    local n = 1
+    while true do
+        local cls = ini_sys:r_string_ex(sect, "af_class_" .. n)
+        if not cls or cls == "" then break end
+        local fx, fy = 0.05, 2.0
+        local fr = ini_sys:r_string_ex(sect, "af_freq_" .. n)
+        if fr then
+            local a, b = fr:match("([%d%.]+)%s*,%s*([%d%.]+)")
+            if a then fx, fy = tonumber(a), tonumber(b) end
+        end
+        info.types[cls] = { fx, fy }
+        info.count = info.count + 1
+        n = n + 1
+    end
+    info.radius = ini_sys:r_float_ex(sect, "af_radius") or DEFAULT_AF_RADIUS
+    if info.radius <= 0 then info.radius = DEFAULT_AF_RADIUS end
+    info.rank = ini_sys:r_float_ex(sect, "af_rank")
+    detect_cache[sect] = info
+    dbg(string.format("%s: detects %d artefact types within %.0f m%s", sect, info.count, info.radius,
+        info.rank and (", rank <= " .. info.rank) or ""))
+    return info
+end
+
+local function nearest_detectable(info)
+    local origin = db.actor:position()
+    local best, best_f = nil, nil
+    level.iterate_nearest(origin, info.radius, function(obj)
+        if obj and is_free_artefact(obj) then
+            local f = info.types[obj:section()]
+            if f and (not info.rank or (ini_sys:r_float_ex(obj:section(), "af_rank") or 0) <= info.rank) then
+                local d = origin:distance_to(obj:position())
+                if not best or d < best then best, best_f = d, f end
+            end
+        end
+    end)
+    return best, best_f
+end
+
+local function sample_activity(sect, kind)
+    if kind == "artefact" then
+        local info = detect_info(sect)
+        if info.count == 0 then
+
+            local d = nearest_distance(info.radius, is_free_artefact)
+            return d and clamp(1 - d / info.radius, 0, 1) or 0, nil
+        end
+        local d, f = nearest_detectable(info)
+        if not d then return 0, nil end
+        local rel = clamp(d / info.radius, 0, 1)
+        return 1 - rel, f[1] + (f[2] - f[1]) * rel * rel
+    elseif kind == "anomaly" then
+        local d = nearest_distance(ANOMALY_RADIUS, is_live_anomaly)
+        return d and clamp(1 - d / ANOMALY_RADIUS, 0, 1) or 0
+    elseif kind == "radiation" then
+
+        local ok, env = pcall(level.get_env_rads)
+        if ok and type(env) == "number" then
+            return clamp(1 - math.exp(-(env * 2500) / 40), 0, 1)
+        end
+        return clamp((db.actor.radiation or 0) * 4, 0, 1)
+    end
+    return 0
+end
+
+local k_cache, k_next = 1.65, 0
+local function hud_stretch()
+    local now = time_global()
+    if now < k_next then return k_cache end
+    k_next = now + 1000
+    local ok, k = pcall(function()
+        local hf = get_console():get_float("hud_fov")
+        if type(hf) ~= "number" or hf <= 0 then return nil end
+        return math.tan(math.rad(device().fov) / 2) / math.tan(math.rad(hf * 83.0) / 2)
+    end)
+    if ok and type(k) == "number" and k == k and k > 0.2 and k < 10 then
+        k_cache = k
+    end
+    return k_cache
+end
+
+local OFF_AT        = 0.5
+local anim_len      = {}
+local phase_id, phase_state, phase_t0, phase_from_start = nil, nil, 0, false
+local phase_sect = nil
+
+local function motion_ms(sect, anim, fallback)
+    local ms
+    pcall(function()
+        local hud = ini_sys:r_string_ex(sect, "hud")
+        local v = hud and game.get_motion_length(hud, anim, 1)
+        if type(v) == "number" and v > 50 and v < 10000 then ms = v end
+    end)
+    return ms or fallback
+end
+
+local function lens_for(sect)
+    local l = anim_len[sect]
+    if not l then
+        l = { show = motion_ms(sect, "anm_show", 800), hide = motion_ms(sect, "anm_hide", 600) }
+        anim_len[sect] = l
+        dbg(string.format("%s: draw %d ms, put-away %d ms (from the animation data)", sect, l.show, l.hide))
+    end
+    return l
+end
+
+local function track_phase(det, sect, state, now)
+    local id = det:id()
+    phase_sect = sect
+    if id ~= phase_id then
+
+        phase_id, phase_state, phase_t0, phase_from_start = id, state, now, (state == 1)
+    elseif state ~= phase_state then
+        if phase_state == 1 and phase_from_start and state ~= 2 then
+            local l = lens_for(sect)
+            l.show = math.floor(0.5 * l.show + 0.5 * (now - phase_t0))
+            dbg(sect .. ": measured draw " .. (now - phase_t0) .. " ms")
+        end
+        phase_state, phase_t0, phase_from_start = state, now, true
+    end
+    return now - phase_t0
+end
+
+local function end_phase(now)
+    if phase_state == 2 and phase_from_start and phase_sect then
+        local l = lens_for(phase_sect)
+        l.hide = math.floor(0.5 * l.hide + 0.5 * (now - phase_t0))
+        dbg(phase_sect .. ": measured put-away " .. (now - phase_t0) .. " ms")
+    end
+    phase_id, phase_state = nil, nil
+end
+
+local function on_update()
+    if not cfg.enabled then
+        if cur then kill_lights() end
+        return
+    end
+
+    local det = db.actor and db.actor:active_detector()
+    if not det then
+        if cur then kill_lights() end
+        if phase_id then end_phase(time_global()) end
+        last_ms = nil
+        prev_cam = nil
+        return
+    end
+
+    local now = time_global()
+    local dt = 0.016
+    if last_ms then dt = clamp((now - last_ms) / 1000.0, 0, 0.25) end
+    last_ms = now
+    t_sec = t_sec + dt
+
+    local sok, sect = pcall(function() return det:section() end)
+    sect = sok and sect or "?"
+
+    local st_ok, st = pcall(function() return det:get_state() end)
+    local hud_state = (st_ok and type(st) == "number") and st or 0
+    local in_state = track_phase(det, sect, hud_state, now)
+    if not cur or cur.id ~= det:id() or cur.sect ~= sect then
+        kill_lights()
+        build(det, sect)
+        if not cur then return end
+    end
+    local prof = cur.prof
+    if not prof then return end
+
+    if now >= next_batt then
+        next_batt = now + BATTERY_MS
+        local ok, c = pcall(function() return item_device and item_device.is_device_charged(det) end)
+        local was = charged
+        charged = not (ok and c == false)
+
+        low_batt = 0
+        pcall(function()
+            local crit = item_device.get_power_critical(det:section())
+            local cond = det:condition()
+            if crit and cond and charged then
+                low_batt = clamp(1 - (cond - crit) / LOW_BATT_MARGIN, 0, 1)
+            end
+        end)
+        if charged ~= was or not cur.batt_logged then
+            cur.batt_logged = true
+            local cond = "?"
+            pcall(function() cond = string.format("%.3f", det:condition()) end)
+            dbg(tostring(sect) .. ": battery " .. (charged and "OK" or "FLAT - glow off")
+                .. " (condition " .. cond .. ", is_device_charged -> " .. tostring(c) .. ")")
+        end
+    end
+
+    if now >= next_scan then
+        next_scan = now + SCAN_MS
+        local p, per = 0, nil
+        if cfg.activity and prof.activity then
+            local ok, v, w = pcall(sample_activity, sect, prof.activity)
+            if ok then p, per = v or 0, w end
+        end
+        activity_p = p
+        beep_period = per
+    end
+
+    local beeps_on = not prof.no_beep and not (prof.beep_opt and not cfg.veles_beeps)
+
+    if activity_p > 0.001 and beeps_on then
+        local interval = beep_period or (1.5 - 1.3 * activity_p)
+        beep_timer = beep_timer + dt
+        if beep_timer >= interval then
+            beep_timer = 0
+            beep_env = 1.0
+        end
+    else
+        beep_timer = 0
+    end
+
+    local flash_tau = clamp(0.3 * (beep_period or 0.4), 0.02, 0.12)
+    beep_env = beep_env * math.exp(-dt / flash_tau)
+    if not beeps_on then beep_env = 0 end
+
+    local lens = lens_for(sect)
+    local fully_out
+    if hud_state == 1 then
+        fully_out = phase_from_start and prof.on_early ~= nil and in_state >= prof.on_early * lens.show
+    elseif hud_state == 2 then
+        fully_out = in_state < OFF_AT * lens.hide
+    else
+        fully_out = hud_state ~= 3
+    end
+
+    local powered = charged and device_enabled(det)
+    local target = (powered and fully_out) and 1.0 or 0.0
+    if level_now < target then
+        level_now = math.min(target, level_now + dt / FADE_IN_SEC)
+    elseif level_now > target then
+        local out_sec = (hud_state == 2) and HIDE_FADE_SEC or FADE_OUT_SEC
+        level_now = math.max(target, level_now - dt / out_sec)
+    end
+
+    if now >= next_env then
+        next_env = now + ENV_FLICKER_MS
+        local ok, f = pcall(function() return level_environment.get_light_flicker() end)
+        local was = env_flicker
+        env_flicker = ok and f == true
+        if env_flicker ~= was then dbg("area/event flicker " .. (env_flicker and "ON" or "OFF")) end
+    end
+
+    local elec = 0
+    pcall(function()
+        local v = drx_da_main and drx_da_main.pda_glitch_value
+        if type(v) == "number" and v > ELEC_FLICKER_MIN then
+            elec = clamp((v - ELEC_FLICKER_MIN) / (1 - ELEC_FLICKER_MIN), 0, 1)
+        end
+    end)
+
+    local function roll(off_chance)
+        if math.random() < off_chance then return 0 end
+        return 0.55 + 0.45 * math.random()
+    end
+    if cfg.flicker and env_flicker then
+        if now >= flick_next then
+            flick_next = now + math.random(40, 160)
+            flick_psi = roll(0.40)
+        end
+    else
+        flick_psi = 1.0
+    end
+    if cfg.flicker and low_batt > 0 then
+        if now >= flick_batt_next then
+            flick_batt_next = now + math.random(40, 160)
+            flick_batt = roll(0.10 + 0.40 * low_batt)
+        end
+    else
+        flick_batt = 1.0
+    end
+    if cfg.flicker and elec > 0 then
+        if now >= flick_elec_next then
+            flick_elec_next = now + math.random(40, 160)
+            flick_elec = roll(0.25 + 0.35 * elec)
+        end
+    else
+        flick_elec = 1.0
+    end
+
+    local function flick_for(e)
+        if e.screen then
+            return (cfg.psi_screen and flick_psi or 1.0) * flick_batt
+        end
+        return flick_psi * flick_batt * flick_elec
+    end
+
+    if cfg.textures then
+        if hud_state ~= 2 then
+            local cond = 1
+            pcall(function() cond = det:condition() end)
+            local lit = powered and cond > 0.05
+            for _, e in ipairs(prof.lights) do
+                if e.vis then
+
+                    local on = lit and flick_for(e) > 0 and (hud_state ~= 1 or fully_out)
+                    if on and e.blink and cfg.blink and beeps_on and cfg.activity and activity_p > 0.001 then
+                        on = beep_env > 0.25
+                    end
+
+                    for _, b in ipairs(e.vis) do set_vis(det, b, on) end
+                end
+            end
+        end
+    end
+
+    local breath = 0.5 + 0.5 * math.sin(t_sec * 2 * math.pi / math.max(0.2, cfg.breathe_period))
+    local breathe_mul = 1 - cfg.breathe_depth + cfg.breathe_depth * breath
+    local flare_mul = 1 + cfg.flare * (0.5 * activity_p + 1.5 * activity_p * beep_env)
+
+    if cur.glow and #cur.glow > 0 then
+        local lvl = 100
+        if not (cfg.blink and beeps_on and cfg.activity and activity_p > 0.001) then
+            local want = clamp(breathe_mul, DIM_STEPS[#DIM_STEPS] / 100, 1) * 100
+            if cfg.smooth then
+
+                local hi, lo = 100, 100
+                for i = 1, #DIM_STEPS - 1 do
+                    if want <= DIM_STEPS[i] and want >= DIM_STEPS[i + 1] then
+                        hi, lo = DIM_STEPS[i], DIM_STEPS[i + 1]
+                        break
+                    end
+                end
+                local frac = (hi > lo) and (want - lo) / (hi - lo) or 1
+                blend_acc = blend_acc + frac
+                if blend_acc >= 1 then
+                    blend_acc = blend_acc - 1
+                    lvl = hi
+                else
+                    lvl = lo
+                end
+            else
+                local bd = 9
+                for _, s in ipairs(DIM_STEPS) do
+                    local d = math.abs(s - want)
+                    if d < bd then lvl, bd = s, d end
+                end
+            end
+        end
+        if hud_state ~= 2 then set_glow_level(det, lvl) end
+    end
+    if cur.fin then set_fin_glow(det, powered) end
+
+    local range_mul = cfg.range * hud_stretch()
+    local dev = device()
+    local cam = dev.cam_pos
+    local lift = 0.015
+
+    local cr, ct, cd = dev.cam_right, dev.cam_top, dev.cam_dir
+    local pc = { cam.x, cam.y, cam.z, cr.x, cr.y, cr.z, ct.x, ct.y, ct.z, cd.x, cd.y, cd.z }
+    local nc = nil
+    if cfg.predict and prev_cam then
+        local jump = (pc[1] - prev_cam[1]) ^ 2 + (pc[2] - prev_cam[2]) ^ 2 + (pc[3] - prev_cam[3]) ^ 2
+        if jump < 0.25 then
+            nc = {}
+            for j = 1, 12 do nc[j] = pc[j] + (pc[j] - prev_cam[j]) end
+            for j = 4, 10, 3 do
+                local n = math.sqrt(nc[j] ^ 2 + nc[j + 1] ^ 2 + nc[j + 2] ^ 2)
+                if n > 0.0001 then nc[j], nc[j + 1], nc[j + 2] = nc[j] / n, nc[j + 1] / n, nc[j + 2] / n end
+            end
+        end
+    end
+    prev_cam = pc
+    local log_now = cfg.debug and now >= next_pos_log
+    if log_now then next_pos_log = now + 3000 end
+
+    local df = nil
+    pcall(function() df = det:bone_transform("wpn_body", true) end)
+
+    for i, e in ipairs(prof.lights) do
+        local w = cur.lights[i]
+        local anchor = cur.anchors[i]
+        if w and anchor then
+            pcall(function()
+                local x, y, z
+                if e.lerp then
+                    local a = det:bone_position(anchor[1], true)
+                    local b = det:bone_position(anchor[2], true)
+                    local t = e.lerp[3]
+                    x, y, z = a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t
+                else
+                    x, y, z = 0, 0, 0
+                    for _, bn in ipairs(anchor) do
+                        local p = det:bone_position(bn, true)
+                        x, y, z = x + p.x, y + p.y, z + p.z
+                    end
+                    local n = #anchor
+                    x, y, z = x / n, y / n, z / n
+                end
+
+                local off = (cur.offsets and cur.offsets[i]) or e.offset
+                if off and df then
+                    x = x + df.i.x * off[1] + df.j.x * off[2] + df.k.x * off[3]
+                    y = y + df.i.y * off[1] + df.j.y * off[2] + df.k.y * off[3]
+                    z = z + df.i.z * off[1] + df.j.z * off[2] + df.k.z * off[3]
+                end
+
+                local lf = e.lift and (e.lift / 100) or lift
+                local bx, by, bz = x, y, z
+                local ux, uy, uz
+                if df and w.lift_dir then
+                    local ld = w.lift_dir
+                    ux = df.i.x * ld[1] + df.j.x * ld[2] + df.k.x * ld[3]
+                    uy = df.i.y * ld[1] + df.j.y * ld[2] + df.k.y * ld[3]
+                    uz = df.i.z * ld[1] + df.j.z * ld[2] + df.k.z * ld[3]
+                else
+                    local dx, dy, dz = cam.x - x, cam.y - y, cam.z - z
+                    local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+                    if len > 0.001 then ux, uy, uz = dx / len, dy / len, dz / len end
+                    if ux and df and hud_state == 0 then
+                        w.idle_ticks = (w.idle_ticks or 0) + 1
+                        if w.idle_ticks >= LIFT_FREEZE_TICKS then
+                            local function comp(v) return (ux * v.x + uy * v.y + uz * v.z) / math.max(v.x * v.x + v.y * v.y + v.z * v.z, 1e-8) end
+                            w.lift_dir = { comp(df.i), comp(df.j), comp(df.k) }
+                        end
+                    end
+                end
+                if ux then
+                    local n = math.sqrt(ux * ux + uy * uy + uz * uz)
+                    if n > 0.0001 then
+                        x, y, z = x + ux / n * lf, y + uy / n * lf, z + uz / n * lf
+                    end
+                end
+
+                if nc and w.kind == "script" then
+                    local rx, ry, rz = x - pc[1], y - pc[2], z - pc[3]
+                    local lx = rx * pc[4] + ry * pc[5] + rz * pc[6]
+                    local ly = rx * pc[7] + ry * pc[8] + rz * pc[9]
+                    local lz = rx * pc[10] + ry * pc[11] + rz * pc[12]
+                    x = nc[1] + nc[4] * lx + nc[7] * ly + nc[10] * lz
+                    y = nc[2] + nc[5] * lx + nc[8] * ly + nc[11] * lz
+                    z = nc[3] + nc[6] * lx + nc[9] * ly + nc[12] * lz
+                end
+
+                local k = e.power * cfg.brightness * level_now * flick_for(e)
+                if e.screen then k = k * cfg.screen end
+                if e.breathe then k = k * breathe_mul end
+                if e.flare then k = k * flare_mul end
+
+                local r = e.range * range_mul
+                local dcam = math.sqrt((x - cam.x) ^ 2 + (y - cam.y) ^ 2 + (z - cam.z) ^ 2)
+                if dcam - r > NEAR_REACH then r = dcam - NEAR_REACH end
+
+                if log_now then
+                    local root = det:bone_position("wpn_body", true)
+                    local function d(ax, ay, az) return math.sqrt((ax - cam.x) ^ 2 + (ay - cam.y) ^ 2 + (az - cam.z) ^ 2) end
+                    dbg(string.format("%s light %d (%s, %s): cam->bone %.3f  cam->wpn_body %.3f  cam->light %.3f  range %.3f (base %.3f)  bright %.2f",
+                        tostring(cur.key), i, e.screen and "screen" or "globe", w.kind, d(bx, by, bz), d(root.x, root.y, root.z),
+                        dcam, r, e.range * range_mul, k))
+                end
+
+                local rgb = cur.colors and cur.colors[i] or e.rgb
+                local col = fcolor():set(rgb[1] * k, rgb[2] * k, rgb[3] * k, 1)
+                if w.kind == "att" then
+
+                    local f = w.att:bone_transform(ATT_LIGHT_BONE)
+                    local fi, fj, fk, fc = f.i, f.j, f.k, f.c
+                    local px, py, pz = x - fc.x, y - fc.y, z - fc.z
+                    local function comp(a) return (px * a.x + py * a.y + pz * a.z) / math.max(a.x * a.x + a.y * a.y + a.z * a.z, 1e-8) end
+                    w.l:set_position(comp(fi), comp(fj), comp(fk))
+                    w.range = set_range(w.l, r, w.range)
+                    w.l.color = col
+                else
+                    w.l.range = r
+                    w.l.color = col
+                    w.l:set_position(vector():set(x, y, z))
+                    w.l:update()
+                end
+            end)
+        end
+    end
+end
+
+local function reset()
+    save_ui_values()
+    kill_lights()
+    last_ms = nil
+end
+
+function on_option_change()
+    load_settings()
+    if not (cfg.enabled and cfg.textures) then
+        release_bones()
+    end
+
+    kill_lights()
+end
+
+UI_KEYS = { "brightness", "range", "screen", "breathe_period", "breathe_depth", "flare", "echo_flash_brightness", "echo_flash_range", "echo_ditch" }
+
+function get_ui_values()
+    local t = {}
+    for _, k in ipairs(UI_KEYS) do t[k] = cfg[k] end
+    return t
+end
+
+function get_ui_defaults()
+    local t = {}
+    for _, k in ipairs(UI_KEYS) do t[k] = DEFAULTS[k] end
+    return t
+end
+
+local unsaved = {}
+
+function set_ui_value(key, v)
+    if DEFAULTS[key] == nil or type(v) ~= "number" then return end
+    cfg[key] = v
+    unsaved[key] = v
+end
+
+-- ui_mcm.set writes the whole settings file, so slider values are saved once, when the window closes
+function save_ui_values()
+    for k, v in pairs(unsaved) do
+        pcall(function() if ui_mcm then ui_mcm.set("detector_glow/" .. k, v) end end)
+    end
+    unsaved = {}
+end
+
+function get_ingame_key()
+    return cfg.ingame_key
+end
+
+local shift_held = false
+local last_ui_toggle = 0
+
+local function modifier_active()
+    local ok, v = pcall(function() return ui_mcm and ui_mcm.get_mod_key and ui_mcm.get_mod_key(cfg.ingame_mod) end)
+    if ok and v ~= nil then return v and true or false end
+    return (cfg.ingame_mod == 0) or (cfg.ingame_mod == 1 and shift_held)
+end
+
+local function try_open_settings()
+    local blocked = false
+    pcall(function() blocked = device():is_paused() or not actor_menu.is_hud_free() end)
+    if blocked then return end
+    local now = time_global()
+    if now - last_ui_toggle < 100 then return end
+    last_ui_toggle = now
+    local ok, err = pcall(function() detector_glow_ui.open_dialog() end)
+    if not ok then printf("![detector glow] settings window: %s", tostring(err)) end
+end
+
+local function on_key_press(key)
+    if not db.actor then return end
+    if key == DIK_keys.DIK_LSHIFT or key == DIK_keys.DIK_RSHIFT then shift_held = true end
+    if key == cfg.ingame_key and modifier_active() then try_open_settings() end
+end
+
+local function on_key_release(key)
+    if key == DIK_keys.DIK_LSHIFT or key == DIK_keys.DIK_RSHIFT then shift_held = false end
+end
+
+local function on_before_key_press(key, bind, dis, flags)
+    if key ~= cfg.ingame_key or not modifier_active() or not db.actor then return end
+    if flags then flags.ret_value = false end
+    try_open_settings()
+end
+
+local function clear_stale_attachments()
+    for i = 1, 6 do
+        pcall(function()
+            local name = "detector_glow_light_" .. i
+            if db.actor:get_attachment(name) then db.actor:remove_attachment(name) end
+        end)
+    end
+end
+
+local FLASH_MODEL = "dev_diolator_detector_1_hud"
+local FLASH_BONE  = "light_bone_2"
+local FLASH_RGB   = { 0.00, 0.85, 0.80 }
+local FLASH_LIFT  = 0.010
+
+local flash_light, flash_det = nil, nil
+local flash_is_echo = {}
+
+local function flash_echo(sect)
+    local v = flash_is_echo[sect]
+    if v == nil then
+        local hud = ini_sys:r_string_ex(sect, "hud")
+        local vis = hud and ini_sys:r_string_ex(hud, "item_visual")
+        local base = vis and string.lower(vis):gsub("%.ogf$", ""):match("([^\\/]+)$")
+        v = (base == FLASH_MODEL)
+        flash_is_echo[sect] = v
+    end
+    return v
+end
+
+local function flash_kill()
+    if flash_light then
+        pcall(function() flash_light.enabled = false; flash_light:update() end)
+        flash_light = nil
+    end
+    flash_det = nil
+end
+
+local function flash_make()
+    local ok, l = pcall(function()
+        local x = script_light()
+        x.enabled    = false
+        x.shadow     = false
+        x.volumetric = false
+        x.hud_mode   = true
+        x.type       = 1
+        x.range      = cfg.echo_flash_range
+        x.color      = fcolor():set(0, 0, 0, 1)
+        x.enabled    = true
+        x:update()
+        return x
+    end)
+    return ok and l or nil
+end
+
+local function flash_update()
+    local det = cfg.enabled and db.actor and db.actor:active_detector()
+    if not det or not flash_echo(det:section()) then
+        if flash_light then flash_kill() end
+        return
+    end
+    if flash_det ~= det:id() then
+        flash_kill()
+        flash_light = flash_make()
+        flash_det = det:id()
+    end
+    if not flash_light then return end
+
+    local on = false
+    pcall(function() on = det:bone_visible(FLASH_BONE, true) end)
+    if on and not device_enabled(det) then on = false end
+    if on then
+        local ok = pcall(function()
+            local p = det:bone_position(FLASH_BONE, true)
+            local cam = device().cam_pos
+            local dx, dy, dz = cam.x - p.x, cam.y - p.y, cam.z - p.z
+            local len = math.sqrt(dx * dx + dy * dy + dz * dz)
+            if len > 0.001 then
+                p = vector():set(p.x + dx / len * FLASH_LIFT, p.y + dy / len * FLASH_LIFT, p.z + dz / len * FLASH_LIFT)
+            end
+            flash_light:set_position(p)
+        end)
+        if not ok then on = false end
+    end
+    local k = on and cfg.echo_flash_brightness or 0
+    flash_light.range = cfg.echo_flash_range * hud_stretch()
+    flash_light.color = fcolor():set(FLASH_RGB[1] * k, FLASH_RGB[2] * k, FLASH_RGB[3] * k, 1)
+    flash_light:update()
+end
+
+function on_game_start()
+    RegisterScriptCallback("actor_on_update", flash_update)
+    RegisterScriptCallback("actor_on_net_destroy", flash_kill)
+    RegisterScriptCallback("actor_on_first_update", clear_stale_attachments)
+    RegisterScriptCallback("on_before_key_press", on_before_key_press)
+    RegisterScriptCallback("on_key_press", on_key_press)
+    RegisterScriptCallback("on_key_release", on_key_release)
+    load_settings()
+    RegisterScriptCallback("actor_on_update", on_update)
+    RegisterScriptCallback("actor_on_net_destroy", reset)
+    RegisterScriptCallback("on_option_change", on_option_change)
+end

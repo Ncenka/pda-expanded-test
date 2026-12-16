@@ -1,0 +1,473 @@
+-- Bounty task variant selector for PDA Taskboard.
+-- Replaces setup_bounty_task with the same saved var format, but keeps a small
+-- selectable pool per task so the UI can switch targets before accepting.
+
+local MAX_VARIANTS = 3
+
+local faction_list = {
+	"stalker",
+	"dolg",
+	"freedom",
+	"csky",
+	"ecolog",
+	"killer",
+	"army",
+	"bandit",
+	"monolith",
+	"renegade",
+	"greh",
+}
+
+local blacklisted_maps = {
+	["l13_generators"] = true,
+	["l12_stancia_2"] = true,
+	["l12_stancia"] = true,
+	["l11_pripyat"] = true,
+	["l10_radar"] = true,
+	["l11_hospital"] = true,
+	["jupiter_underground"] = true,
+	["labx8"] = true,
+	["l03u_agr_underground"] = true,
+	["l04u_labx18"] = true,
+	["l08u_brainlab"] = true,
+	["l10u_bunker"] = true,
+	["l12u_control_monolith"] = true,
+	["l12u_sarcofag"] = true,
+	["l13u_warlab"] = true,
+	["fake_start"] = true,
+}
+
+local bounty_variants = {}
+local bounty_selected = {}
+local bounty_params = {}
+local bounty_owned_squads = {}
+
+local function visible_variant_limit()
+	local configured = pda_taskboard and pda_taskboard.config and tonumber(pda_taskboard.config.bounty_variant_count)
+	configured = math.floor(configured or MAX_VARIANTS)
+	if configured < 1 then configured = 1 end
+	if configured > MAX_VARIANTS then configured = MAX_VARIANTS end
+	return configured
+end
+
+local function safe_icon(value, fallback)
+	if value == nil then return fallback end
+
+	local icon = tostring(value)
+	icon = string.gsub(icon, "^%s+", "")
+	icon = string.gsub(icon, "%s+$", "")
+	if icon == "" or icon == "nil" or icon == "-" then return fallback end
+
+	return icon
+end
+
+local function task_ini_icon(task_id)
+	if not (task_manager and task_manager.task_ini and task_id) then return nil end
+	return safe_icon(task_manager.task_ini:r_string_ex(task_id, "icon"), nil)
+end
+
+local function target_icon(task_id, se_target)
+	local fallback = task_ini_icon(task_id) or "ui\\ui_noise"
+	if not se_target then return fallback end
+
+	local ok, icon = pcall(function()
+		return se_target:character_icon()
+	end)
+	if not ok then return fallback end
+
+	return safe_icon(icon, fallback)
+end
+
+local function selected_blacklist()
+	local northern = blacklist_helper.GetNorthernMaps()
+	if blacklist_helper.ShouldBlacklistNorth() then
+		return northern
+	end
+
+	if northern[level.name()] then
+		return blacklist_helper.GetSouthernMaps()
+	end
+
+	return nil
+end
+
+local function is_smart_valid(squad_id)
+	local squad = alife_object(squad_id)
+	if squad then
+		local smart_id = squad.assigned_target_id
+		if smart_id then
+			local smrt = SIMBOARD.smarts[smart_id]
+			local smart = smrt and smrt.smrt
+			if smart and simulation_objects.base_smarts[smart:name()] == true then
+				return false
+			end
+		end
+	end
+	return true
+end
+
+local function level_of(se_obj)
+	return se_obj and alife():level_name(game_graph():vertex(se_obj.m_game_vertex_id):level_id())
+end
+
+local function faction_lookup_from_params(p)
+	local lookup = {}
+	if p[2] == "true" then
+		for i = 1, #faction_list do
+			if faction_list[i] ~= p[4] then
+				lookup[faction_list[i]] = true
+			end
+		end
+	else
+		for i = 4, #p do
+			lookup[p[i]] = true
+		end
+	end
+	return lookup
+end
+
+local function candidate_relation(id, se_obj, faction_lookup)
+	if not (id and se_obj) then return end
+	if id == AC_ID then return end
+	if not (IsStalker(nil, se_obj:clsid()) and se_obj:alive()) then return end
+	if not string.find(se_obj:section_name(), "sim_default") then return end
+	if get_object_story_id(id) ~= nil then return end
+	if not (se_obj.group_id and se_obj.group_id ~= 65535 and get_object_story_id(se_obj.group_id) == nil) then return end
+
+	local comm = alife_character_community(se_obj)
+	if faction_lookup[comm] ~= true then return end
+
+	local relation = game_relations.get_squad_goodwill_to_actor_by_id(se_obj.group_id)
+	if relation == "neutral" then return "neutral" end
+	if relation == "enemy" then return "enemy" end
+	return nil
+end
+
+local function copy_params(p)
+	local result = {}
+	for key, value in pairs(p or {}) do result[key] = value end
+	return result
+end
+
+local function candidate_valid(id, p)
+	if not (id and p) then return false end
+	local se_obj = alife_object(id)
+	if not se_obj then return false end
+
+	local relation = candidate_relation(id, se_obj, faction_lookup_from_params(p))
+	if not relation or not is_smart_valid(se_obj.group_id) then return false end
+
+	local map = level_of(se_obj)
+	local additional_blacklist = selected_blacklist()
+	if not map or blacklisted_maps[map] or (additional_blacklist and additional_blacklist[map]) then
+		return false
+	end
+	return true
+end
+
+local function append_unique(result, seen, source)
+	if #result >= MAX_VARIANTS then return true end
+
+	for _, id in ipairs(source or {}) do
+		if not seen[id] then
+			seen[id] = true
+			result[#result + 1] = id
+			if #result >= MAX_VARIANTS then return true end
+		end
+	end
+	return false
+end
+
+local function shuffled_copy(source)
+	local result = {}
+	for _, value in ipairs(source or {}) do
+		result[#result + 1] = value
+	end
+	for i = #result, 2, -1 do
+		local j = math.random(i)
+		result[i], result[j] = result[j], result[i]
+	end
+	return result
+end
+
+local function build_variants(task_id, p)
+	local faction_lookup = faction_lookup_from_params(p)
+	local valid = { enemy = {}, neutral = {} }
+	local other = { enemy = {}, neutral = {} }
+	local additional_blacklist = selected_blacklist()
+	local sim = alife()
+
+	for id = 1, 65534 do
+		local se_obj = sim:object(id)
+		if se_obj then
+			local relation = candidate_relation(id, se_obj, faction_lookup)
+			if relation and is_smart_valid(se_obj.group_id) then
+				local map = level_of(se_obj)
+				if map and not blacklisted_maps[map] and not (additional_blacklist and additional_blacklist[map]) then
+				if p[3] == "true" and not simulation_objects.is_on_the_nearby_level(sim:actor(), se_obj) then
+					other[relation][#other[relation] + 1] = id
+				else
+					valid[relation][#valid[relation] + 1] = id
+				end
+				end
+			end
+		end
+	end
+
+	local result = {}
+	local seen = {}
+	if append_unique(result, seen, shuffled_copy(valid.enemy)) then return result end
+	if append_unique(result, seen, shuffled_copy(valid.neutral)) then return result end
+	if append_unique(result, seen, shuffled_copy(other.enemy)) then return result end
+	append_unique(result, seen, shuffled_copy(other.neutral))
+
+	return result
+end
+
+local function variant_list(task_id, p)
+	if p then
+		bounty_params[task_id] = copy_params(p)
+	else
+		p = bounty_params[task_id]
+	end
+	if not p then return {} end
+
+	local list = bounty_variants[task_id]
+	if list and #list > 0 then
+		local selected_id = list[bounty_selected[task_id] or 1]
+		for i = #list, 1, -1 do
+			if not candidate_valid(list[i], p) then
+				table.remove(list, i)
+			end
+		end
+		if #list > 0 then
+			local selected_index = 1
+			for index, id in ipairs(list) do
+				if id == selected_id then selected_index = index break end
+			end
+			bounty_selected[task_id] = selected_index
+			return list
+		end
+	end
+
+	list = build_variants(task_id, p)
+	bounty_variants[task_id] = list
+	bounty_selected[task_id] = 1
+	return list
+end
+
+local function target_details(task_id, target_id)
+	local se_target = target_id and alife_object(target_id)
+	if not se_target then return nil end
+
+	local target_comm = alife_character_community(se_target)
+	local level_target = level_of(se_target)
+	return {
+		se_target = se_target,
+		target_comm = target_comm,
+		level_target = level_target,
+		table_var = {
+			lvl_task = level.name(),
+			lvl_target = level_target,
+			target_id = target_id,
+			target_comm = target_comm,
+		}
+	}
+end
+
+local function target_squad_id(target_id)
+	local se_target = target_id and alife_object(target_id)
+	local squad_id = se_target and se_target.group_id
+	return squad_id and squad_id ~= 65535 and squad_id or nil
+end
+
+local function task_is_active(task_id)
+	local tm = task_manager and task_manager.get_task_manager and task_manager.get_task_manager()
+	local entry = tm and tm.task_info and tm.task_info[task_id]
+	if not entry then return false end
+	return entry.status ~= "fail" and entry.status ~= "completed" and entry.status ~= "cancelled"
+end
+
+local function other_bounty_uses_squad(squad_id, excluded_task_id)
+	if not (squad_id and axr_task_manager and axr_task_manager.bounties_by_id) then return false end
+	for other_task_id, target_id in pairs(axr_task_manager.bounties_by_id) do
+		if other_task_id ~= excluded_task_id and target_squad_id(target_id) == squad_id then
+			return true
+		end
+	end
+	return false
+end
+
+local function release_owned_squad(task_id, keep_squad_id)
+	local squad_id = bounty_owned_squads[task_id]
+	if not squad_id or squad_id == keep_squad_id then return end
+	bounty_owned_squads[task_id] = nil
+	if not other_bounty_uses_squad(squad_id, task_id)
+		and sim_offline_combat and sim_offline_combat.task_squads
+	then
+		sim_offline_combat.task_squads[squad_id] = nil
+	end
+end
+
+local function clear_selected(task_id)
+	if axr_task_manager and axr_task_manager.bounties_by_id then
+		axr_task_manager.bounties_by_id[task_id] = nil
+	end
+	if bounty_owned_squads[task_id] then
+		release_owned_squad(task_id, nil)
+	end
+end
+
+local function save_selected(task_id, target_id)
+	local p = bounty_params[task_id]
+	if not candidate_valid(target_id, p) then return nil end
+	local details = target_details(task_id, target_id)
+	if not details then return nil end
+
+	local old_target_id = axr_task_manager.bounties_by_id[task_id]
+	local registered_old_squad_id = target_squad_id(old_target_id)
+	local old_squad_id = bounty_owned_squads[task_id]
+	local new_squad_id = details.se_target.group_id
+	new_squad_id = new_squad_id and new_squad_id ~= 65535 and new_squad_id or nil
+
+	axr_task_manager.bounties_by_id[task_id] = target_id
+	if old_squad_id then
+		release_owned_squad(task_id, new_squad_id)
+	elseif registered_old_squad_id and registered_old_squad_id ~= new_squad_id
+		and not task_is_active(task_id)
+		and not other_bounty_uses_squad(registered_old_squad_id, task_id)
+		and sim_offline_combat and sim_offline_combat.task_squads
+	then
+		-- Module ownership is not serialized. Reconstruct it from the old bounty
+		-- registration only for an unaccepted offer after save/load.
+		sim_offline_combat.task_squads[registered_old_squad_id] = nil
+	end
+
+	local squad = new_squad_id and alife_object(new_squad_id)
+	if squad then
+		if old_squad_id == new_squad_id or sim_offline_combat.task_squads[squad.id] ~= true then
+			bounty_owned_squads[task_id] = squad.id
+		end
+		sim_offline_combat.task_squads[squad.id] = true
+	end
+
+	save_var(db.actor, task_id, details.table_var)
+	return details
+end
+
+function GetVariantInfo(task_id)
+	local list = task_id and variant_list(task_id)
+	if not (list and #list > 0) then return nil end
+
+	local index = bounty_selected[task_id] or 1
+	local count = math.min(#list, visible_variant_limit())
+	if index < 1 then index = 1 end
+	if index > count then
+		index = count
+		save_selected(task_id, list[index])
+	end
+	bounty_selected[task_id] = index
+
+	if count <= 1 then return nil end
+	return { index = index, count = count }
+end
+
+function BuildDetails(task_id)
+	local list = task_id and variant_list(task_id)
+	local index = task_id and bounty_selected[task_id] or 1
+	local target_id = list and list[index]
+	local details = target_details(task_id, target_id)
+	if not details then return nil end
+
+	return {
+		task_title = game.translate_string(task_manager.task_ini:r_string_ex(task_id, "title")) or "error",
+		task_details = game.translate_string("st_mm_new_game_name") .. " " .. details.se_target:character_name() .. "\\n " ..
+			game.translate_string("st_mm_new_game_faction_2") .. " " .. game.translate_string(details.target_comm) .. "\\n " ..
+			game.translate_string("st_location") .. " " .. game.translate_string(details.level_target),
+		task_icon = target_icon(task_id, details.se_target),
+	}
+end
+
+function SelectVariant(task_id, delta)
+	local list = task_id and variant_list(task_id)
+	local count = list and math.min(#list, visible_variant_limit()) or 0
+	if count <= 1 then return nil end
+
+	local index = (bounty_selected[task_id] or 1) + (tonumber(delta) or 0)
+	if index < 1 then index = count end
+	if index > count then index = 1 end
+	bounty_selected[task_id] = index
+
+	local details = save_selected(task_id, list[index])
+	if not details then return nil end
+	return BuildDetails(task_id), GetVariantInfo(task_id)
+end
+
+function ClearTask(task_id)
+	if not task_id then return end
+	clear_selected(task_id)
+	bounty_variants[task_id] = nil
+	bounty_selected[task_id] = nil
+	bounty_params[task_id] = nil
+	bounty_owned_squads[task_id] = nil
+end
+
+-- Final guard used immediately before task acceptance. If a cached NPC died or
+-- became invalid while the board was open, refuse the stale card and let the
+-- next refresh rebuild its variants.
+function ValidateSelected(task_id)
+	local p = task_id and bounty_params[task_id]
+	if not p then return nil end -- not a bounty prepared by this selector
+	local target_id = axr_task_manager and axr_task_manager.bounties_by_id
+		and axr_task_manager.bounties_by_id[task_id]
+	return candidate_valid(target_id, p)
+end
+
+local function create_details_event(task_id)
+	local create_time_event = tasks_bounty and tasks_bounty.CreateTimeEvent or CreateTimeEvent
+	create_time_event(0, "setup_bounty_task", 0, function()
+		local details = BuildDetails(task_id)
+		if details then
+			db.actor:give_talk_message2(details.task_title, details.task_details, details.task_icon, "iconed_answer_item", task_id)
+		end
+		return true
+	end)
+end
+
+local function install_bounty_patch()
+	if not (xr_effects and axr_task_manager and db and db.actor) then return end
+	if xr_effects.__pda_taskboard_bounty_variants_installed then return end
+	xr_effects.__pda_taskboard_bounty_variants_installed = true
+
+		xr_effects.setup_bounty_task = function(actor, npc, p)
+		if not (p and p[1]) then return end
+
+		local task_id = p[1]
+		local list = variant_list(task_id, p)
+		if not (list and #list > 0) then
+			clear_selected(task_id)
+			printf("! %s - no target found for task", task_id)
+			blacklist_helper.TaskBlacklist[task_id] = true
+			return
+		end
+
+		blacklist_helper.TaskBlacklist[task_id] = nil
+		local index = bounty_selected[task_id] or 1
+		local count = math.min(#list, visible_variant_limit())
+		if index > count then index = count end
+		bounty_selected[task_id] = index
+
+		local details = save_selected(task_id, list[index])
+		if not details then return end
+
+		if printdbg then
+			printdbg("- %s | setup_bounty_task variants | target_id: %s - target_comm: %s - lvl_task: %s - lvl_target: %s - variant: %s/%s", task_id, list[index], details.target_comm, level.name(), details.level_target, index, #list)
+		end
+
+		create_details_event(task_id)
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_game_load", install_bounty_patch)
+end

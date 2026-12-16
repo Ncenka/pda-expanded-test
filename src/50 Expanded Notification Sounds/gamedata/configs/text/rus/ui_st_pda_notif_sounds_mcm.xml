@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- PDA Expanded 2.0.0 by Expand: Expanded Notification Sounds -->
+<string_table>
+	<string id="ui_mcm_menu_pda_notif_sounds">
+		<text>Expanded Notification Sounds</text>
+	</string>
+	<string id="ui_mcm_menu_pdans_general">
+		<text>Общие</text>
+	</string>
+	<string id="ui_mcm_menu_pdans_tasks">
+		<text>Задания и сюжет</text>
+	</string>
+	<string id="ui_mcm_menu_pdans_tips">
+		<text>Подсказки и тайники</text>
+	</string>
+	<string id="ui_mcm_menu_pdans_news">
+		<text>Новости Зоны</text>
+	</string>
+	<string id="ui_mcm_menu_pdans_other">
+		<text>Прочие звуки</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_title">
+		<text>Expanded Notification Sounds</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_credits">
+		<text>Звуки уведомлений КПК от Expand. Выберите звук и громкость для каждого типа уведомлений КПК или отключите звук. Изменения применяются сразу.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_general_enabled">
+		<text>Включить</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_general_enabled_desc">
+		<text>Главный переключатель. Выкл. = все звуки КПК играют как без этого мода.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_custom_info">
+		<text>Свои звуки: положите файлы .ogg (Ogg Vorbis, моно) в gamedata\sounds\pda_notif_sounds\custom_1.ogg ... custom_15.ogg и выберите "Свой 1-15" для нужного уведомления. Если файла нет, играет звук игры.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_general_debug">
+		<text>Отладочный лог</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_general_debug_desc">
+		<text>Пишет в лог игры каждый обработанный звук КПК и его категорию (метка [PDANotifSounds]). Нужно только для отчётов об ошибках.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_tasks_info">
+		<text>Звуки уведомлений о заданиях и сюжетных радиосообщений.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_tips_info">
+		<text>Звуки подсказок от игры и модов.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_news_info">
+		<text>Звуки динамических новостей Зоны (переговоры в КПК). Текст новостей не меняется.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_pdans_other_info">
+		<text>Звуки КПК, которые моды играют помимо обычных уведомлений.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_snd">
+		<text>Звук</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_snd_desc">
+		<text>Звук этого уведомления. По умолчанию = звук, который играет сейчас (вместе с заменами из других модов). Выкл. = тишина. Свой 1-15 = ваши файлы, см. страницу "Общие".</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_test">
+		<text>Прослушать</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_test_desc">
+		<text>Проигрывает звук этого уведомления с выбранными выше звуком и громкостью, даже до применения настроек.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_vol">
+		<text>Громкость, %</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_vol_desc">
+		<text>Громкость в % от обычной громкости этого звука. 100 = без изменений, 0 = тишина. Выше 100 звук может не стать громче.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_new">
+		<text>Новое задание</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_new_desc">
+		<text>Звук при получении нового задания.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_complete">
+		<text>Задание выполнено</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_complete_desc">
+		<text>Звук при выполнении задания.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_fail">
+		<text>Задание провалено</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_fail_desc">
+		<text>Звук при провале задания.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_update">
+		<text>Задание обновлено</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_task_update_desc">
+		<text>Звук, когда у задания новый этап или оно изменилось.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_story">
+		<text>Сюжетные радиосообщения</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_story_desc">
+		<text>Сюжетные сообщения по радио (Стрелок, приглашения на Янов, перехваченные передачи...) и другие звуки заданий из модов.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_tips">
+		<text>Подсказки и системные сообщения</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_tips_desc">
+		<text>Подсказки игры и модов: выброс во время сна, разборка предметов, отношения, смена группировки...</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_rank_rep">
+		<text>Ранг и репутация</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_rank_rep_desc">
+		<text>Ваш ранг или репутация выросли или упали.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_achievement">
+		<text>Достижения</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_achievement_desc">
+		<text>Вы получили достижение.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_stash">
+		<text>Координаты тайника</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_stash_desc">
+		<text>Вы получили или нашли координаты тайника.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_general">
+		<text>Новости и слухи</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_general_desc">
+		<text>Обычные новости Зоны: болтовня сталкеров в общем канале, слухи о заданиях.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_npc">
+		<text>Сообщения от NPC</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_npc_desc">
+		<text>Личные сообщения от сталкера с его портретом: напарники, заказчики, проводники, спасённые сталкеры.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_reports">
+		<text>SOS и сводки группировок</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_reports_desc">
+		<text>Просьбы о помощи, сводки группировок, активность отрядов на других картах, прогноз выброса.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_random">
+		<text>Случайные новости, потери от выброса</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_random_desc">
+		<text>Случайные сообщения со всей Зоны и сводки о сталкерах, погибших от выброса.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_network">
+		<text>Сеть пропала / вернулась</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_news_network_desc">
+		<text>Сеть КПК пропала (выброс, подземелье) и снова появилась.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_map_discovery">
+		<text>Открытия на карте</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_map_discovery_desc">
+		<text>На карте КПК отмечено новое место.</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_device">
+		<text>Сигналы приёмника и устройств</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_device_desc">
+		<text>Звуки КПК от устройств из модов: радиоприёмник чёрного рынка, уведомления о статьях Dynamic Anomalies...</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_other">
+		<text>Прочие звуки КПК</text>
+	</string>
+	<string id="ui_mcm_pda_notif_sounds_cat_other_desc">
+		<text>Звуки КПК из модов, не попавшие в списки выше (новый уровень навыка, находки ZCP, переключение HUD...). Сюда же относятся переговоры при обороне Барьера и насосной станции.</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_default">
+		<text>По умолчанию</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_off">
+		<text>Выкл. (тишина)</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_tip">
+		<text>Подсказка КПК</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_news">
+		<text>Новость КПК</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_objective">
+		<text>Цель задания</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_alarm">
+		<text>Тревога</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_beep_1">
+		<text>Сигнал 1</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_beep_2">
+		<text>Сигнал 2</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_welcome">
+		<text>Подключение к сети</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_comm_lost">
+		<text>Связь потеряна</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_guide">
+		<text>Проводник</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_sos">
+		<text>SOS</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_spot">
+		<text>Место обнаружено</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_alert">
+		<text>Оповещение</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_attention">
+		<text>Внимание</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_distorted_chirp">
+		<text>Искажённый писк</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_double_chirp">
+		<text>Двойной писк</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_error">
+		<text>Ошибка</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_notification">
+		<text>Уведомление</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_owl">
+		<text>Сова</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_simple_chirp">
+		<text>Простой писк</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_warning">
+		<text>Предупреждение</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_vibration_1">
+		<text>Вибрация 1</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_vibration_2">
+		<text>Вибрация 2</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_1">
+		<text>Свой 1</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_2">
+		<text>Свой 2</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_3">
+		<text>Свой 3</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_4">
+		<text>Свой 4</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_5">
+		<text>Свой 5</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_6">
+		<text>Свой 6</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_7">
+		<text>Свой 7</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_8">
+		<text>Свой 8</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_9">
+		<text>Свой 9</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_10">
+		<text>Свой 10</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_11">
+		<text>Свой 11</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_12">
+		<text>Свой 12</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_13">
+		<text>Свой 13</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_14">
+		<text>Свой 14</text>
+	</string>
+	<string id="ui_mcm_lst_pdans_custom_15">
+		<text>Свой 15</text>
+	</string>
+</string_table>

@@ -1,0 +1,396 @@
+-- Faster replacement for tasks_stash.drx_sl_create_quest_stash.
+-- Keeps the same saved task var format, but avoids up to 500 full random stash scans.
+
+local cache_stash = {}
+local MAX_STASH_VARIANTS = 2
+local stash_variants = {}
+local stash_selected = {}
+local stash_types = {}
+local cached_stash
+local clear_reverse_cache
+
+local function visible_variant_limit()
+	local configured = pda_taskboard and pda_taskboard.config and tonumber(pda_taskboard.config.stash_variant_count)
+	configured = math.floor(configured or MAX_STASH_VARIANTS)
+	if configured < 1 then configured = 1 end
+	if configured > MAX_STASH_VARIANTS then configured = MAX_STASH_VARIANTS end
+	return configured
+end
+
+local function stash_level(se_obj)
+	return se_obj and alife():level_name(game_graph():vertex(se_obj.m_game_vertex_id):level_id())
+end
+
+local function selected_blacklist(level_task)
+	local northern = blacklist_helper.GetNorthernMaps()
+	if blacklist_helper.ShouldBlacklistNorth() then
+		return northern
+	end
+
+	if northern[level_task] then
+		return blacklist_helper.GetSouthernMaps()
+	end
+
+	return nil
+end
+
+local function target_is_free(stash_id)
+	local target_cache = load_var(db.actor, tostring(stash_id))
+	if not target_cache then return true end
+
+	local task_with_same_target = load_var(db.actor, tostring(target_cache))
+	if task_with_same_target then return false end
+
+	-- Keep original cleanup behavior for stale reverse cache entries.
+	save_var(db.actor, tostring(stash_id), nil)
+	return true
+end
+
+local function target_is_free_for_task(stash_id, task_id)
+	local target_cache = load_var(db.actor, tostring(stash_id))
+	if not target_cache then return true end
+	if target_cache == task_id then return true end
+
+	local task_with_same_target = load_var(db.actor, tostring(target_cache))
+	if task_with_same_target then return false end
+
+	-- Keep original cleanup behavior for stale reverse cache entries.
+	save_var(db.actor, tostring(stash_id), nil)
+	return true
+end
+
+local function task_is_active(task_id)
+	local tm = task_manager and task_manager.get_task_manager and task_manager.get_task_manager()
+	local entry = tm and tm.task_info and tm.task_info[task_id]
+	if not entry then return false end
+	return entry.status ~= "fail" and entry.status ~= "completed" and entry.status ~= "cancelled"
+end
+
+local function clear_stale_reverse_cache(task_id, stash_id)
+	if not (task_id and stash_id) or task_is_active(task_id) then return end
+	if clear_reverse_cache then clear_reverse_cache(task_id, stash_id, nil) end
+end
+
+local function candidate_score(level_target, level_task, blacklisted_maps, strict)
+	if not level_target then return nil end
+
+	local score = 0
+	if level_target == level_task then
+		if strict then return nil end
+		score = score + 2
+	end
+
+	if blacklisted_maps and blacklisted_maps[level_target] then
+		if strict then return nil end
+		score = score + 1
+	end
+
+	return score
+end
+
+local function candidate_valid(stash_id, task_id, level_task, strict)
+	local se_obj = stash_id and alife_object(stash_id)
+	if not (se_obj and se_obj:clsid() == clsid.inventory_box_s) then return nil end
+	local caches = treasure_manager and treasure_manager.caches
+	-- A cached candidate is valid only while the stash is still unused. Once
+	-- set_random_stash changes this entry to a content string/true, a repeated
+	-- quest must select a different container.
+	if not caches or caches[stash_id] ~= false then return nil end
+
+	local valid_map = not treasure_manager.box_in_valid_map or treasure_manager.box_in_valid_map(stash_id)
+	if not valid_map then return nil end
+	if not target_is_free_for_task(stash_id, task_id) then return nil end
+
+	local level_target = stash_level(se_obj)
+	local score = candidate_score(level_target, level_task, selected_blacklist(level_task), strict)
+	if not score then return nil end
+
+	return { id = stash_id, level_target = level_target, score = score }
+end
+
+local function collect_candidates(level_task, strict)
+	local result = {}
+	local best = {}
+	local best_score = nil
+	local blacklisted_maps = selected_blacklist(level_task)
+	local caches = treasure_manager and treasure_manager.caches
+
+	if not caches then return result, best end
+
+	for stash_id, state in pairs(caches) do
+		if state == false then
+			local se_obj = alife_object(stash_id)
+			if se_obj and se_obj:clsid() == clsid.inventory_box_s then
+				local valid_map = not treasure_manager.box_in_valid_map or treasure_manager.box_in_valid_map(stash_id)
+				if valid_map and target_is_free(stash_id) then
+					local level_target = stash_level(se_obj)
+					local score = candidate_score(level_target, level_task, blacklisted_maps, strict)
+					if score then
+						local candidate = { id = stash_id, level_target = level_target }
+						if strict then
+							result[#result + 1] = candidate
+						elseif not best_score or score < best_score then
+							best_score = score
+							best = { candidate }
+						elseif score == best_score then
+							best[#best + 1] = candidate
+						end
+					end
+				end
+			end
+		end
+	end
+
+	return result, best
+end
+
+local function pick_stash(level_task)
+	local strict = collect_candidates(level_task, true)
+	if #strict > 0 then
+		return strict[math.random(#strict)]
+	end
+
+	local _, fallback = collect_candidates(level_task, false)
+	if #fallback > 0 then
+		return fallback[math.random(#fallback)]
+	end
+
+	return nil
+end
+
+local function append_unique_variant(result, seen, candidate)
+	if not (candidate and candidate.id) then return false end
+	if seen[candidate.id] then return false end
+
+	seen[candidate.id] = true
+	result[#result + 1] = candidate
+	return #result >= MAX_STASH_VARIANTS
+end
+
+local function append_candidates(result, seen, candidates)
+	local shuffled = {}
+	for _, candidate in ipairs(candidates or {}) do
+		shuffled[#shuffled + 1] = candidate
+	end
+
+	for i = #shuffled, 2, -1 do
+		local j = math.random(i)
+		shuffled[i], shuffled[j] = shuffled[j], shuffled[i]
+	end
+
+	for _, candidate in ipairs(shuffled) do
+		if append_unique_variant(result, seen, candidate) then return true end
+	end
+
+	return false
+end
+
+local function build_variants(task_id, level_task)
+	local result = {}
+	local seen = {}
+
+	append_unique_variant(result, seen, cached_stash(task_id, level_task) or pick_stash(level_task))
+	if #result >= MAX_STASH_VARIANTS then return result end
+
+	local strict = collect_candidates(level_task, true)
+	if append_candidates(result, seen, strict) then return result end
+
+	local _, fallback = collect_candidates(level_task, false)
+	append_candidates(result, seen, fallback)
+
+	return result
+end
+
+local function variant_list(task_id, level_task)
+	local list = stash_variants[task_id]
+	if list and #list > 0 then
+		for index = #list, 1, -1 do
+			if not candidate_valid(list[index] and list[index].id, task_id, level_task, false) then
+				clear_stale_reverse_cache(task_id, list[index] and list[index].id)
+				table.remove(list, index)
+			end
+		end
+
+		if #list > 0 then return list end
+	end
+
+	list = build_variants(task_id, level_task)
+	stash_variants[task_id] = list
+	stash_selected[task_id] = 1
+	return list
+end
+
+cached_stash = function(task_id, level_task)
+	local stash_id = cache_stash[task_id]
+	local candidate = candidate_valid(stash_id, task_id, level_task, false)
+	if candidate then return candidate end
+
+	clear_stale_reverse_cache(task_id, stash_id)
+	cache_stash[task_id] = nil
+
+	local existing = load_var(db.actor, task_id)
+	stash_id = type(existing) == "table" and existing.target_id
+	candidate = candidate_valid(stash_id, task_id, level_task, false)
+	if candidate then
+		cache_stash[task_id] = stash_id
+		return candidate
+	end
+	clear_stale_reverse_cache(task_id, stash_id)
+
+	return nil
+end
+
+clear_reverse_cache = function(task_id, old_target_id, new_target_id)
+	if old_target_id and old_target_id ~= new_target_id then
+		local target_cache = load_var(db.actor, tostring(old_target_id))
+		if target_cache == task_id then
+			save_var(db.actor, tostring(old_target_id), nil)
+		end
+	end
+end
+
+local function save_selected(task_id, selected, typ, level_task)
+	if not (task_id and selected and selected.id) then return nil end
+
+	level_task = level_task or level.name()
+	typ = tonumber(typ or stash_types[task_id])
+	stash_types[task_id] = typ
+
+	local existing = load_var(db.actor, task_id)
+	local old_target_id = (type(existing) == "table" and existing.target_id) or cache_stash[task_id]
+	local tbl = {
+		lvl_task = level_task,
+		lvl_target = selected.level_target,
+		target_id = selected.id,
+		stash_type = typ,
+	}
+
+	clear_reverse_cache(task_id, old_target_id, selected.id)
+	cache_stash[task_id] = selected.id
+	save_var(db.actor, task_id, tbl)
+	save_var(db.actor, tostring(selected.id), task_id)
+	return tbl
+end
+
+function GetVariantInfo(task_id)
+	local list = task_id and stash_variants[task_id]
+	if not (list and #list > 0) then return nil end
+
+	local index = stash_selected[task_id] or 1
+	local selected_id = list[index] and list[index].id
+	local level_task = level.name()
+	for i = #list, 1, -1 do
+		if not candidate_valid(list[i] and list[i].id, task_id, level_task, false) then
+			table.remove(list, i)
+			if i <= index then index = index - 1 end
+		end
+	end
+
+	local count = math.min(#list, visible_variant_limit())
+	if index < 1 then index = 1 end
+	if index > count then index = count end
+	stash_selected[task_id] = index
+
+	local selected = list[index]
+	if selected and selected.id ~= selected_id then
+		-- The previously selected stash disappeared or fell outside the current
+		-- visible range. Keep the saved task target synchronized with the card.
+		save_selected(task_id, selected, stash_types[task_id], level_task)
+	end
+
+	if count <= 1 then return nil end
+	return { index = index, count = count }
+end
+
+function BuildDetails(task_id)
+	local list = task_id and stash_variants[task_id]
+	local index = task_id and stash_selected[task_id] or 1
+	local selected = list and list[index]
+	if not selected then return nil end
+
+	return {
+		task_title = game.translate_string(task_manager.task_ini:r_string_ex(task_id, "title")) or "error",
+		task_details = game.translate_string("st_location") .. " " .. game.translate_string(selected.level_target),
+		task_icon = task_manager.task_ini:r_string_ex(task_id, "icon") or "ui_inGame2_Poslednie_razrabotki",
+	}
+end
+
+function SelectVariant(task_id, delta)
+	local list = task_id and stash_variants[task_id]
+	local count = list and math.min(#list, visible_variant_limit()) or 0
+	if count <= 1 then return nil end
+
+	local index = (stash_selected[task_id] or 1) + (tonumber(delta) or 0)
+	if index < 1 then index = count end
+	if index > count then index = 1 end
+	stash_selected[task_id] = index
+
+	local level_task = level.name()
+	local selected = candidate_valid(list[index] and list[index].id, task_id, level_task, false)
+	if not selected then return nil end
+	list[index] = selected
+
+	if not save_selected(task_id, selected, stash_types[task_id], level_task) then return nil end
+	return BuildDetails(task_id), GetVariantInfo(task_id)
+end
+
+function ClearTask(task_id)
+	if not task_id then return end
+	cache_stash[task_id] = nil
+	stash_variants[task_id] = nil
+	stash_selected[task_id] = nil
+	stash_types[task_id] = nil
+end
+
+local function create_details_event(task_id, level_target)
+	local create_time_event = tasks_stash and tasks_stash.CreateTimeEvent or CreateTimeEvent
+	create_time_event(0, "setup_bounty_task", 0, function()
+		local news_caption = game.translate_string(task_manager.task_ini:r_string_ex(task_id, "title")) or "error"
+		local news_icon = task_manager.task_ini:r_string_ex(task_id, "icon") or "ui_inGame2_Poslednie_razrabotki"
+		local news_text = game.translate_string("st_location") .. " " .. game.translate_string(level_target)
+		db.actor:give_talk_message2(news_caption, news_text, news_icon, "iconed_answer_item", task_id)
+		return true
+	end)
+end
+
+local function install_fast_stash_patch()
+	if not (xr_effects and treasure_manager and db and db.actor) then return end
+	if xr_effects.__pda_taskboard_fast_stash_installed then return end
+	xr_effects.__pda_taskboard_fast_stash_installed = true
+
+	xr_effects.drx_sl_create_quest_stash = function(actor, npc, p)
+		if not (p and p[1] and p[2]) then return end
+
+		local task_id = p[1]
+		local typ = tonumber(p[2])
+		local level_task = level.name()
+		local list = variant_list(task_id, level_task)
+		local index = stash_selected[task_id] or 1
+		local count = math.min(#list, visible_variant_limit())
+		if index > count then index = count end
+		stash_selected[task_id] = index
+		stash_types[task_id] = typ
+		local selected = list and list[index]
+
+		if not selected then
+			if printe then
+				printe("! PDA Taskboard fast stash: no stash target found for " .. tostring(task_id))
+			elseif printf then
+				printf("! PDA Taskboard fast stash: no stash target found for %s", tostring(task_id))
+			end
+			return
+		end
+
+		if not save_selected(task_id, selected, typ, level_task) then return end
+
+		if printdbg then
+			printdbg("- %s | fast drx_sl_create_quest_stash | target_id: %s - lvl_target: %s - type: %s - variant: %s/%s", task_id, selected.id, selected.level_target, typ, index, #(list or {}))
+		end
+
+		create_details_event(task_id, selected.level_target)
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_game_load", install_fast_stash_patch)
+end

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0
+
+HD PDA Icons Overhaul is now PDA Expanded. Not tested in game.
+
+- Merged: PDA My Tasks2 (Better Tasklist), PDA Taskboard Redesign 1.3-test and Taskboard Redesign Fixes 0.1.0 (Better Taskboard), SoC style PDA statistic window 1.1.5 (Expanded PDA Statistic), PDA Notes 0.1.0, PDA Notification Sounds 1.0.6 (Expanded Notification Sounds), Advanced map scale in the PDA (Map Zoom), IL BetterMaps Grey 1.0 and Meadow Grey PDA Map 0.1.0 (HD Map), Fatal Error Patches and Improvements 1.0.9.
+- Better Tasklist: a task turned in from the PDA shows one money message with the reward and the item compensation together, rounded up to 50.
+- Better Tasklist: the My Tasks turn-in patch is built in. The Task List button works with Fatal Error without replacing its script.
+- Map Zoom: the limit is an MCM option (6 to 30, default 27), works after a game restart.
+- Better Taskboard: two missing Russian strings.
+- Installer: language page, one page per part, pictures and descriptions for every option.
+
 ## 1.0.5
 
 - Icon frames (part 4) also on the task cards of PDA My Tasks: NPC frame on the giver portrait, task frame on the picture (follows MCM "Frames on task cards"). A giver that is a squad (My Tasks shows noise and "unknown") gets the portrait and name of its first member (follows "Offline portraits fix"). Does nothing without PDA My Tasks. Not tested in game.

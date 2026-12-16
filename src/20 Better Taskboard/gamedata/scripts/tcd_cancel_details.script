@@ -1,0 +1,226 @@
+-- PDA Expanded 2.0.0 by Expand: Better Taskboard, cancel list details and popup size
+-- Patch for "PDA Taskboard Redesign" (pda_taskboard / ui_pda_taskboard_tab):
+-- 1) the "Cancel tasks" list shows what the task is about (fetch: item, count and how many you carry;
+--    bounty and delivery: target name, faction, location, delivery item), like the main task list does;
+-- 2) the "i" popup grows with its text (it was a fixed box that cut long descriptions).
+-- Hooks: pda_taskboard.get_cancel_task_card (module function) and ShowDetailsPopup / HideDetailsPopup of the
+-- pda_taskboard_tab class. The originals always run first; our part runs under pcall.
+
+local TAG = "[TCD]"
+local POPUP_BOTTOM_GAP = 6 -- fixed: free space kept under the popup, in UI units
+local NEWLINE = "\\n" -- X-Ray complex text line break: the two characters backslash + n
+
+local format = string.format
+
+local installed = false
+local failed = {} -- one log line per failing part
+
+local function log(fmt, ...)
+	printf(TAG .. " " .. fmt, ...)
+end
+
+local function guarded(key, fn, ...)
+	local ok, err = pcall(fn, ...)
+	if not ok and not failed[key] then
+		failed[key] = true
+		log("! %s failed: %s", key, tostring(err))
+	end
+end
+
+-- -----------------------------------------------------------------------------
+-- Text helpers
+-- -----------------------------------------------------------------------------
+
+local function translate(id)
+	if not id or id == "" then return nil end
+	local text = game.translate_string(id)
+	if text and text ~= "" and text ~= id then return text end
+	return nil
+end
+
+local function label(id)
+	return translate(id) or id
+end
+
+-- same lookup as the redesign's own community_name()
+local function community_text(comm)
+	if not comm or comm == "" then return nil end
+	local dyn = translate("st_dyn_news_comm_" .. comm .. "_1")
+	if dyn and not string.find(dyn, "st_dyn_news_comm_", 1, true) then return dyn end
+	return translate(comm) or comm
+end
+
+local function item_text(sec)
+	if type(sec) ~= "string" or sec == "" then return nil end
+	if not ini_sys:section_exist(sec) then return nil end
+	local name = ui_item.get_sec_name(sec)
+	if name and name ~= "" then return name end
+	return nil
+end
+
+local function add_line(lines, caption_id, value)
+	if value and value ~= "" then
+		lines[#lines + 1] = label(caption_id) .. " " .. value
+	end
+end
+
+-- carried amount of an item section (stack units count)
+local function inventory_count(sec)
+	local actor = db.actor
+	if not (actor and sec) then return 0 end
+	local count = 0
+	actor:iterate_inventory(function(_, item)
+		if item and item:section() == sec then
+			local ok, uses = pcall(item.get_remaining_uses, item)
+			uses = ok and tonumber(uses) or nil
+			count = count + ((uses and uses > 1) and uses or 1)
+		end
+	end, nil)
+	return count
+end
+
+-- -----------------------------------------------------------------------------
+-- Cancel list details
+-- -----------------------------------------------------------------------------
+
+local function fetch_lines(task_info)
+	local lines = {}
+	if not (pda_taskboard_fetch and pda_taskboard_fetch.find_fetch_item) then return lines end
+	local sec, count = pda_taskboard_fetch.find_fetch_item(task_info)
+	local name = item_text(sec)
+	if not name then return lines end
+	count = tonumber(count) or 1
+	lines[1] = format("%s (x%d)", name, count)
+	add_line(lines, "st_tcd_in_inventory", "x" .. tostring(inventory_count(sec)))
+	return lines
+end
+
+-- bounty and delivery tasks both save {target_id, target_comm, lvl_target[, item_1_sec]} under the task id
+local function target_lines(task_info)
+	local lines = {}
+	local actor = db.actor
+	local task_id = task_info.task_id
+	if not (actor and task_id) then return lines end
+	local var = load_var(actor, task_id)
+	if type(var) ~= "table" then return lines end
+
+	local se_target = var.target_id and alife_object(var.target_id)
+	if se_target and se_target.character_name then
+		add_line(lines, "st_tcd_name", se_target:character_name())
+	end
+	local comm = var.target_comm
+	if not comm and se_target and alife_character_community then
+		comm = alife_character_community(se_target)
+	end
+	add_line(lines, "st_tcd_faction", community_text(comm))
+	add_line(lines, "st_tcd_location", translate(var.lvl_target))
+	add_line(lines, "st_tcd_item", item_text(var.item_1_sec))
+	return lines
+end
+
+local function enrich_card(card, task_info)
+	if card.tcd_done then return end
+	card.tcd_done = true
+	if card.body and card.body ~= "" then return end
+
+	local family = card.category
+	local lines
+	if family == "setup_fetch_task" then
+		lines = fetch_lines(task_info)
+	elseif family == "setup_bounty_task" or family == "on_init_delivery_task" then
+		lines = target_lines(task_info)
+	end
+
+	if lines and #lines > 0 then
+		card.body = table.concat(lines, NEWLINE)
+	elseif card.extra_details and card.extra_details ~= "" then
+		-- the redesign's own delivery/fetch lines (hard-coded Russian labels) when ours found nothing
+		card.body = card.extra_details
+	end
+end
+
+-- -----------------------------------------------------------------------------
+-- Popup size
+-- -----------------------------------------------------------------------------
+
+-- Grows the popup (and its text box) to the text, between its original height and the bottom of the tab.
+local function fit_popup(self)
+	local popup, body = self.details_popup, self.details_popup_body
+	if not (popup and body and self.frame) then return end
+	local card_id = self.popup_card_id
+	if card_id == nil or card_id == self.tcd_fit_id then return end
+	self.tcd_fit_id = card_id
+
+	local base = self.tcd_base
+	if not base then
+		base = {
+			popup_h = popup:GetHeight(),
+			body_w = body:GetWidth(),
+			body_h = body:GetHeight(),
+			body_y = body:GetWndPos().y
+		}
+		self.tcd_base = base
+	end
+
+	body:SetWndSize(vector2():set(base.body_w, 10))
+	body:AdjustHeightToText()
+	local text_h = body:GetHeight()
+
+	local pad = base.popup_h - base.body_y - base.body_h
+	local max_h = self.frame:GetHeight() - popup:GetWndPos().y - POPUP_BOTTOM_GAP
+	local popup_h = base.body_y + text_h + pad
+	if popup_h < base.popup_h then popup_h = base.popup_h end
+	if popup_h > max_h then popup_h = max_h end
+
+	body:SetWndSize(vector2():set(base.body_w, popup_h - pad - base.body_y))
+	popup:SetWndSize(vector2():set(popup:GetWidth(), popup_h))
+end
+
+-- -----------------------------------------------------------------------------
+-- Install
+-- -----------------------------------------------------------------------------
+
+local function install()
+	if installed then return end
+	installed = true
+
+	local backend = pda_taskboard
+	local m = ui_pda_taskboard_tab
+	local tab_cls = type(m) == "table" and m.pda_taskboard_tab
+	if not (backend and tab_cls) then
+		log("PDA Taskboard Redesign not found, patch inactive")
+		return
+	end
+
+	local get_card = backend.get_cancel_task_card
+	if type(get_card) == "function" then
+		backend.get_cancel_task_card = function(task_info, ...)
+			local card = get_card(task_info, ...)
+			if card and task_info then guarded("cancel details", enrich_card, card, task_info) end
+			return card
+		end
+	else
+		log("! pda_taskboard.get_cancel_task_card not found, cancel list details are off")
+	end
+
+	local show, hide = tab_cls.ShowDetailsPopup, tab_cls.HideDetailsPopup
+	if type(show) == "function" and type(hide) == "function" then
+		tab_cls.ShowDetailsPopup = function(self, ...)
+			local function finish(...)
+				guarded("popup size", fit_popup, self)
+				return ...
+			end
+			return finish(show(self, ...))
+		end
+		tab_cls.HideDetailsPopup = function(self, ...)
+			self.tcd_fit_id = nil
+			return hide(self, ...)
+		end
+	else
+		log("! popup methods not found, popup size is off")
+	end
+end
+
+function on_game_start()
+	install()
+end

@@ -1,0 +1,167 @@
+--[[
+	PDA Expanded 2.0.0 by Expand: Expanded PDA Statistic
+	Encyclopedia ("Guide") read marks: an article is white until the player clicks it, then gray.
+	A category is white while it has an unlocked article that was not read yet.
+
+	How it works (ui_pda_encyclopedia_tab.script; shipped by Massive Text Overhaul in GAMMA, Sleeping Ironman and
+	Life Granter Counter ship copies with the same functions)
+	- Every list entry (category and article) gets its color from the module function UpdateColor(section),
+	  looked up at call time, so wrapping ui_pda_encyclopedia_tab.UpdateColor recolors both lists.
+	- A click on an article calls pda_encyclopedia_tab:SelectArticle() without an argument (list callback).
+	  When the game unlocks a new article it calls SelectArticle(section) itself (set_article): that one does
+	  NOT count as read. Our wrapper calls the original first, then marks the article and recolors the clicked
+	  entry and its category.
+	- Read articles are stored in the save (socpda_core).
+	- Without the expected functions (another encyclopedia replacement) nothing is patched; one log line.
+--]]
+
+local TAG = "[SoCPDA]"
+
+local type, pairs, printf = type, pairs, printf
+
+local patched = false
+local refresh_pending = false
+local cat_articles = nil   -- category section -> { article sections } from plugins\encyclopedia.ltx
+local clr_white, clr_gray
+
+local function colors()
+	if not clr_white then
+		clr_white = utils_xml.get_color("pda_white", true)
+		-- read: darker than vanilla ui_gray_1 (170) so it stands apart from unread white (250)
+		clr_gray = GetARGB(255, 115, 115, 115)
+	end
+	return clr_white, clr_gray
+end
+
+local function load_categories()
+	cat_articles = {}
+	local ini = ini_file("plugins\\encyclopedia.ltx")
+	local root = "encyclopedia"
+	if not (ini and ini:section_exist(root)) then return end
+	local n = ini:line_count(root) or 0
+	for i = 0, n - 1 do
+		local _, cat = ini:r_line(root, i, "", "")
+		if cat and ini:section_exist(cat) then
+			local list = {}
+			local m = ini:line_count(cat) or 0
+			for j = 0, m - 1 do
+				local _, art = ini:r_line(cat, j, "", "")
+				if art and art ~= "" then list[#list+1] = art end
+			end
+			cat_articles[cat] = list
+		end
+	end
+end
+
+local function is_unlocked(enc, section)
+	return enc.is_unlocked_article(section) or enc.is_unlocked_note(section)
+end
+
+local function category_has_unread(enc, list)
+	for i = 1, #list do
+		local art = list[i]
+		if not socpda_core.is_read(art) and is_unlocked(enc, art) then
+			return true
+		end
+	end
+	return false
+end
+
+-- Called by socpda_core on the first load of a playthrough that existed before this mod.
+function on_install()
+	if not socpda_core.opt("guide_mark_existing") then return end
+	local enc = ui_pda_encyclopedia_tab
+	if not (patched and enc) then return end
+	if not cat_articles then load_categories() end
+	local n = 0
+	for _, list in pairs(cat_articles) do
+		for i = 1, #list do
+			if is_unlocked(enc, list[i]) and not socpda_core.is_read(list[i]) then
+				socpda_core.mark_read(list[i])
+				n = n + 1
+			end
+		end
+	end
+	if n > 0 then refresh_pending = true end
+	printf("%s first load with this mod: %s unlocked encyclopedia articles marked as read", TAG, n)
+end
+
+-- Rebuild an existing Guide on its next open, without creating it from MCM.
+function on_reset()
+	refresh_pending = true
+end
+
+local function install_patch()
+	if patched then return end
+	local enc = ui_pda_encyclopedia_tab
+	local cls = enc and enc.pda_encyclopedia_tab
+	if not (enc and cls and type(enc.UpdateColor) == "function" and type(cls.SelectArticle) == "function"
+		and type(enc.is_unlocked_article) == "function" and type(enc.is_unlocked_note) == "function") then
+		printf("%s ui_pda_encyclopedia_tab has an unknown layout: encyclopedia read marks are off", TAG)
+		return
+	end
+
+	local orig_color = enc.UpdateColor
+	enc.UpdateColor = function(section, ...)
+		if not (section and socpda_core.opt("guide_marks")) then
+			return orig_color(section, ...)
+		end
+		if not cat_articles then load_categories() end
+		local white, gray = colors()
+		local list = cat_articles[section]
+		if list then
+			if not socpda_core.opt("guide_categories") then
+				return orig_color(section, ...)
+			end
+			return category_has_unread(enc, list) and white or gray
+		end
+		return socpda_core.is_read(section) and gray or white
+	end
+
+	local orig_select = cls.SelectArticle
+	cls.SelectArticle = function(self, section_a, ...)
+		local r1, r2, r3 = orig_select(self, section_a, ...)
+		-- an argument = the game selected the article itself (new article unlocked): not read by the player
+		if section_a == nil and socpda_core.opt("guide_marks") then
+			local list_a = self.article_list
+			local item = list_a and list_a:GetSelectedItem()
+			local sec = item and item.sec
+			if sec and not socpda_core.is_read(sec) then
+				socpda_core.mark_read(sec)
+				local _, gray = colors()
+				item:SetTextColor(gray)
+				local list_c = self.category_list
+				local cat = list_c and list_c:GetSelectedItem()
+				if cat and cat.sec then
+					cat:SetTextColor(enc.UpdateColor(cat.sec))
+				end
+			end
+		end
+		return r1, r2, r3
+	end
+
+	local orig_get_ui = enc.get_ui
+	if type(orig_get_ui) == "function" then
+		local last_marks, last_categories
+		local function refresh_ui(ui, ...)
+			if not ui then return ui, ... end
+			local marks = socpda_core.opt("guide_marks")
+			local categories = socpda_core.opt("guide_categories")
+			local settings_changed = last_marks ~= marks or last_categories ~= categories
+			if last_marks ~= nil and (refresh_pending or settings_changed) and type(ui.Reset) == "function" then
+				ui:Reset()
+			end
+			refresh_pending = false
+			last_marks, last_categories = marks, categories
+			return ui, ...
+		end
+		enc.get_ui = function(...)
+			return refresh_ui(orig_get_ui(...))
+		end
+	end
+	patched = true
+end
+
+function on_game_start()
+	install_patch()
+end

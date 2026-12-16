@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_pmap_show_in_list">
+		<text>Показать в списке заданий</text>
+	</string>
+	<string id="st_pmap_btn_map">
+		<text>Карта</text>
+	</string>
+	<string id="st_pmap_active_task">
+		<text>Активное: %s</text>
+	</string>
+	<string id="st_pmap_no_active_task">
+		<text>Нет активного задания</text>
+	</string>
+	<string id="st_pmap_header">
+		<text>Взятые задания: %s</text>
+	</string>
+	<string id="st_pmap_empty">
+		<text>Нет взятых заданий</text>
+	</string>
+	<string id="st_pmap_storyline">
+		<text>[Сюжет]</text>
+	</string>
+	<string id="st_pmap_set_active">
+		<text>Сделать активным</text>
+	</string>
+	<string id="st_pmap_active">
+		<text>Активное</text>
+	</string>
+	<string id="st_pmap_giver_none">
+		<text>Заказчик неизвестен</text>
+	</string>
+	<string id="st_pmap_giver_dead">
+		<text>Мёртв</text>
+	</string>
+	<string id="st_pmap_distance">
+		<text>%s м отсюда</text>
+	</string>
+	<string id="st_pmap_taken">
+		<text>Взято</text>
+	</string>
+	<string id="st_pmap_time_dh">
+		<text>%s д %s ч назад</text>
+	</string>
+	<string id="st_pmap_time_hm">
+		<text>%s ч %s мин назад</text>
+	</string>
+	<string id="st_pmap_turn_in">
+		<text>Сдать задание</text>
+	</string>
+	<string id="st_pmap_turning_in">
+		<text>Сдаётся</text>
+	</string>
+	<string id="ui_mcm_menu_pda_map_tasks">
+		<text>Better Tasklist</text>
+	</string>
+	<string id="ui_mcm_pda_map_tasks_title">
+		<text>Better Tasklist: задания в КПК</text>
+	</string>
+	<string id="ui_mcm_pda_map_tasks_compensation_percent">
+		<text>Компенсация награды, %</text>
+	</string>
+	<string id="ui_mcm_pda_map_tasks_compensation_percent_desc">
+		<text>При сдаче задания из КПК предметы из награды не выдаются: этот процент от их базовой стоимости добавляется к денежной награде, а сумма округляется вверх до 50. Тайники и репутация выдаются как обычно. При 0 предметы не компенсируются.</text>
+	</string>
+	<string id="st_pmap_show_map">
+		<text>Показать на карте</text>
+	</string>
+	<string id="ui_mcm_pda_map_tasks_debug_log">
+		<text>Подробный лог</text>
+	</string>
+	<string id="ui_mcm_pda_map_tasks_debug_log_desc">
+		<text>Писать в лог игры подробные сообщения мода с префиксом [Better Tasklist]. Ошибки пишутся всегда.</text>
+	</string>
+	<string id="st_pmap_cancel">
+		<text>Отказаться</text>
+	</string>
+	<string id="st_pmap_cancel_confirm">
+		<text>Точно отказаться?</text>
+	</string>
+	<string id="st_pmap_cancelling">
+		<text>Отказ</text>
+	</string>
+	<string id="st_pmap_group_by">
+		<text>Группировать по:</text>
+	</string>
+	<string id="st_pmap_mode_type">
+		<text>Типу</text>
+	</string>
+	<string id="st_pmap_mode_level">
+		<text>Локации</text>
+	</string>
+	<string id="st_pmap_mode_faction">
+		<text>Фракции заказчика</text>
+	</string>
+	<string id="st_pmap_cat_all">
+		<text>Все задания</text>
+	</string>
+	<string id="st_pmap_cat_unknown_level">
+		<text>Локация неизвестна</text>
+	</string>
+	<string id="st_pmap_cat_unknown_faction">
+		<text>Без фракции</text>
+	</string>
+	<string id="st_pmap_type_other">
+		<text>Прочее</text>
+	</string>
+	<string id="st_pmap_filter_caption">
+		<text>Фильтр:</text>
+	</string>
+	<string id="st_pmap_mode_ready">
+		<text>Готовые к сдаче</text>
+	</string>
+	<string id="st_pmap_empty_ready">
+		<text>Нет заданий, готовых к сдаче</text>
+	</string>
+	<string id="ui_mcm_pda_map_tasks_turn_in_item_tasks">
+		<text>Сдача заданий с передачей предметов</text>
+	</string>
+	<string id="ui_mcm_pda_map_tasks_turn_in_item_tasks_desc">
+		<text>Разрешить сдавать из КПК задания, которые при сдаче забирают предметы из инвентаря: принести предмет, курьер, замеры, квестовые предметы. Если выключено, такие задания сдаются только лично.</text>
+	</string>
+</string_table>

@@ -1,0 +1,40 @@
+-- MCM menu for PDA Expanded by Expand: Expanded PDA Statistic
+-- Defaults come from socpda_core.get_defaults() (also used when MCM is not installed).
+
+function on_mcm_load()
+	local d = socpda_core.get_defaults()
+	return { id = "socpda", sh = false, gr = {
+		{ id = "socpda_general", sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_socpda_title", size = {512, 50}, spacing = 20 },
+			{ id = "credits", type = "desc", text = "ui_mcm_socpda_credits" },
+			{ id = "debug", type = "check", val = 1, def = d.debug },
+		} },
+		{ id = "socpda_stats", sh = true, gr = {
+			{ id = "stats_info", type = "desc", text = "ui_mcm_socpda_stats_info" },
+			{ id = "stats_tab", type = "check", val = 1, def = d.stats_tab },
+			{ id = "show_deaths", type = "check", val = 1, def = d.show_deaths },
+			{ id = "show_untracked", type = "check", val = 1, def = d.show_untracked },
+		} },
+		{ id = "socpda_immersive", sh = true, gr = {
+			{ id = "immersive_info", type = "desc", text = "ui_mcm_socpda_immersive_info" },
+			{ id = "immersive", type = "check", val = 1, def = d.immersive },
+			{ id = "confirm_dist", type = "track", val = 2, min = 20, max = 500, step = 10, def = d.confirm_dist },
+			{ id = "show_unconfirmed", type = "check", val = 1, def = d.show_unconfirmed },
+			{ id = "know_mutants", type = "check", val = 1, def = d.know_mutants },
+			{ id = "rank_on_search", type = "check", val = 1, def = d.rank_on_search },
+			{ id = "imm_achievements", type = "check", val = 1, def = d.imm_achievements },
+		} },
+		{ id = "socpda_guide", sh = true, gr = {
+			{ id = "guide_info", type = "desc", text = "ui_mcm_socpda_guide_info" },
+			{ id = "guide_marks", type = "check", val = 1, def = d.guide_marks },
+			{ id = "guide_categories", type = "check", val = 1, def = d.guide_categories },
+			{ id = "guide_mark_existing", type = "check", val = 1, def = d.guide_mark_existing },
+			-- button: no val (buttons are not stored); acts on the loaded game only
+			{ id = "reset_read", type = "button", functor_ui = { function(gui)
+				if not socpda_core.reset_read() then
+					printf("[SoCPDA] reset of read marks ignored: no game loaded")
+				end
+			end } },
+		} },
+	} }
+end

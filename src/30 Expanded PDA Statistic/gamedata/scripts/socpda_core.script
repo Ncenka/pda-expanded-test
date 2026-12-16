@@ -1,0 +1,1498 @@
+--[[
+	PDA Expanded 2.0.0 by Expand: Expanded PDA Statistic
+	Shadow of Chernobyl PDA features for Anomaly / G.A.M.M.A.:
+	- death counter of the player (survives save loading),
+	- detailed kill statistics (mutants by kind, people by faction and rank),
+	- encyclopedia articles change color once read (socpda_guide.script),
+	- own "Statistics" PDA tab with clickable kill counters (socpda_stats_tab.script).
+
+	This file: settings, kill tracking, death counter, save data. No per-frame work: event callbacks only.
+
+	Data
+	- Per playthrough, in the save (save_state / load_state, key "socpda"): kills per mutant kind and per
+	  faction|rank, read encyclopedia articles, the vanilla kill totals at install time, the playthrough id.
+	- Player outcomes that survive reloads are stored by socpda_outcomes.
+	- Playthrough id: assigned on first use and persisted in the next save. Older name-based ids are read for
+	  their history only. New outcomes in those campaigns use a new id.
+--]]
+
+local TAG      = "[SoCPDA]"
+local MCM_ID   = "socpda"
+local DATA_KEY = "socpda"
+local DATA_VER = 8
+local STARTUP_LEVEL = "fake_start"
+
+local type, pairs, ipairs, tostring, tonumber, printf = type, pairs, ipairs, tostring, tonumber, printf
+local floor, random = math.floor, math.random
+local sort = table.sort
+local AC_ID = AC_ID
+
+------------------------------------------------------------------------------------------------------------------
+-- Settings (MCM page ids: socpda_stats, socpda_guide, socpda_general)
+------------------------------------------------------------------------------------------------------------------
+local DEFAULTS = {
+	stats_tab           = true,  -- replace the PDA "Statistics" tab with ours
+	show_deaths         = true,  -- show "Deaths" in our tab
+	show_untracked      = true,  -- show kills made before the mod was installed as a separate row
+	guide_marks         = true,  -- read articles gray, unread white
+	guide_categories    = true,  -- categories with unread articles white
+	guide_mark_existing = true,  -- on install mid-game: articles unlocked so far count as read
+	immersive           = false, -- immersive mode: only what the stalker could really know (socpda_immersive)
+	confirm_dist        = 150,   -- m: a kill farther away than this is not seen, only confirmed by searching the body
+	show_unconfirmed    = true,  -- kill lists show unconfirmed kills as one row
+	know_mutants        = true,  -- mutant kinds named only once their encyclopedia article is unlocked
+	rank_on_search      = true,  -- rank of a killed stalker known only after searching his body
+	imm_achievements    = true,  -- immersive mode still shows the achievements panel and counter
+	debug               = false,
+}
+local OPT_PAGE = {
+	stats_tab = "socpda_stats", show_deaths = "socpda_stats", show_untracked = "socpda_stats",
+	guide_marks = "socpda_guide", guide_categories = "socpda_guide", guide_mark_existing = "socpda_guide",
+	immersive = "socpda_immersive", confirm_dist = "socpda_immersive", show_unconfirmed = "socpda_immersive",
+	know_mutants = "socpda_immersive", rank_on_search = "socpda_immersive", imm_achievements = "socpda_immersive",
+	debug = "socpda_general",
+}
+
+local cfg = {}
+
+local function load_settings()
+	for k, def in pairs(DEFAULTS) do
+		local v = ui_mcm and ui_mcm.get(MCM_ID .. "/" .. OPT_PAGE[k] .. "/" .. k)
+		if v == nil then v = def end
+		cfg[k] = k == "confirm_dist" and (tonumber(v) or def) or v
+	end
+end
+
+function get_defaults()
+	return DEFAULTS
+end
+
+function opt(key)
+	return cfg[key]
+end
+
+local function dbg(fmt, ...)
+	if cfg.debug then
+		printf(TAG .. " " .. fmt, ...)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- State (reset on every load)
+------------------------------------------------------------------------------------------------------------------
+local data         = nil    -- this playthrough's save data
+local artefact_total = nil   -- cached sum of tracked pickups, recomputed after a pickup or load
+local loaded_flag  = false  -- load_state ran since the last first update (false = new game)
+local installed_now = false -- this session created the data for an existing playthrough
+
+-- Counters (string key -> count). Kept in the save under these names.
+--   mon: kills per mutant kind, npc: kills per "faction|rank", task: completed tasks per giver faction,
+--   lvl: arrivals per level, wmon/wnpc: kills per weapon section, pda: delivered PDAs per faction,
+--   box/stash: smashed boxes / found stashes per level, art: artefacts picked up per section,
+--   dress: field dressings per mutant kind, heli: helicopters downed per level,
+--   wnd / surr: wounded helped / enemies surrendered per "faction|rank", ltime: game seconds spent per level,
+--   emis / psi: emissions / psi-storms survived per level,
+--   money: sold, bought (trade totals), task (task rewards), max_sell, max_buy (biggest single trade),
+--   found_body / found_box (money found on bodies / everywhere else: boxes, stashes, the ground; found_stash: only
+--   in saves from 1.0.3 and older, shown together with found_box), max_found (biggest find),
+--   hacked (money extracted by hacking PDAs, PDA Hacking mod)
+--   Immersive mode (counted always, shown when the mode is on): imon / iwmon: confirmed mutant kills per kind /
+--   weapon, inpc: confirmed people kills per "faction|rank|r" (r = 1 once the body was searched, the rank is known
+--   then), iwnpc: per weapon, unconf: mon / npc = kills not confirmed (yet)
+--   Revival System (optional mod): revc / revs / revl: revivals per cause / savior name ("#none" = nobody) /
+--   level the player was carried to; base_rev = revivals before they were recorded (nil = not known yet)
+local COUNTERS = { "mon", "npc", "task", "lvl", "wmon", "wnpc", "pda", "box", "stash", "art", "dress",
+	"heli", "wnd", "surr", "ltime", "emis", "psi", "money", "imon", "inpc", "iwmon", "iwnpc", "unconf",
+	"revc", "revs", "revl" }
+-- "before install" values: what the game's own statistic counted before we tracked the counter
+local BASE_STAT = {
+	base_mon = "killed_monsters", base_npc = "killed_stalkers", base_wmon = "killed_monsters",
+	base_wnpc = "killed_stalkers", base_task = "tasks_completed", base_pda = "pdas_delivered",
+	base_box = "boxes_smashed", base_stash = "stashes_found", base_art = "artefacts_found",
+	base_dress = "field_dressings", base_heli = "helicopters_downed", base_wnd = "wounded_helped",
+	base_surr = "enemies_surrendered", base_emis = "emissions", base_psi = "psi_storms",
+	base_imon = "killed_monsters", base_inpc = "killed_stalkers",
+}
+-- Kills of the actor whose body can still be searched (immersive mode): tostring(id) -> { s = section,
+-- t = "m"/"n", k = mutant kind / faction, r = rank, w = weapon, c = true when the kill was seen, n = order }.
+-- Unseen kills of both kinds and seen people kills (rank not known yet) are kept; the oldest go beyond PEND_MAX.
+local PEND_MAX = 200
+
+local function new_data()
+	-- base_time: game seconds the player had spent in the Zone when the mod was installed (0 = from the start;
+	-- nil = installed by 0.1.0, which did not record it). cur_level: level of the last arrival (a level change =
+	-- first update on another level). base_*: 0 on a new game; nil = not known yet (set on the next first update).
+	-- base_ltime: game seconds before time per level was tracked; sleep: game seconds slept since then
+	local d = { v = DATA_VER, pid = nil, read = {}, base_time = 0, base_lvl = 0, cur_level = nil, base_ltime = 0,
+		sleep = 0, pend = {}, pend_n = 0, base_rev = 0 }
+	for i = 1, #COUNTERS do d[COUNTERS[i]] = {} end
+	for k in pairs(BASE_STAT) do d[k] = 0 end
+	return d
+end
+
+-- Keep only plain number values (data from older versions or a broken save).
+local function clean_counts(t)
+	local out = {}
+	if type(t) == "table" then
+		for k, v in pairs(t) do
+			v = tonumber(v)
+			if type(k) == "string" and v and v > 0 then
+				out[k] = floor(v)
+			end
+		end
+	end
+	return out
+end
+
+local function is_mutant_pelt(section)
+	return ini_sys:r_string_ex(section, "kind") == "i_mutant_belt"
+end
+
+local function clean_data(d)
+	if type(d) ~= "table" then return nil end
+	local out = new_data()
+	out.pid = type(d.pid) == "string" and d.pid ~= "" and d.pid or nil
+	out.legacy_pid = type(d.legacy_pid) == "string" and d.legacy_pid or nil
+	if out.pid and out.pid:match("^h%x%x%x%x%x%x%x%x$") then
+		out.legacy_pid, out.pid = out.pid, nil
+	end
+	for i = 1, #COUNTERS do
+		out[COUNTERS[i]] = clean_counts(d[COUNTERS[i]])
+	end
+	out.lvl[STARTUP_LEVEL] = nil  -- Anomaly excludes this staging map from its visited-level total.
+	-- Older PDA versions recorded pelts alongside artefacts. The pre-install aggregate has no item IDs.
+	for section in pairs(out.art) do
+		if is_mutant_pelt(section) then out.art[section] = nil end
+	end
+	if type(d.read) == "table" then
+		for k, v in pairs(d.read) do
+			if type(k) == "string" and v then out.read[k] = true end
+		end
+	end
+	-- counters added in a later version are missing in older data: their base stays nil until the first update
+	for k in pairs(BASE_STAT) do
+		out[k] = tonumber(d[k])
+	end
+	out.base_mon = out.base_mon or 0   -- tracked since 0.1.0
+	out.base_npc = out.base_npc or 0
+	out.base_time = tonumber(d.base_time)   -- missing in 0.1.0 data: stays nil (unknown)
+	out.base_lvl = tonumber(d.base_lvl)
+	out.cur_level = type(d.cur_level) == "string" and d.cur_level or nil
+	out.base_ltime = tonumber(d.base_ltime)   -- missing in older data (save data v5 and below): set on the first update
+	out.sleep = tonumber(d.sleep) or 0
+	out.base_rev = tonumber(d.base_rev)   -- missing before 1.0.2: set on the first update
+	-- death cause of a Revival System knockdown still running (a carry to another level saves the game)
+	out.knock = type(d.knock) == "string" and d.knock:match("^[%a_]+$") and d.knock or nil
+	-- bodies that can still confirm a kill (save data v7+)
+	out.pend_n = floor(tonumber(d.pend_n) or 0)
+	if type(d.pend) == "table" then
+		for id, p in pairs(d.pend) do
+			if type(id) == "string" and type(p) == "table" and (p.t == "m" or p.t == "n")
+				and type(p.s) == "string" and type(p.k) == "string" then
+				out.pend[id] = { s = p.s, t = p.t, k = p.k, r = type(p.r) == "string" and p.r or "",
+					w = type(p.w) == "string" and p.w or "none", c = p.c and true or false,
+					n = floor(tonumber(p.n) or 0) }
+			end
+		end
+	end
+	return out
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Revival System (optional mod, 1.1.0+): totals from aaa_revival_system.revivals() (kept in its own save data),
+-- details from its "revival_system_on_revived" event
+------------------------------------------------------------------------------------------------------------------
+local revivals_fn = nil   -- nil = not looked up yet, false = not installed (a missing script is searched each lookup)
+
+-- { total, base, safe, spot } of this save, nil without Revival System 1.1.0+
+function revival_totals()
+	if revivals_fn == nil then
+		local m = _G["aaa_revival_system"]
+		local f = m and m.revivals
+		revivals_fn = type(f) == "function" and f or false
+	end
+	local t = revivals_fn and revivals_fn() or nil
+	return type(t) == "table" and t or nil
+end
+
+-- counters (1.0.3: declared before on_revived, which called inc_by as a nil global: Lua error on every revival)
+local function inc(t, key)
+	t[key] = (t[key] or 0) + 1
+end
+
+local function inc_by(t, key, n)
+	t[key] = (t[key] or 0) + n
+end
+
+local function str_or(v, def)
+	return type(v) == "string" and v ~= "" and v or def
+end
+
+local function on_revived(info)
+	socpda_outcomes.revived()
+	if not (data and type(info) == "table") then return end
+	inc_by(data.revc, str_or(info.cause, "other"), 1)
+	inc_by(data.revs, str_or(info.savior_name, "#none"), 1)
+	local lvl = str_or(info.level, nil)
+	if lvl then inc_by(data.revl, lvl, 1) end
+	dbg("revived: %s, %s, %s", tostring(info.cause), tostring(info.savior_name), tostring(lvl))
+end
+
+local function make_pid()
+	local t = (os and os.time and os.time()) or 0
+	return string.format("n%x%08x%06x%06x", t, time_global(), random(0, 0xFFFFFF), random(0, 0xFFFFFF))
+end
+
+function get_deaths()
+	local totals = socpda_outcomes.totals()
+	return totals and totals.death or 0
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Kill classification
+------------------------------------------------------------------------------------------------------------------
+-- Mutant kinds: keys match [encyclopedia_interactivity_mutants] where possible (fallback names come from there).
+local KIND_KEY = {
+	SM_KARLIK = "karlik", SM_PSYSUCKER = "psysucker", SM_LURKER = "lurker",
+	SM_POLTER_G = "poltergeist", SM_PYRO_G = "pyrogeist", SM_PSEUDO_G = "pseudogeist",
+}
+local SECTION_PREFIX = {   -- sections whose engine class is shared with another kind
+	{ "rotan", "rotan" },
+	{ "gigant_jumper", "gigant" },
+	{ "m_bibliotekar", "bibliotekar" },
+	{ "bibliotekar", "bibliotekar" },
+}
+local CLS_NAMES = {
+	bloodsucker_s = "bloodsucker", boar_s = "boar", burer_s = "burer", chimera_s = "chimera",
+	controller_s = "controller", dog_s = "dog", flesh_s = "flesh", gigant_s = "gigant",
+	poltergeist_s = "poltergeist", psy_dog_s = "psy_dog", pseudodog_s = "pseudodog", snork_s = "snork",
+	tushkano_s = "tushkano", cat_s = "cat", fracture_s = "fracture", zombie_s = "zombie", crow = "crow",
+	rat_s = "rat",
+}
+local CLS_IGNORE_NAMES = { "psy_dog_phantom_s", "phantom" }  -- phantoms are illusions, not kills
+
+local cls_key, cls_ignore   -- built on first use (clsid values exist only at runtime)
+local key_by_section = {}
+
+local function build_cls_tables()
+	cls_key, cls_ignore = {}, {}
+	for name, key in pairs(CLS_NAMES) do
+		local id = clsid[name]
+		if id then cls_key[id] = key end
+	end
+	for i = 1, #CLS_IGNORE_NAMES do
+		local id = clsid[CLS_IGNORE_NAMES[i]]
+		if id then cls_ignore[id] = true end
+	end
+end
+
+-- Returns the mutant kind key, or false when the kill doesn't count.
+local function monster_key(obj)
+	local sec = obj:section()
+	local key = key_by_section[sec]
+	if key ~= nil then return key end
+	if not cls_key then build_cls_tables() end
+
+	local cls = obj:clsid()
+	if cls_ignore[cls] then
+		key = false
+	else
+		local kind = ini_sys:r_string_ex(sec, "kind")
+		key = kind and KIND_KEY[kind]
+		if not key then
+			for i = 1, #SECTION_PREFIX do
+				local p = SECTION_PREFIX[i][1]
+				if sec:sub(1, #p) == p then
+					key = SECTION_PREFIX[i][2]
+					break
+				end
+			end
+		end
+		key = key or cls_key[cls]
+		if not key then
+			local sp = ini_sys:r_string_ex(sec, "species")
+			key = "sp_" .. (sp or "unknown")
+		end
+	end
+	key_by_section[sec] = key
+	return key
+end
+
+-- A recent applied hit can identify the weapon that actually did the damage.
+-- Engine builds without hit.weapon_id use the existing "No weapon / other" row.
+local WEAPON_HIT_MS = 1000
+local weapon_hits = {}
+
+local function on_hit_after_calcs(s_hit, target)
+	if not (data and target and s_hit) then return end
+	local source = s_hit.draftsman
+	if not (source and source:id() == AC_ID) then
+		-- Some balancers apply the damage themselves and zero the hit, so only the actor's zeroed hits count.
+		if (s_hit.power or 0) > 0 and next(weapon_hits) then weapon_hits[target:id()] = nil end
+		return
+	end
+
+	local id = target:id()
+	if id == AC_ID then return end
+	weapon_hits[id] = nil
+	local weapon_id = s_hit.weapon_id
+	if not (weapon_id and weapon_id > 0 and weapon_id < 65535) then return end
+	local weapon = level.object_by_id(weapon_id)
+	if weapon and (IsWeapon(weapon) or IsGrenade(weapon)) then
+		weapon_hits[id] = { weapon = weapon:section(), time = time_global() }
+	end
+end
+
+local function consume_kill_weapon(victim)
+	local id = victim:id()
+	local record = weapon_hits[id]
+	weapon_hits[id] = nil
+	if not record then return "none" end
+	local age = time_global() - record.time
+	return age >= 0 and age <= WEAPON_HIT_MS and record.weapon or "none"
+end
+
+local function has_hit_weapon_id()
+	return type(hit().weapon_id) == "number"
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Time per level: game seconds from the arrival / save load to the next save (save_state also runs on a level
+-- change, before the next level is loaded). Not counted between the last save and a reload, like everything else.
+------------------------------------------------------------------------------------------------------------------
+local lt_level, lt_start = nil, nil   -- level being timed, zone_seconds() when the current interval started
+
+local function flush_level_time()
+	if not (data and lt_level and lt_start) then return end
+	local now = zone_seconds()
+	if now > lt_start then
+		inc_by(data.ltime, lt_level, floor(now - lt_start))
+	end
+	lt_start = now
+end
+
+local function actor_on_sleep(hours)
+	hours = tonumber(hours)
+	if not (data and hours and hours > 0) then return end
+	data.sleep = (data.sleep or 0) + floor(hours * 3600)
+	dbg("slept %s h", hours)
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Money: trade totals per deal (one press of the trade button = ui_inventory TMode_Sell / TMode_Buy, the actor's
+-- money before and after), task rewards (money gained between actor_on_task_callback and the "tasks_completed"
+-- increment: task_manager.task_callback gives the reward in between)
+------------------------------------------------------------------------------------------------------------------
+local task_money0 = nil
+local fetch_session = 0
+
+local function trade_done(m0, ...)
+	local actor = db.actor
+	if data and m0 and actor then
+		local m = data.money
+		local d = actor:money() - m0
+		if d > 0 then
+			inc_by(m, "sold", d)
+			if d > (m.max_sell or 0) then m.max_sell = d end
+		elseif d < 0 then
+			d = -d
+			inc_by(m, "bought", d)
+			if d > (m.max_buy or 0) then m.max_buy = d end
+		end
+		dbg("trade %s", d)
+	end
+	return ...
+end
+
+-- Tasks QoL Pack and vanilla schedule the fetch payout inside fetch_reward_and_remove.
+-- Wrap just that event when the effect schedules it. Other dialog payments never enter this path.
+local fetch_patched = false
+
+local function patch_fetch_reward()
+	if fetch_patched or not tasks_fetch then return end
+	local effects = xr_effects
+	local original = effects and effects.fetch_reward_and_remove
+	if type(original) ~= "function" then return end
+
+	effects.fetch_reward_and_remove = function(...)
+		local schedule = CreateTimeEvent
+		if not data or type(schedule) ~= "function" then return original(...) end
+		local session = fetch_session
+		local function schedule_fetch(event_id, action_id, delay, callback, ...)
+			if event_id ~= 0 or action_id ~= "delay_reward" or type(callback) ~= "function" then
+				return schedule(event_id, action_id, delay, callback, ...)
+			end
+			local function measure_reward(...)
+				local actor = db.actor
+				if not (actor and data) or fetch_session ~= session or task_money0 ~= nil then return callback(...) end
+				local before = actor:money()
+				local function finish(...)
+					if data and db.actor == actor and fetch_session == session then
+						local amount = actor:money() - before
+						if amount > 0 then
+							inc_by(data.money, "task", amount)
+							dbg("late fetch task reward %s", amount)
+						end
+					end
+					return ...
+				end
+				return finish(callback(...))
+			end
+			return schedule(event_id, action_id, delay, measure_reward, ...)
+		end
+		local function restore(ok, ...)
+			_G.CreateTimeEvent = schedule
+			if not ok then error((...), 0) end
+			return ...
+		end
+		_G.CreateTimeEvent = schedule_fetch
+		return restore(pcall(original, ...))
+	end
+	fetch_patched = true
+end
+
+local trade_patched = false
+local function patch_trade()
+	if trade_patched then return end
+	local cls = ui_inventory and ui_inventory.UIInventory
+	if not cls then
+		printf("%s ui_inventory.UIInventory not found: trade money is not counted", TAG)
+		return
+	end
+	local names = { "TMode_Sell", "TMode_Buy" }
+	for i = 1, #names do
+		local orig = cls[names[i]]
+		if type(orig) == "function" then
+			cls[names[i]] = function(self, ...)
+				local actor = db.actor
+				return trade_done(actor and actor:money(), orig(self, ...))
+			end
+		else
+			printf("%s UIInventory:%s not found: trade money is not fully counted", TAG, names[i])
+		end
+	end
+	trade_patched = true
+end
+
+-- PDA Hacking binds this method to its Extract command when it builds the command list.
+local hack_patched = false
+
+local function patch_pda_hack()
+	if hack_patched or not z_pda_hacking then return end
+	local cls = ui_pda_npc_tab and ui_pda_npc_tab.pda_npc_tab
+	local orig = cls and cls.OnSelectCommand
+	if type(orig) ~= "function" then
+		printf("%s PDA Hacking command handler missing: PDA hacking money is not counted", TAG)
+		return
+	end
+	local function finish_extract(self, remaining, session, actor, before, ...)
+		if data == session and db.actor == actor and self.extracts_remaining == remaining - 1 then
+			local amount = actor:money() - before
+			if amount > 0 then
+				inc_by(session.money, "hacked", amount)
+				dbg("PDA hacking money %s", amount)
+			end
+		end
+		return ...
+	end
+	cls.OnSelectCommand = function(self, ...)
+		local session, actor = data, db.actor
+		local list, remaining = self.command_list, self.extracts_remaining
+		if not (session and actor and list and type(remaining) == "number") then return orig(self, ...) end
+		local command = list:GetSelectedItem()
+		if not (command and command.name == "Extract") then return orig(self, ...) end
+		return finish_extract(self, remaining, session, actor, actor:money(), orig(self, ...))
+	end
+	hack_patched = true
+end
+
+-- Money found: money a body or box search added to the wallet. Money in bodies, stashes and boxes are money
+-- items (item_money.actor_on_loot_money puts one into a body when it's searched); taking one turns it into wallet
+-- money (item_money's actor_on_item_take). Which of the two actor_on_item_take callbacks runs first depends on the
+-- engine, so a single take can't be measured; instead: the actor's money when the search window opens (ui_inventory
+-- "loot" = ActorMenu mode 4) and when it closes. No trading is possible in that window; money taken out of the
+-- wallet there (a money item made from the inventory) lowers the difference, a negative one counts nothing.
+local loot_money0 = nil
+
+local function loot_kind(id)
+	local obj = id and level.object_by_id(id)
+	if not obj then return nil end
+	if IsStalker(obj) then
+		if obj:alive() then return nil end   -- a companion's inventory: not found money
+		return "found_body"
+	end
+	-- stashes and other boxes count as one kind: treasure_manager.caches holds every inventory box that can become a
+	-- stash (nearly all of them), so it can't tell a stash from a plain box
+	return "found_box"
+end
+
+local function actor_menu_mode_changed(mode, last_mode)
+	if mode == 4 then
+		local actor = db.actor
+		loot_money0 = actor and actor:alive() and actor:money() or nil
+		return
+	end
+	local m0 = loot_money0
+	loot_money0 = nil
+	if not (m0 and data and last_mode == 4) then return end
+	local actor = db.actor
+	local d = actor and actor:money() - m0
+	if not (d and d > 0) then return end
+	local gui = ui_inventory and ui_inventory.GUI
+	local kind = loot_kind(gui and gui.npc_id) or "found_box"
+	inc_by(data.money, kind, d)
+	if d > (data.money.max_found or 0) then data.money.max_found = d end
+	dbg("money found %s (%s)", d, kind)
+end
+
+-- The before-pickup callback identifies ground items. The binder's take callback brackets the
+-- entire dispatch, including item_money's conversion, regardless of callback registration order.
+local ground_items = {}
+
+local function actor_on_item_before_pickup(item)
+	if not (data and item) then return end
+	local section = item:section()
+	if IsItem("money", section) then ground_items[item:id()] = section end
+end
+
+local function on_entity_unregister(entity)
+	local id = entity and entity.id
+	if id then
+		ground_items[id] = nil
+		weapon_hits[id] = nil
+	end
+end
+
+local function finish_item_take(session, actor, before, artefact_id, section, ...)
+	if data ~= session then return ... end
+	if before and db.actor == actor then
+		local amount = actor:money() - before
+		if amount > 0 then
+			local money = session.money
+			inc_by(money, "found_box", amount)
+			if amount > (money.max_found or 0) then money.max_found = amount end
+			dbg("money picked up %s", amount)
+		end
+	elseif artefact_id then
+		local found = game_statistics and game_statistics.actor_artefacts
+		if found and found[artefact_id] then
+			inc(session.art, section)
+			artefact_total = nil
+			dbg("artefact found %s", section)
+		end
+	end
+	return ...
+end
+
+local pickup_patched = false
+local function patch_item_take()
+	if pickup_patched then return end
+	local binder = bind_stalker_ext
+	local original = binder and binder.actor_on_item_take
+	if type(original) ~= "function" then
+		printf("%s actor item-take handler missing: ground money and artefact details are not counted", TAG)
+		return
+	end
+
+	-- bind_stalker registers this function during actor binder reinit, after on_game_start.
+	binder.actor_on_item_take = function(self, item, ...)
+		local session, actor = data, db.actor
+		if not (session and actor and item) then return original(self, item, ...) end
+		local id = item:id()
+		local ground_section = ground_items[id]
+		if ground_section then
+			ground_items[id] = nil
+			if ground_section == item:section() then
+				return finish_item_take(session, actor, actor:money(), nil, nil, original(self, item, ...))
+			end
+		end
+		if IsArtefact(item) then
+			local found = game_statistics and game_statistics.actor_artefacts
+			if found and not found[id] then
+				local section = item:section()
+				if not is_mutant_pelt(section) then
+					return finish_item_take(session, actor, nil, id, section, original(self, item, ...))
+				end
+			end
+		end
+		return original(self, item, ...)
+	end
+	pickup_patched = true
+	RegisterScriptCallback("actor_on_item_before_pickup", actor_on_item_before_pickup)
+end
+
+local function obj_community(obj)
+	if obj and (IsStalker(obj) or IsTrader(obj)) then
+		local comm = obj:character_community()
+		if type(comm) == "string" and comm ~= "" then return comm end
+	end
+	return nil
+end
+
+local function se_community(se_obj)
+	local cls = se_obj and se_obj:clsid()
+	if cls and (IsStalker(nil, cls) or IsTrader(nil, cls)) and se_obj.community then
+		local comm = se_obj:community()
+		if type(comm) == "string" and comm ~= "" then return comm end
+	end
+	return nil
+end
+
+-- "faction|rank" of a stalker (people kill list, wounded helped, enemies surrendered)
+local function npc_key(npc)
+	local comm = obj_community(npc) or "unknown"
+	local rank = ranks.get_obj_rank_name(npc) or ""
+	return comm .. "|" .. rank
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Statistics with extra detail, attributed when the game increments its own counter
+-- (game_statistics.increment_statistic, wrapped once in on_game_start)
+------------------------------------------------------------------------------------------------------------------
+local loot_key = nil                        -- mutant kind of the last opened mutant loot window
+
+local function monster_on_loot_init(victim)
+	loot_key = victim and monster_key(victim) or nil
+end
+
+-- the NPC the actor is talking to (PDAs are handed over and wounded are helped in a dialog)
+local function speaker()
+	if type(get_speaker) ~= "function" then return nil end
+	return get_speaker(true) or get_speaker(true, true)
+end
+
+local function speaker_community()
+	return obj_community(speaker())
+end
+
+-- The stock surrender scheme does not include the NPC in the statistic call.
+-- Read only the known producer's arguments while that call is still on the stack.
+local function surrender_victim()
+	local get_info, get_local = debug and debug.getinfo, debug and debug.getlocal
+	if not (get_info and get_local) then return nil end
+	for depth = 3, 8 do
+		local frame = get_info(depth, "S")
+		if not frame then return nil end
+		local source = frame.source
+		if source and (source == "@xrs_kill_wounded.script" or source:match("[/\\]xrs_kill_wounded%.script$")) then
+			local npc_arg, npc = get_local(depth, 1)
+			local state_arg, state = get_local(depth, 2)
+			if npc_arg == "npc" and state_arg == "st" and type(state) == "table" and state.victim_surrender == AC_ID then
+				return npc
+			end
+			return nil
+		end
+	end
+end
+
+local function on_statistic(name)
+	if not data then return end
+	if name == "boxes_smashed" then
+		inc(data.box, level.name() or "unknown")
+	elseif name == "stashes_found" then
+		inc(data.stash, level.name() or "unknown")
+	elseif name == "field_dressings" then
+		inc(data.dress, loot_key or "unknown")
+		loot_key = nil
+	elseif name == "pdas_delivered" then
+		inc(data.pda, speaker_community() or "unknown")
+	elseif name == "emissions" then
+		inc(data.emis, level.name() or "unknown")
+	elseif name == "psi_storms" then
+		inc(data.psi, level.name() or "unknown")
+	elseif name == "tasks_completed" then
+		local actor = db.actor
+		if task_money0 and actor then
+			local d = actor:money() - task_money0
+			if d > 0 then inc_by(data.money, "task", d) end
+			dbg("task reward %s", d)
+		end
+		task_money0 = nil
+	elseif name == "helicopters_downed" then
+		inc(data.heli, level.name() or "unknown")
+	elseif name == "wounded_helped" then
+		local npc = speaker()
+		inc(data.wnd, npc and npc_key(npc) or "unknown|")
+	elseif name == "enemies_surrendered" then
+		local npc = surrender_victim()
+		inc(data.surr, npc and npc_key(npc) or "unknown|")
+		dbg("surrendered %s", npc and npc:section() or "?")
+	end
+end
+
+local stat_patched = false
+local function patch_statistics()
+	if stat_patched then return end
+	local gs = game_statistics
+	local orig = gs and gs.increment_statistic
+	if type(orig) ~= "function" then
+		printf("%s game_statistics.increment_statistic not found: extra statistics are not counted", TAG)
+		return
+	end
+	gs.increment_statistic = function(name, ...)
+		on_statistic(name)
+		return orig(name, ...)
+	end
+	stat_patched = true
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Immersive mode: require positive visibility for immediate confirmation.
+-- Searching the body confirms the kill and reveals a stalker's rank.
+------------------------------------------------------------------------------------------------------------------
+local function dec(t, key)
+	local n = (t[key] or 0) - 1
+	t[key] = n > 0 and n or nil
+end
+
+local function kill_seen(actor, victim)
+	if not actor:alive() then return false end
+	local apos, vpos = actor:position(), victim:position()
+	if not (apos and vpos) then return false end
+	local d = cfg.confirm_dist
+	return apos:distance_to_sqr(vpos) <= d * d and actor:see(victim)
+end
+
+local function add_pending(id, p)
+	local pend = data.pend
+	data.pend_n = (data.pend_n or 0) + 1
+	p.n = data.pend_n
+	pend[tostring(id)] = p
+	local count, oldest, oldest_n = 0, nil, nil
+	for k, q in pairs(pend) do
+		count = count + 1
+		if not oldest_n or q.n < oldest_n then oldest, oldest_n = k, q.n end
+	end
+	if count > PEND_MAX and oldest then
+		pend[oldest] = nil   -- that body can no longer confirm its kill (it has most likely been released)
+	end
+end
+
+local function inpc_key(comm, rank, revealed)
+	return comm .. "|" .. rank .. "|" .. (revealed and "1" or "0")
+end
+
+-- The actor searched a body (npc_on_use / monster_on_actor_use_callback). The id may belong to a newer object
+-- after the old body was released, so the section has to match too.
+local function body_searched(obj, who)
+	if not (data and obj) or (who and who:id() ~= AC_ID) then return end
+	if obj:alive() then return end
+	local id = tostring(obj:id())
+	local p = data.pend[id]
+	if not p or p.s ~= obj:section() then return end
+	data.pend[id] = nil
+	if p.t == "m" then
+		if not p.c then
+			dec(data.unconf, "mon")
+			inc(data.imon, p.k)
+			inc(data.iwmon, p.w)
+		end
+	else
+		if p.c then
+			dec(data.inpc, inpc_key(p.k, p.r, false))
+		else
+			dec(data.unconf, "npc")
+			inc(data.iwnpc, p.w)
+		end
+		inc(data.inpc, inpc_key(p.k, p.r, true))
+	end
+	dbg("body searched %s (%s), kill was %s", p.s, p.k, p.c and "seen" or "not seen")
+end
+
+local function npc_on_death_callback(victim, who)
+	if not (data and victim) then return end
+	local w = consume_kill_weapon(victim)
+	if not who or who:id() ~= AC_ID then return end
+	local comm = obj_community(victim) or "unknown"
+	local rank = ranks.get_obj_rank_name(victim) or ""
+	local key = comm .. "|" .. rank
+	inc(data.npc, key)
+	inc(data.wnpc, w)
+	local seen = kill_seen(who, victim)
+	if seen then
+		inc(data.inpc, inpc_key(comm, rank, false))
+		inc(data.iwnpc, w)
+	else
+		inc(data.unconf, "npc")
+	end
+	add_pending(victim:id(), { s = victim:section(), t = "n", k = comm, r = rank, w = w, c = seen })
+	dbg("npc kill %s -> %s, %s, seen %s", victim:section(), key, w, tostring(seen))
+end
+
+local function monster_on_death_callback(victim, who)
+	if not (data and victim) then return end
+	local w = consume_kill_weapon(victim)
+	if not who or who:id() ~= AC_ID then return end
+	local key = monster_key(victim)
+	if not key then return end
+	inc(data.mon, key)
+	inc(data.wmon, w)
+	local seen = kill_seen(who, victim)
+	if seen then
+		inc(data.imon, key)
+		inc(data.iwmon, w)
+	else
+		inc(data.unconf, "mon")
+		add_pending(victim:id(), { s = victim:section(), t = "m", k = key, r = "", w = w, c = false })
+	end
+	dbg("mutant kill %s -> %s, %s, seen %s", victim:section(), key, w, tostring(seen))
+end
+
+-- Completed task -> faction of its giver. Sent by the modded exes' callbacks_gameobject.script right before
+-- task_manager.task_callback, which counts "tasks_completed" only when the task is in task_info (same check here).
+local function actor_on_task_callback(tsk, state, tm, id)
+	if not data or state ~= task.completed then return end
+	local info = tm and tm.task_info
+	local rtask = info and id and info[id]
+	if not rtask then return end
+	local actor = db.actor
+	task_money0 = actor and actor:money()   -- reward = money gained until "tasks_completed" is incremented
+	local giver = tonumber(rtask.task_giver_id)
+	local sim = giver and alife()
+	local se_obj = sim and sim:object(giver)
+	local comm = se_community(se_obj) or "none"
+	data.task[comm] = (data.task[comm] or 0) + 1
+	dbg("task %s completed, giver %s -> %s", tostring(id), tostring(giver), comm)
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Rows for the UI
+------------------------------------------------------------------------------------------------------------------
+local mutant_article   -- key -> encyclopedia article id (names of kinds we have no own string for)
+local rank_order       -- rank name -> position (novice first)
+
+local function translated(id)
+	local s = game.translate_string(id)
+	if s ~= id then return s end
+	return nil
+end
+
+local function load_mutant_articles()
+	mutant_article = {}
+	local ini = ini_file("plugins\\encyclopedia_interactivity.ltx")
+	local sec = "encyclopedia_interactivity_mutants"
+	if ini and ini:section_exist(sec) then
+		local n = ini:line_count(sec) or 0
+		for i = 0, n - 1 do
+			local _, k, v = ini:r_line(sec, i, "", "")
+			if k and v then mutant_article[k] = v end
+		end
+	end
+end
+
+local function mutant_name(key)
+	local s = translated("st_socpda_mon_" .. key)
+	if s then return s end
+	if not mutant_article then load_mutant_articles() end
+	local art = mutant_article[key]
+	s = art and translated(art)
+	if s then return s end
+	return (key:gsub("^sp_", ""))
+end
+
+-- Immersive mode: a kind is known once one of its encyclopedia articles is unlocked (the game unlocks it when
+-- the actor butchers such a mutant, or a poltergeist is killed). Kinds without an article are always known.
+local function mutant_known(key)
+	if not mutant_article then load_mutant_articles() end
+	local arts = mutant_article[key]
+	local enc = ui_pda_encyclopedia_tab
+	local is_unlocked = enc and enc.is_unlocked_article
+	if not (arts and type(is_unlocked) == "function") then return true end
+	for art in arts:gmatch("[^,%s]+") do
+		if is_unlocked(art) then return true end
+	end
+	return false
+end
+
+local function imm_mutant_name(key)
+	if cfg.know_mutants and not mutant_known(key) then
+		return game.translate_string("st_socpda_mon_unknown")
+	end
+	return mutant_name(key)
+end
+
+local function load_rank_order()
+	rank_order = {}
+	local s = ini_sys:r_string_ex("game_relations", "rating") or ""
+	local n = 0
+	for tok in s:gmatch("[^,%s]+") do
+		if not tonumber(tok) then
+			n = n + 1
+			rank_order[tok] = n
+		end
+	end
+end
+
+local function by_count(a, b)
+	if a.count ~= b.count then return a.count > b.count end
+	return a.text < b.text
+end
+
+local function stat_count(name)
+	return tonumber(game_statistics.get_statistic_count(name)) or 0
+end
+
+-- Rows of the detail lists. Kinds: {text=, count=} plain; {summary=true, text=, count=} total at the top;
+-- {section=true, text=} title; {comm=, text=, count=, ranks={...}} faction row that opens its ranks.
+local function count_rows(rows, t, name_of, merge, fmt)
+	local list, by_name = {}, {}
+	for key, n in pairs(t or {}) do
+		local text = name_of(key)
+		local r = merge and by_name[text]
+		if r then
+			r.count = r.count + n
+		else
+			r = { text = text, count = n }
+			by_name[text] = r
+			list[#list+1] = r
+		end
+	end
+	sort(list, by_count)
+	for i = 1, #list do
+		if fmt then list[i].value = fmt(list[i].count) end
+		rows[#rows+1] = list[i]
+	end
+end
+
+local function add_before(rows, base, fmt, label)
+	base = tonumber(base) or 0
+	if cfg.show_untracked and base > 0 then
+		rows[#rows+1] = { text = game.translate_string(label or "st_socpda_before_install"), count = base,
+			value = fmt and fmt(base) or nil }
+	end
+end
+
+local function add_summary(rows, str, n, fmt)
+	rows[#rows+1] = { summary = true, text = game.translate_string(str), count = n, value = fmt and fmt(n) or nil }
+end
+
+local function add_pda_summary(rows, str, index)
+	local get_stat = pda and pda.get_stat
+	if type(get_stat) ~= "function" then return end
+	local value = get_stat(index)
+	if value and value ~= "" then
+		rows[#rows+1] = { summary = true, text = game.translate_string(str), value = tostring(value) }
+	end
+end
+
+local function add_value(rows, str, n, fmt)
+	rows[#rows+1] = { text = game.translate_string(str), count = n, value = fmt(n) }
+end
+
+-- game seconds -> "2 d 5 h" / "5 h 12 min" / "12 min"
+local function fmt_time(sec)
+	sec = floor(tonumber(sec) or 0)
+	local d, h, m = floor(sec / 86400), floor(sec % 86400 / 3600), floor(sec % 3600 / 60)
+	local ts = game.translate_string
+	if d > 0 then
+		return d .. " " .. ts("st_socpda_t_d") .. " " .. h .. " " .. ts("st_socpda_t_h")
+	elseif h > 0 then
+		return h .. " " .. ts("st_socpda_t_h") .. " " .. m .. " " .. ts("st_socpda_t_m")
+	end
+	return m .. " " .. ts("st_socpda_t_m")
+end
+
+local function fmt_money(n)
+	return floor(tonumber(n) or 0) .. " RU"
+end
+
+local function add_section(rows, str)
+	rows[#rows+1] = { section = true, text = game.translate_string(str) }
+end
+
+local function faction_name(key)
+	if key == "none" then return game.translate_string("st_socpda_task_none") end
+	-- "monster": traders counted by older versions of this mod (they are not of a stalker class)
+	if key == "unknown" or key == "monster" then return game.translate_string("st_socpda_unknown") end
+	return game.translate_string(key)
+end
+
+local function level_name(key)
+	if key == "unknown" then return game.translate_string("st_socpda_unknown") end
+	return game.translate_string(key)
+end
+
+-- Revival System cause ids (its MCM "cause_*" options); an unknown id shows as "other"
+local REV_CAUSES = { stalker = true, mutant = true, explosion = true, anomaly = true, fall = true, radiation = true,
+	psy = true, bleeding = true, hunger = true, other = true }
+local function rev_cause_name(key)
+	return game.translate_string("st_socpda_rcause_" .. (REV_CAUSES[key] and key or "other"))
+end
+
+local function savior_name(key)
+	if key == "#none" then return game.translate_string("st_socpda_rev_nobody") end
+	return key
+end
+
+local function item_name(sec)
+	local inv = ini_sys:r_string_ex(sec, "inv_name")
+	return inv and game.translate_string(inv) or sec
+end
+
+local function weapon_name(sec)
+	if sec == "none" then return game.translate_string("st_socpda_wpn_none") end
+	return item_name(sec)
+end
+
+local function kind_name(key)
+	if key == "unknown" then return game.translate_string("st_socpda_unknown") end
+	return mutant_name(key)
+end
+
+-- people: one row per faction (most kills first), its ranks low to high
+local function npc_groups(rows, t)
+	if not rank_order then load_rank_order() end
+	local by_comm, groups = {}, {}
+	for key, n in pairs(t) do
+		local comm, rank = key:match("^(.-)|(.*)$")
+		comm = comm or key
+		rank = rank or ""
+		local g = by_comm[comm]
+		if not g then
+			g = { comm = comm, text = faction_name(comm), count = 0, ranks = {} }
+			by_comm[comm] = g
+			groups[#groups+1] = g
+		end
+		g.count = g.count + n
+		local text
+		if rank == "?" then
+			text = game.translate_string("st_socpda_rank_unknown")   -- immersive: body not searched
+		elseif rank ~= "" then
+			text = game.translate_string("st_rank_" .. rank)
+		else
+			text = game.translate_string("st_socpda_rank_none")
+		end
+		g.ranks[#g.ranks+1] = { order = rank_order[rank] or (rank == "?" and 98 or 99), text = text, count = n }
+	end
+	for i = 1, #groups do
+		sort(groups[i].ranks, function(a, b)
+			if a.order ~= b.order then return a.order < b.order end
+			return a.text < b.text
+		end)
+	end
+	sort(groups, by_count)
+	for i = 1, #groups do rows[#rows+1] = groups[i] end
+end
+
+-- confirmed people kills as "faction|rank" for npc_groups; rank "?" while the body was not searched
+local function imm_npc_table()
+	local out = {}
+	local hide = cfg.rank_on_search
+	for key, n in pairs(data.inpc) do
+		local comm, rank, rev = key:match("^(.-)|(.-)|(%d)$")
+		if comm then
+			if hide and rev ~= "1" then rank = "?" end
+			inc_by(out, comm .. "|" .. rank, n)
+		end
+	end
+	return out
+end
+
+local function add_unconfirmed(rows, kind)
+	local n = data.unconf[kind] or 0
+	if cfg.show_unconfirmed and n > 0 then
+		add_summary(rows, "st_socpda_sum_unconfirmed", n)
+	end
+end
+
+-- kill lists of immersive mode
+local IMM_ROWS = {
+	mon = function(rows)
+		add_unconfirmed(rows, "mon")
+		add_section(rows, "st_socpda_sec_kind")
+		count_rows(rows, data.imon, imm_mutant_name, true)
+		add_before(rows, data.base_imon)
+		add_section(rows, "st_socpda_sec_weapon")
+		count_rows(rows, data.iwmon, weapon_name, true)
+		add_before(rows, data.base_imon)
+	end,
+	npc = function(rows)
+		add_summary(rows, "st_socpda_sum_companions", stat_count("killed_companions"))
+		add_summary(rows, "st_socpda_sum_prisoners", stat_count("killed_prisoners"))
+		add_unconfirmed(rows, "npc")
+		add_section(rows, "st_socpda_sec_faction")
+		npc_groups(rows, imm_npc_table())
+		add_before(rows, data.base_inpc)
+		add_section(rows, "st_socpda_sec_weapon")
+		count_rows(rows, data.iwnpc, weapon_name, true)
+		add_before(rows, data.base_inpc)
+	end,
+}
+
+-- The game total also counts pelts. The PDA can verify by kind only what it tracked.
+function artefacts_since_install()
+	if not data then return 0 end
+	if artefact_total == nil then
+		local total = 0
+		for _, count in pairs(data.art) do total = total + count end
+		artefact_total = total
+	end
+	return artefact_total
+end
+
+local function revival_rows(rows, t)
+	if not t then return end
+	add_section(rows, "st_socpda_sec_rev_how")
+	add_value(rows, "st_socpda_rev_base", floor(tonumber(t.base) or 0), tostring)
+	add_value(rows, "st_socpda_rev_safe", floor(tonumber(t.safe) or 0), tostring)
+	add_value(rows, "st_socpda_rev_spot", floor(tonumber(t.spot) or 0), tostring)
+	add_section(rows, "st_socpda_sec_rev_cause")
+	count_rows(rows, data.revc, rev_cause_name, true)
+	add_before(rows, data.base_rev)
+	add_section(rows, "st_socpda_sec_rev_savior")
+	count_rows(rows, data.revs, savior_name)
+	add_before(rows, data.base_rev)
+	if next(data.revl) then
+		add_section(rows, "st_socpda_sec_rev_place")
+		count_rows(rows, data.revl, level_name)
+	end
+end
+
+-- "stalker_<community>" (1.1.5+): killed by a stalker of that faction; plain "stalker" in older records
+local function death_cause_name(key)
+	local comm = key:match("^stalker_([%a_]+)$")
+	if comm then
+		return string.format(game.translate_string("st_socpda_outcome_faction"), faction_name(comm))
+	end
+	return translated("st_socpda_outcome_" .. key) or rev_cause_name(key)
+end
+
+local ZOMBIE_CAUSES = { "emission", "psi_storm", "both_events", "other" }
+
+function storms_survived()
+	return stat_count("emissions") + stat_count("psi_storms")
+end
+
+local ROWS = {
+	mon = function(rows)
+		add_section(rows, "st_socpda_sec_kind")
+		count_rows(rows, data.mon, mutant_name)
+		add_before(rows, data.base_mon)
+		add_section(rows, "st_socpda_sec_weapon")
+		count_rows(rows, data.wmon, weapon_name, true)
+		add_before(rows, data.base_wmon)
+	end,
+	npc = function(rows)
+		add_summary(rows, "st_socpda_sum_companions", stat_count("killed_companions"))
+		add_summary(rows, "st_socpda_sum_prisoners", stat_count("killed_prisoners"))
+		add_section(rows, "st_socpda_sec_faction")
+		npc_groups(rows, data.npc)
+		add_before(rows, data.base_npc)
+		add_section(rows, "st_socpda_sec_weapon")
+		count_rows(rows, data.wnpc, weapon_name, true)
+		add_before(rows, data.base_wnpc)
+	end,
+	task = function(rows)
+		add_summary(rows, "st_socpda_sum_failed", stat_count("tasks_failed"))
+		add_summary(rows, "st_socpda_sum_cancelled", stat_count("tasks_cancelled"))
+		add_section(rows, "st_socpda_sec_giver")
+		count_rows(rows, data.task, faction_name)
+		add_before(rows, data.base_task)
+	end,
+	lvl = function(rows)
+		add_pda_summary(rows, "pda_stat_18", 17)
+		count_rows(rows, data.lvl, level_name)
+		add_before(rows, data.base_lvl)
+	end,
+	pda = function(rows)
+		count_rows(rows, data.pda, faction_name)
+		add_before(rows, data.base_pda)
+	end,
+	box = function(rows)
+		count_rows(rows, data.box, level_name)
+		add_before(rows, data.base_box)
+	end,
+	stash = function(rows)
+		count_rows(rows, data.stash, level_name)
+		add_before(rows, data.base_stash)
+	end,
+	art = function(rows)
+		add_summary(rows, "st_socpda_sum_art_found", artefacts_since_install())
+		add_pda_summary(rows, "st_socpda_sum_unlocked_articles", 15)
+		add_section(rows, "st_socpda_sec_kind")
+		count_rows(rows, data.art, item_name, true)
+		add_before(rows, data.base_art, nil, "st_socpda_art_before_install")
+	end,
+	dress = function(rows)
+		count_rows(rows, data.dress, kind_name)
+		add_before(rows, data.base_dress)
+	end,
+	heli = function(rows)
+		add_summary(rows, "st_socpda_sum_heli_launcher", stat_count("helicopters_downed2"))
+		add_section(rows, "st_socpda_sec_level")
+		count_rows(rows, data.heli, level_name)
+		add_before(rows, data.base_heli)
+	end,
+	wnd = function(rows)
+		add_section(rows, "st_socpda_sec_faction")
+		npc_groups(rows, data.wnd)
+		add_before(rows, data.base_wnd)
+	end,
+	time = function(rows)
+		flush_level_time()
+		add_summary(rows, "st_socpda_sum_sleep", data.sleep or 0, fmt_time)
+		add_section(rows, "st_socpda_sec_level")
+		count_rows(rows, data.ltime, level_name, false, fmt_time)
+		add_before(rows, data.base_ltime, fmt_time)
+	end,
+	storms = function(rows)
+		add_summary(rows, "st_socpda_sum_emissions", stat_count("emissions"))
+		add_section(rows, "st_socpda_detail_emis")
+		count_rows(rows, data.emis, level_name)
+		add_before(rows, data.base_emis)
+		add_summary(rows, "st_socpda_sum_psi_storms", stat_count("psi_storms"))
+		add_section(rows, "st_socpda_detail_psi")
+		count_rows(rows, data.psi, level_name)
+		add_before(rows, data.base_psi)
+	end,
+	deaths = function(rows)
+		local t = socpda_outcomes.totals()
+		if not t then return end
+		-- deaths counted before 1.1.0 have no place or cause: one row at the end of both lists
+		if next(t.locations) or t.legacy > 0 then
+			add_section(rows, "st_socpda_sec_death_locations")
+			count_rows(rows, t.locations, level_name)
+			if t.legacy > 0 then add_value(rows, "st_socpda_legacy_deaths", t.legacy, tostring) end
+			add_section(rows, "st_socpda_sec_death_causes")
+			count_rows(rows, t.causes, death_cause_name)
+			if t.legacy > 0 then add_value(rows, "st_socpda_legacy_deaths", t.legacy, tostring) end
+		else
+			rows[#rows+1] = { text = game.translate_string("st_socpda_no_death_details"), value = "" }
+		end
+		add_section(rows, "st_socpda_sec_death_outcomes")
+		add_value(rows, "st_socpda_seraphim_saves", t.seraphim, tostring)
+		if socpda_outcomes.tracks_zombification() then
+			add_summary(rows, "st_socpda_zombifications", t.zombification)
+			for _, cause in ipairs(ZOMBIE_CAUSES) do
+				local n = t.zombie_causes[cause]
+				if n or cause == "emission" or cause == "psi_storm" then
+					add_value(rows, "st_socpda_zombie_" .. cause, n or 0, tostring)
+				end
+			end
+		end
+		local rt = revival_totals()
+		if rt then
+			add_summary(rows, "st_socpda_sum_revivals", tonumber(rt.total) or 0)
+			add_summary(rows, "st_socpda_sum_rescues", (tonumber(rt.base) or 0) + (tonumber(rt.safe) or 0))
+			revival_rows(rows, rt)
+		end
+	end,
+	rev = function(rows)
+		revival_rows(rows, revival_totals())
+	end,
+	money = function(rows)
+		local m = data.money
+		add_section(rows, "st_socpda_sec_trade")
+		add_value(rows, "st_socpda_money_sold", m.sold or 0, fmt_money)
+		add_value(rows, "st_socpda_money_bought", m.bought or 0, fmt_money)
+		add_value(rows, "st_socpda_money_max_sell", m.max_sell or 0, fmt_money)
+		add_value(rows, "st_socpda_money_max_buy", m.max_buy or 0, fmt_money)
+		add_section(rows, "st_socpda_sec_tasks")
+		add_value(rows, "st_socpda_money_task", m.task or 0, fmt_money)
+		local fb, fx = m.found_body or 0, (m.found_stash or 0) + (m.found_box or 0)
+		add_section(rows, "st_socpda_sec_found")
+		add_value(rows, "st_socpda_money_found", fb + fx, fmt_money)
+		add_value(rows, "st_socpda_money_found_body", fb, fmt_money)
+		add_value(rows, "st_socpda_money_found_box", fx, fmt_money)
+		if hack_patched or m.hacked then
+			add_value(rows, "st_socpda_money_hacked", m.hacked or 0, fmt_money)
+		end
+		add_value(rows, "st_socpda_money_max_found", m.max_found or 0, fmt_money)
+	end,
+	surr = function(rows)
+		add_summary(rows, "st_socpda_sum_prisoners", stat_count("killed_prisoners"))
+		add_section(rows, "st_socpda_sec_faction")
+		npc_groups(rows, data.surr)
+		add_before(rows, data.base_surr)
+	end,
+}
+
+-- rows of one detail list (kind = key of ROWS); empty when no game is loaded
+function get_rows(kind)
+	local rows = {}
+	local f = cfg.immersive and IMM_ROWS[kind] or ROWS[kind]
+	if data and f then f(rows) end
+	return rows
+end
+
+function is_immersive()
+	return cfg.immersive and true or false
+end
+
+-- Immersive mode: confirmed kills ("mon" / "npc"), shown instead of the game's own kill counters.
+-- nil when no game is loaded.
+function confirmed_kills(kind)
+	if not data then return nil end
+	local t = kind == "mon" and data.imon or data.inpc
+	local n = tonumber(kind == "mon" and data.base_imon or data.base_inpc) or 0
+	for _, v in pairs(t) do n = n + v end
+	return n
+end
+
+-- Time in the Zone when the mod was installed: seconds, 0 = used from the start, nil = unknown (0.1.0 data)
+function get_install_time()
+	return data and data.base_time
+end
+
+-- Forget every read mark (MCM button). Returns false when no game is loaded.
+function reset_read()
+	if not data then return false end
+	data.read = {}
+	if socpda_guide and socpda_guide.on_reset then
+		socpda_guide.on_reset()
+	end
+	dbg("read marks cleared")
+	return true
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Encyclopedia read marks (used by socpda_guide.script)
+------------------------------------------------------------------------------------------------------------------
+function is_read(section)
+	return data and data.read[section] or false
+end
+
+function mark_read(section)
+	if data and section then
+		data.read[section] = true
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+-- Callbacks
+------------------------------------------------------------------------------------------------------------------
+local function save_state(m_data)
+	if data then
+		flush_level_time()
+		data.knock = socpda_outcomes.knockdown()
+		m_data[DATA_KEY] = data
+	end
+end
+
+local function load_state(m_data)
+	socpda_outcomes.clear()
+	data = clean_data(m_data and m_data[DATA_KEY])
+	artefact_total = nil
+	loaded_flag = true
+	ground_items, weapon_hits = {}, {}
+	fetch_session = fetch_session + 1
+	lt_level, lt_start, task_money0 = nil, nil, nil
+	loot_money0, loot_key = nil, nil
+end
+
+-- game seconds since the start of this playthrough (what the PDA shows as "Time in the Zone")
+function zone_seconds()
+	local st = level.get_start_time and level.get_start_time()
+	local now = game.get_game_time and game.get_game_time()
+	if not (st and now) then return 0 end
+	return tonumber(now:diffSec(st)) or 0
+end
+
+local function actor_on_first_update()
+	installed_now = false
+	ground_items, weapon_hits = {}, {}
+	if not loaded_flag then
+		-- new game (no save was loaded): drop what a previously loaded game left in memory
+		data = nil
+		artefact_total = nil
+	end
+	if not data then
+		data = new_data()
+		if loaded_flag then
+			-- save made before this mod: what the game counted so far shows as "before install" (below)
+			data.base_time = zone_seconds()
+			installed_now = true
+		end
+	end
+	if not data.pid then
+		data.pid = make_pid()
+	end
+	-- mod installed mid-game, or a counter added by an update: what the game counted so far is "before install"
+	for k, stat in pairs(BASE_STAT) do
+		if data[k] == nil or installed_now then
+			data[k] = stat_count(stat)
+		end
+	end
+	local lname = level.name()
+	if data.base_lvl == nil or installed_now then
+		data.base_lvl = stat_count("level_changes") + 1   -- the start level counts as one arrival
+		data.cur_level = lname
+	end
+	if lname and lname ~= "" and lname ~= STARTUP_LEVEL and lname ~= data.cur_level then
+		data.lvl[lname] = (data.lvl[lname] or 0) + 1
+		data.cur_level = lname
+		dbg("arrived at %s (%s)", lname, data.lvl[lname])
+	end
+	-- time per level: from now on; what passed before tracking started is "before install"
+	local now = zone_seconds()
+	if data.base_ltime == nil or installed_now then
+		data.base_ltime = floor(now)
+	end
+	lt_level = lname ~= "" and lname or nil
+	lt_start = now
+	loaded_flag = false
+
+	socpda_outcomes.load(data.pid, data.legacy_pid, data.knock)
+	socpda_outcomes.install_patches()
+	dbg("playthrough %s, deaths %s, installed now %s", data.pid, get_deaths(), tostring(installed_now))
+
+	-- revivals made before they were recorded (Revival System added later, or this mod older than 1.0.2)
+	if data.base_rev == nil or installed_now then
+		local rt = revival_totals()
+		if rt then data.base_rev = floor(tonumber(rt.total) or 0) end
+	end
+
+	if installed_now and socpda_guide and socpda_guide.on_install then
+		socpda_guide.on_install()
+	end
+end
+
+local function actor_on_net_destroy()
+	socpda_outcomes.clear()
+	flush_level_time()   -- level change: in case the save ran after the actor was destroyed
+	ground_items, weapon_hits = {}, {}
+	fetch_session = fetch_session + 1
+	lt_level, lt_start, task_money0 = nil, nil, nil
+	loot_money0, loot_key = nil, nil
+end
+
+local function on_option_change()
+	load_settings()
+end
+
+function on_game_start()
+	load_settings()
+	RegisterScriptCallback("save_state", save_state)
+	RegisterScriptCallback("load_state", load_state)
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("npc_on_death_callback", npc_on_death_callback)
+	RegisterScriptCallback("monster_on_death_callback", monster_on_death_callback)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	RegisterScriptCallback("monster_on_loot_init", monster_on_loot_init)
+	RegisterScriptCallback("actor_on_sleep", actor_on_sleep)
+	RegisterScriptCallback("actor_on_net_destroy", actor_on_net_destroy)
+	RegisterScriptCallback("ActorMenu_on_mode_changed", actor_menu_mode_changed)
+	if revival_totals() then
+		RegisterScriptCallback("revival_system_on_revived", on_revived)
+	end
+	-- immersive mode: searching a body confirms the kill (xr_motivator use_callback, bind_monster / bind_crow)
+	RegisterScriptCallback("npc_on_use", body_searched)
+	RegisterScriptCallback("monster_on_actor_use_callback", body_searched)
+	patch_statistics()
+	patch_trade()
+	patch_item_take()
+	RegisterScriptCallback("server_entity_on_unregister", on_entity_unregister)
+	patch_fetch_reward()
+	patch_pda_hack()
+	-- actor_on_death is added by the modded exes' callbacks_gameobject.script; make sure it's loaded first
+	if callbacks_gameobject then
+		socpda_outcomes.register()
+		local ok, supported = pcall(has_hit_weapon_id)
+		if ok and supported and type(CBeforeHitAfterCalcs) == "function" then
+			RegisterScriptCallback("on_before_hit_after_calcs", on_hit_after_calcs)
+		end
+		RegisterScriptCallback("actor_on_task_callback", actor_on_task_callback)
+	else
+		printf("%s callbacks_gameobject.script not found: deaths and tasks are not counted", TAG)
+	end
+end

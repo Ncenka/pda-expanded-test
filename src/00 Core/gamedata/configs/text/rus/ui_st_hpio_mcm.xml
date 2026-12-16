@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
 	<string id="ui_mcm_menu_hpio">
-		<text>HD PDA Icons Overhaul</text>
+		<text>PDA Expanded</text>
 	</string>
 	<string id="ui_mcm_hpio_title">
-		<text>HD PDA Icons Overhaul от Expand</text>
+		<text>PDA Expanded от Expand</text>
 	</string>
 	<string id="ui_mcm_hpio_portrait_scale">
 		<text>Размер портрета в сообщениях</text>
@@ -65,5 +65,11 @@
 	</string>
 	<string id="ui_mcm_hpio_crosshair_opacity_desc">
 		<text>Насколько плотная прицельная сетка. Чем больше, тем она заметнее и сильнее закрывает лицо.</text>
+	</string>
+	<string id="ui_mcm_hpio_map_zoom">
+		<text>Приближение карты</text>
+	</string>
+	<string id="ui_mcm_hpio_map_zoom_desc">
+		<text>Насколько близко можно приблизить карту КПК: больше - ближе. В обычной игре 6. Действует после перезапуска игры.</text>
 	</string>
 </string_table>
