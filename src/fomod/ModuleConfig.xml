@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.0.3 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.1.0 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
@@ -99,6 +99,23 @@
         </plugins></group>
       </optionalFileGroups>
     </installStep>
+    <installStep name="PDA Relations Redesign">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="PDA Relations Redesign" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Relations Redesign">
+            <description>A clearer Relations tab: your row with the attitude of the factions to you, faction patches, symbols or numbers, details on hover and your companions.</description>
+            <image path="fomod\images\relations_en.jpg" />
+            <conditionFlags><flag name="en_relations">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
     <installStep name="PDA Notes">
       <visible>
         <dependencies operator="And">
@@ -128,6 +145,23 @@
             <description>Choose the sound and volume of every type of PDA notification in MCM, or mute it. 11 new sounds and 15 slots for your own. Nothing changes until you pick a sound.</description>
             <image path="fomod\images\sounds_en.jpg" />
             <conditionFlags><flag name="en_sounds">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Waypoint and Map Pins">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Waypoint and Map Pins">
+            <description>Right-click the PDA map to set a waypoint or a pin with a name, icon and colour, and to edit, lock or remove them. A cut-down Personal Adjustable Waypoint by Catspaw. Disable "330- Personal Adjustable Waypoint - Catspaw".</description>
+            <image path="fomod\images\pins_en.jpg" />
+            <conditionFlags><flag name="en_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
@@ -450,6 +484,23 @@
         </plugins></group>
       </optionalFileGroups>
     </installStep>
+    <installStep name="PDA Relations Redesign: отношения">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="PDA Relations Redesign" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Relations Redesign (отношения)">
+            <description>Понятная вкладка отношений: ваша строка с отношением группировок к вам, нашивки, значки или числа, подробности при наведении и спутники.</description>
+            <image path="fomod\images\relations_ru.jpg" />
+            <conditionFlags><flag name="ru_relations">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
     <installStep name="PDA Notes: заметки">
       <visible>
         <dependencies operator="And">
@@ -479,6 +530,23 @@
             <description>В MCM можно выбрать звук и громкость для каждого типа уведомлений КПК или выключить его. 11 новых звуков и 15 мест для своих. Пока вы ничего не выбрали, звуки остаются прежними.</description>
             <image path="fomod\images\sounds_ru.jpg" />
             <conditionFlags><flag name="ru_sounds">on</flag></conditionFlags>
+            <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Waypoint and Map Pins: метки на карте">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Waypoint and Map Pins (метки)">
+            <description>Правой кнопкой по карте КПК ставится путевая точка или метка с названием, значком и цветом; их можно изменить, закрепить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw. Отключите «330- Personal Adjustable Waypoint - Catspaw».</description>
+            <image path="fomod\images\pins_ru.jpg" />
+            <conditionFlags><flag name="ru_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
@@ -790,6 +858,15 @@
       <pattern>
         <dependencies operator="And">
           <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_relations" value="on" />
+        </dependencies>
+        <files>
+          <folder source="35 PDA Relations Redesign\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
           <flagDependency flag="en_notes" value="on" />
         </dependencies>
         <files>
@@ -803,6 +880,15 @@
         </dependencies>
         <files>
           <folder source="50 Expanded Notification Sounds\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_pins" value="on" />
+        </dependencies>
+        <files>
+          <folder source="65 Waypoint and Map Pins\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -1125,6 +1211,15 @@
       <pattern>
         <dependencies operator="And">
           <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_relations" value="on" />
+        </dependencies>
+        <files>
+          <folder source="35 PDA Relations Redesign\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
           <flagDependency flag="ru_notes" value="on" />
         </dependencies>
         <files>
@@ -1138,6 +1233,15 @@
         </dependencies>
         <files>
           <folder source="50 Expanded Notification Sounds\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_pins" value="on" />
+        </dependencies>
+        <files>
+          <folder source="65 Waypoint and Map Pins\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>

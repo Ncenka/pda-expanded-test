@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="us-ascii"?>
+<string_table>
+	<string id="st_xpr_rel_mode_marks">
+		<text>View: symbols</text>
+	</string>
+	<string id="st_xpr_rel_mode_numbers">
+		<text>View: numbers</text>
+	</string>
+	<string id="st_xpr_rel_enemy">
+		<text>Enemy</text>
+	</string>
+	<string id="st_xpr_rel_neutral">
+		<text>Neutral</text>
+	</string>
+	<string id="st_xpr_rel_friend">
+		<text>Friend</text>
+	</string>
+	<string id="st_xpr_rel_enemies">
+		<text>Enemies</text>
+	</string>
+	<string id="st_xpr_rel_neutrals">
+		<text>Neutrals</text>
+	</string>
+	<string id="st_xpr_rel_friends">
+		<text>Friends</text>
+	</string>
+	<string id="st_xpr_rel_rep">
+		<text>reputation</text>
+	</string>
+	<string id="st_xpr_rel_rep_with">
+		<text>Your reputation with them: %s</text>
+	</string>
+	<string id="st_xpr_rel_no_companions">
+		<text>No companions</text>
+	</string>
+	<string id="st_xpr_rel_none">
+		<text>none</text>
+	</string>
+</string_table>

@@ -1,0 +1,20 @@
+-- Waypoint and Map Pins (stripped from Catspaw's Personal Adjustable Waypoint): MCM page
+-- The menu id "pawsys" is the original's, so values a player saved there still apply.
+
+defaults = {
+    wp_clear_dist = 5,
+    uisound       = true,
+    wipe_all      = false,
+    debuglogs     = false,
+}
+
+function on_mcm_load()
+    return { id = "pawsys", gr = {
+        { id = "pawgen", sh = true, gr = {
+            { id = "wp_clear_dist", type = "track", val = 2, min = 0, max = 50, step = 1, def = defaults.wp_clear_dist },
+            { id = "uisound",       type = "check", val = 1, def = defaults.uisound },
+            { id = "wipe_all",      type = "check", val = 1, def = defaults.wipe_all },
+            { id = "debuglogs",     type = "check", val = 1, def = defaults.debuglogs },
+        }},
+    }}
+end

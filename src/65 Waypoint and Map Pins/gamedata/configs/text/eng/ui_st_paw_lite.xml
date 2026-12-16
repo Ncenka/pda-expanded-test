@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_pawsys_pawgen_uisound">
+		<text>Interface sounds</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_uisound_desc">
+		<text>Sounds when a pin is saved and when the icon picker is used.</text>
+	</string>
+</string_table>

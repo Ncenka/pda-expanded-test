@@ -43,6 +43,11 @@ PAGES = [
             'A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Replaces SoC style PDA statistic window; its saved data is kept.',
             'Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Заменяет SoC style PDA statistic window, накопленные данные сохраняются.'),
           '30 Expanded PDA Statistic')])]),
+    (('PDA Relations Redesign', 'PDA Relations Redesign: отношения'), {}, [('PDA Relations Redesign', 'PDA Relations Redesign', ANY, [
+        o('relations', REC, 'relations_{l}.jpg', ('PDA Relations Redesign', 'PDA Relations Redesign (отношения)'), (
+            'A clearer Relations tab: your row with the attitude of the factions to you, faction patches, symbols or numbers, details on hover and your companions.',
+            'Понятная вкладка отношений: ваша строка с отношением группировок к вам, нашивки, значки или числа, подробности при наведении и спутники.'),
+          '35 PDA Relations Redesign')])]),
     (('PDA Notes', 'PDA Notes: заметки'), {}, [('PDA Notes', 'PDA Notes', ANY, [
         o('notes', REC, 'notes_{l}.jpg', ('PDA Notes', 'PDA Notes (заметки)'), (
             'Write your own notes in sections. The window opens with the Home key (change it in MCM); the notes can also be read in the PDA Encyclopedia. Notes are stored in the save game.',
@@ -53,6 +58,11 @@ PAGES = [
             'Choose the sound and volume of every type of PDA notification in MCM, or mute it. 11 new sounds and 15 slots for your own. Nothing changes until you pick a sound.',
             'В MCM можно выбрать звук и громкость для каждого типа уведомлений КПК или выключить его. 11 новых звуков и 15 мест для своих. Пока вы ничего не выбрали, звуки остаются прежними.'),
           '50 Expanded Notification Sounds')])]),
+    (('Waypoint and Map Pins', 'Waypoint and Map Pins: метки на карте'), {}, [('Waypoint and Map Pins', 'Waypoint and Map Pins', ANY, [
+        o('pins', REC, 'pins_{l}.jpg', ('Waypoint and Map Pins', 'Waypoint and Map Pins (метки)'), (
+            'Right-click the PDA map to set a waypoint or a pin with a name, icon and colour, and to edit, lock or remove them. A cut-down Personal Adjustable Waypoint by Catspaw. Disable "330- Personal Adjustable Waypoint - Catspaw".',
+            'Правой кнопкой по карте КПК ставится путевая точка или метка с названием, значком и цветом; их можно изменить, закрепить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw. Отключите «330- Personal Adjustable Waypoint - Catspaw».'),
+          '65 Waypoint and Map Pins')])]),
     (('Map Zoom', 'Map Zoom: приближение карты'), {}, [('Map Zoom', 'Map Zoom', ANY, [
         o('zoom', REC, 'zoom_{l}.jpg', ('Map Zoom', 'Map Zoom (приближение карты)'), (
             'Lets you zoom the PDA map in much closer. The limit is set in MCM, page PDA Expanded, from 6 (unmodded) to 30; 27 by default. A change works after a game restart. Replaces Advanced map scale in the PDA.',

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0
+
+Not tested in game.
+
+- New part: PDA Relations Redesign (from 0.1.0), a clearer Relations tab.
+- New part: Waypoint and Map Pins (from 0.1.2), a cut-down Personal Adjustable Waypoint by Catspaw. Disable mod 330 with it.
+
 ## 2.0.3
 
 Not tested in game.

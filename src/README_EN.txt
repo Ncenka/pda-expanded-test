@@ -1,4 +1,4 @@
-PDA Expanded 2.0.3 by Expand
+PDA Expanded 2.1.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -6,8 +6,10 @@ One mod for the PDA. Pick the parts in the installer:
   from the PDA pays money in place of reward items. The whole reward comes in one message, rounded up to 50.
 - Better Taskboard: redesigned taskboard with task cards, portraits, frames and a list for cancelling tasks.
 - Expanded PDA Statistic: statistics like in Shadow of Chernobyl, deaths, read marks in the Encyclopedia.
+- PDA Relations Redesign: a clearer Relations tab with faction patches, symbols or numbers.
 - PDA Notes: your own notes (Home key, Esc closes). The window has an opacity slider.
 - Expanded Notification Sounds: sound and volume of every PDA notification.
+- Waypoint and Map Pins: set a waypoint and map pins by right-clicking the PDA map.
 - Map Zoom: zoom the PDA map in closer, limit in MCM.
 - HD Map: grey maps in up to 4096 px, for default GAMMA or for Redux X Meadow, with GAMMA's ground detail. Needs
   DirectX 10/11. The global map comes in two sizes: Sharp 8192x16384 (64 MB of video memory) or Light 4096x8192 (16 MB).
@@ -22,7 +24,8 @@ MO2: install the zip and put PDA Expanded below the taskboard mods, Fatal Error,
 To change the parts, install the mod again.
 Disable the mods it replaces: HD PDA Icons Overhaul, PDA My Tasks and its patches, PDA Taskboard Redesign,
 Taskboard Redesign Fixes, SoC style PDA statistic window, PDA Notes, PDA Notification Sounds,
-Advanced map scale in the PDA, IL BetterMaps Grey, Meadow Grey PDA Map, Fatal Error Patches and Improvements.
+330- Personal Adjustable Waypoint (only if you pick Waypoint and Map Pins),
+PDA Relations Redesign, Waypoint and Map Pins, Advanced map scale in the PDA, IL BetterMaps Grey, Meadow Grey PDA Map, Fatal Error Patches and Improvements.
 Say Yes on the Fatal Error page only if you use Fatal Error: without it the game will not work.
 
 SETTINGS (MCM)
@@ -32,10 +35,11 @@ Map zoom works after a game restart. Your own sounds: gamedata/sounds/pda_notif_
 Do not paste text into PDA Notes with Ctrl+V.
 
 MID-PLAYTHROUGH
-Safe to add; notes and statistics of the replaced mods stay in the save. Removing it loses notes and statistics;
+Safe to add; the waypoint, pins, notes and statistics of the replaced mods stay in the save. Removing it loses notes and statistics;
 removing it with a picture quest active has not been tested.
 
 CREDITS
+Catspaw (Personal Adjustable Waypoint: scripts, strings and art of the waypoint and pins).
 DeadEnvoy (Global Map Rework: the ground of the HD maps). The authors of PDA My Tasks2, PDA Taskboard Redesign,
 IL BetterMaps Grey, Advanced map scale in the PDA and
 S.T.A.L.K.E.R. Anomaly Redux X Meadow. iTheon and lizzardman (PDA Taskboard), Ncenka (Fatal Error),

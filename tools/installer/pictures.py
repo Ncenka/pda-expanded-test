@@ -191,6 +191,45 @@ def zoom(l, r):
 OLD = GAMMA + '/358- Global Map Rework - DeadEnvoy/gamedata/textures/'
 
 
+def relations(l, r):
+    im, d = canvas(r('PDA Relations Redesign', 'Отношения в КПК'))
+    marks = dds(SRC + '/35 PDA Relations Redesign/gamedata/textures/ui/xpr_relations/marks.dds')
+    mark = [marks.crop((i * 32, 0, i * 32 + 32, 32)).getchannel('A') for i in range(3)]
+    colors = (RED, DIM, GREEN)
+    names = r(['Loners', 'Duty', 'Freedom', 'Bandits', 'Military'], ['Одиночки', 'Долг', 'Свобода', 'Бандиты', 'Военные'])
+    rows = ((2, 2, 1, 0, 1), (2, 2, 0, 0, 1), (1, 0, 2, 1, 0), (0, 0, 1, 2, 0), (1, 1, 0, 0, 2))
+    panel(d, (30, 76, 970, 500))
+    for i, n in enumerate(names):
+        d.text((300 + i * 140, 120), n, TEXT, font(21, True), anchor='mm')
+        d.text((60, 190 + i * 62), n, TEXT, font(21, True), anchor='lm')
+        d.line((44, 158 + i * 62, 956, 158 + i * 62), LINE)
+    for y, row in enumerate(rows):
+        for x, state in enumerate(row):
+            im.paste(colors[state], (284 + x * 140, 174 + y * 62), mark[state])
+    button(d, (30, 516, 300, 566), r('View: symbols', 'Вид: значки'), True)
+    for i, t in enumerate(r(['Enemy', 'Neutral', 'Friend'], ['Враг', 'Нейтрал', 'Друг'])):
+        im.paste(colors[i], (430 + i * 180, 526), mark[i])
+        d.text((470 + i * 180, 541), t, colors[i], font(22), anchor='lm')
+    save(im, 'relations_' + l)
+
+
+def pins(l, r):
+    im, d = canvas(r('Waypoint and Map Pins', 'Путевая точка и метки'))
+    m = Image.new('RGBA', (2048, 4096), (0, 0, 0, 255))
+    m.alpha_composite(dds(MAPS + 'map_l05_bar.dds'))
+    cx, cy = m.width // 2, m.height // 2
+    im.paste(fit(m.crop((cx - 470, cy - 247, cx + 470, cy + 247)).convert('RGB'), 940, 494), (30, 76))
+    icons = dds(SRC + '/65 Waypoint and Map Pins/gamedata/textures/ui/paw/ui_icons_paw.dds')
+    for i, (x, y) in enumerate(((210, 190), (330, 420), (800, 250))):
+        pin = icons.crop(((i + 2) * 32, 0, (i + 3) * 32, 32)).resize((64, 64), Image.LANCZOS)
+        im.paste(pin, (x, y), pin)
+    panel(d, (470, 200, 790, 392), (30, 34, 36))
+    for i, t in enumerate(r(['Set waypoint', 'Add pin to map here', 'Rename this pin', 'Remove this pin'],
+                            ['Поставить путевую точку', 'Добавить метку здесь', 'Переименовать метку', 'Удалить метку'])):
+        button(d, (480, 208 + i * 45, 780, 248 + i * 45), t, i == 1)
+    save(im, 'pins_' + l)
+
+
 def hdmap(l, r):
     old = dds(OLD + 'map/map_l07_military.dds').convert('RGB')
     new = dds(MAPS + 'map_l07_military.dds').convert('RGB')
@@ -315,6 +354,6 @@ if __name__ == '__main__':
     language()
     for lang in ('en', 'ru'):
         tr = (lambda en, ru: ru) if lang == 'ru' else (lambda en, ru: en)
-        for draw in (tasklist, statistic, notes, sounds, zoom, hdmap, global_map, offline, npcfix, portraits, choice, milspec, tiers, resolution,
+        for draw in (tasklist, statistic, relations, notes, sounds, pins, zoom, hdmap, global_map, offline, npcfix, portraits, choice, milspec, tiers, resolution,
                      living):
             draw(lang, tr)

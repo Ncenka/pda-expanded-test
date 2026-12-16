@@ -5,9 +5,9 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 
 ## Decisions (Expand, 2026-12-16)
 
-- Page order: Language, Better Tasklist, Better Taskboard, Expanded PDA Statistic, PDA Notes, Expanded Notification
-  Sounds, Map Zoom, HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has a picture and text.
-- All authors gave permission for the merged parts (Expand, 2026-12-16).
+- Page order: Language, Better Tasklist, Better Taskboard, Expanded PDA Statistic, PDA Relations Redesign, PDA Notes,
+  Expanded Notification Sounds, Waypoint and Map Pins, Map Zoom, HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has a picture and text.
+- All authors gave permission for the merged parts (Expand, 2026-12-16; before Catspaw's part was added in 2.1.0).
 - Reward: only tasks turned in from the PDA. **MCM** `pda_map_tasks/compensation_percent` (40); **fixed**: one message,
   round up to 50 (`better_tasklist_reward.script`). No money = no message, no rounding. Money paid later by a timer is separate.
 - Map zoom: **MCM** `hpio/map_zoom` 6-30 (27).
@@ -27,7 +27,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 ## Parts (`src/<folder>/gamedata`)
 
 00 Core (always; `hpio_mcm`: the "PDA Expanded" MCM page; `pdax_pda`: Esc and the Relations button), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
-30 Expanded PDA Statistic, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 70-73 HD Map, 80-99 Fatal Error,
+30 Expanded PDA Statistic, 35 PDA Relations Redesign, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 65 Waypoint and Map Pins, 70-73 HD Map, 80-99 Fatal Error,
 100 Living Devices patch. Folder numbers are not the page order.
 
 - Installer: `tools/installer/make_fomod.py` writes `src/fomod/*.xml` (edit its table, never the XML) and must run again
@@ -40,6 +40,12 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - 20: the redesign's `pda_16.xml` is left out on purpose: identical to base GAMMA's (293 iTheon) and it would replace Fatal Error's.
 - 60: the engine reads `max_zoom` only from game.ltx at start, so the script rewrites our DLTX file
   `mod_game_pdax_map_zoom.ltx`; no runtime change of engine configs.
+- 35 (from `pda-relations-redesign`, 2.1.0): replaces `ui_pda_relations_tab.get_ui`, so `pdax_pda`'s caption removal
+  only matters without it. Layout and colours **fixed**; no MCM. Marks: `tools/make_relations_marks.py`.
+- 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`; file names, MCM id and save keys are Catspaw's.
+  `tools/waypoints_strip.py <original gamedata>` regenerates all but `catsy_paw_mcm.script` and `ui_st_paw_lite.xml`.
+  Removed on purpose: HUD markers, hotkeys, cartography, ping, autotag. Related: 329 Fair Fast Travel, 413 Milspec PDA,
+  UI Rework (patches its windows), 287 Massive Text Overhaul. Reviews: `docs/reviews/`.
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
 - Esc (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
@@ -85,8 +91,9 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- Nothing of 2.0.0 and 2.0.1 is tested in game, the MO2 installer included. Esc was checked in the engine source only.
-- Publishing: no permission from DeadEnvoy (map source, new in 2.0.1) is recorded.
+- Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. Esc was checked in the engine source only.
+- Publishing: no permission from DeadEnvoy (map source, new in 2.0.1) or Catspaw (65, new in 2.1.0) is recorded.
+- The "(Claude live)" MO2 mods of `paw-lite` and `pda-relations-redesign` override 35 and 65 if left enabled.
 - The old repositories stay until 2.0.0 is tested; then move their `docs/` and generators (notes strings, FE
   icons) here and archive them in `D:\Claude Mods\_retired-mods`. Until then part details: the `CLAUDE.md` of `soc-style-pda`, `pda-notes`,
   `pda-notification-sounds`, `taskboard-redesign-fixes`, `meadow-grey-pda-map`, `fatal-error-patches-and-improvements`.

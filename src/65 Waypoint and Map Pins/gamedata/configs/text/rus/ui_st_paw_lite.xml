@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="ui_mcm_pawsys_pawgen_uisound">
+		<text>Звуки интерфейса</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_uisound_desc">
+		<text>Звуки при сохранении метки и при выборе значка.</text>
+	</string>
+</string_table>

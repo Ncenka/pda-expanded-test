@@ -1,0 +1,50 @@
+<w>
+	<frame x="28" y="41" width="764" height="490" stretch="1">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+	</frame>
+	<detail_frame x="28" y="537" width="380" height="171" stretch="1">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+	</detail_frame>
+	<companion_frame x="412" y="537" width="380" height="171" stretch="1">
+		<texture>ui_inGame2_pda_buttons_background</texture>
+	</companion_frame>
+	<hline x="0" y="0" width="1" height="1" vertical="0">
+		<texture>ui_inGame2_pda_line_horizontal</texture>
+	</hline>
+	<vline x="0" y="0" width="1" height="1" vertical="1">
+		<texture>ui_inGame2_pda_line_vertical</texture>
+	</vline>
+	<patch x="0" y="0" width="16" height="16" stretch="1">
+		<texture>ui_mm_faction_stalker</texture>
+	</patch>
+	<mark x="0" y="0" width="16" height="16" stretch="1">
+		<texture>ui_xpr_rel_cross</texture>
+	</mark>
+	<fill x="0" y="0" width="16" height="16" stretch="1">
+		<texture>ui_xpr_rel_fill</texture>
+	</fill>
+	<txt_l x="0" y="0" width="70" height="16">
+		<text font="letterica16" align="l" r="190" g="192" b="190"/>
+	</txt_l>
+	<txt_c x="0" y="0" width="70" height="16">
+		<text font="letterica16" align="c" r="190" g="192" b="190"/>
+	</txt_c>
+	<txt_r x="0" y="0" width="70" height="16">
+		<text font="letterica16" align="r" r="190" g="192" b="190"/>
+	</txt_r>
+	<txt_big x="0" y="0" width="70" height="20">
+		<text font="letterica18" align="l" r="190" g="192" b="190"/>
+	</txt_big>
+	<txt_wrap x="0" y="0" width="70" height="34" complex_mode="1">
+		<text font="letterica16" align="l" r="190" g="192" b="190"/>
+	</txt_wrap>
+	<btn_mode x="300" y="91" width="180" height="26" stretch="1">
+		<texture>ui_button_ordinary</texture>
+		<text font="letterica16" align="c" vert_align="c" r="190" g="192" b="190"/>
+	</btn_mode>
+	<auto_check x="752" y="540" width="30" height="30" stretch="1">
+		<texture>ui_inGame2_checkbox</texture>
+		<text x="-30" font="letterica16" r="170" g="170" b="170">pda_companions_auto</text>
+	</auto_check>
+	<companion_wnd x="420" y="567" width="364" height="136" can_select="0" always_show_scroll="1" stretch="1"/>
+</w>
