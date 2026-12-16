@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.6
+
+Not tested in game.
+
+- HD pictures: the compass of storyline tasks (`ui_iconsTotal_storyline`) is our own picture now; it was the game's 83x47 one. Better Tasklist also uses it for tasks without a picture, in place of the Compass artefact.
+- Quest pictures: the hunted chimera stands upright with both heads in view.
+- Test build for the key that lowers the 3D PDA: with some setups it puts the PDA away instead. After the key press the log gets the PDA's state and all key events for 2 seconds (`[PDAX]`). To reproduce: raise the 3D PDA, press R, then close the game and send the log.
+
 ## 2.1.5
 
 Not tested in game.

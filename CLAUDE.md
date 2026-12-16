@@ -58,8 +58,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
 - Lower key (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
   through `level.press_action`, from a time event and after a log `flush`. 2.1.2 did it inside `on_before_key_press`; crash cause not proven
-  (no log, no dump). Expand's F10 also hides the HUD; if our press does that too, the way out is a short `bind_sec` to a `kCUSTOM` key
-  (needs Expand's OK: changes engine bindings).
+  (no log, no dump). Expand (2026-12-16): F10 only reloads, F11 hides the HUD. With 2.1.5, R puts the PDA away instead of lowering it, although the log
+  says `PDA lowered=true` right after our key press. Cause open, no script found in the profile; 2.1.6 logs 2 s of PDA state and keys after the press (remove once solved).
 - HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). No ageing of roads (Expand, 2026-12-16: the
   abandoned look of 2.0.2-2.1.3 is dropped; `weather.py` is in git before 2.1.4). Uses the small video model on purpose:
   realesrgan-x4plus smears the ground. Notes icon: `tools/make_notes_icon.py`.
@@ -83,6 +83,9 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
 
+- Storyline compass (`ui_iconsTotal_storyline`): drawn by `tools/story_compass.py`; `tools/put_picture.py` puts one picture into a finished 01 / 02 sheet, then run `scanlines.py`.
+  `pack.py` doesn't know the compass ids: put it in again after a full rebuild.
+
 Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), `tools/scope.py` (06), `tools/npc-map/` (08).
 
 ## Dependencies and conflicts
@@ -101,7 +104,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- 2.1.5 (remembered givers, unknown-giver picture) is not tested in game.
+- 2.1.6 (compass, chimera, key log) and 2.1.5 (remembered givers, unknown-giver picture) is not tested in game.
 - Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. The lower key was checked in the engine source only.
 - Publishing: no permission from DeadEnvoy (map source, new in 2.0.1) or Catspaw (65, new in 2.1.0) is recorded.
 - The "(Claude live)" MO2 mods of `paw-lite` and `pda-relations-redesign` override 35 and 65 if left enabled.

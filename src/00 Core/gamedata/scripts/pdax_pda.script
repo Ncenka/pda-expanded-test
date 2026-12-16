@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.5 by Expand: small changes to the PDA itself
+-- PDA Expanded 2.1.6 by Expand: small changes to the PDA itself
 -- 1. MCM pdax/hpio/lower_pda_key: lowers a raised 3D PDA. The game's own reload key does it without us; this key is for
 -- setups where a mod (AmmoCheck One Key) owns R and the game's reload action sits on another key.
 -- 2. Relations tab: the button that switches between words and numbers has no caption.
@@ -25,12 +25,54 @@ local function lower_key()
 	end
 end
 
+-- Diagnostics (2.1.6): on Expand's setup something puts the PDA away right after it was lowered. For 2 seconds after our key
+-- press the log gets every change of the PDA's state and every key event.
+local WATCH_MS = 2000
+local watch_until, watch_start, last_state = 0, 0, nil
+
+local function watch_log(text)
+	printf("%s +%s ms: %s", TAG, time_global() - watch_start, text)
+end
+
+local function watch()
+	local menu, actor = ActorMenu.get_pda_menu(), db.actor
+	if not (menu and actor) or time_global() > watch_until then
+		return true
+	end
+	local item = actor:active_item()
+	local state = string.format("slot=%s item=%s state=%s shown=%s enabled=%s hud=%s", tostring(actor:active_slot()),
+		item and item:section() or "none", item and tostring(item:get_state()) or "-", tostring(menu:IsShown()),
+		tostring(menu:IsEnabled()), tostring(get_console_cmd(1, "hud_draw")))
+	if state ~= last_state then
+		last_state = state
+		watch_log(state)
+	end
+	ResetTimeEvent("pdax", "watch_pda", 0.05)
+	return false
+end
+
+local function start_watch()
+	watch_start = time_global()
+	watch_until = watch_start + WATCH_MS
+	last_state = nil
+	CreateTimeEvent("pdax", "watch_pda", 0, watch)
+end
+
+local function watch_key(event)
+	return function(key)
+		if time_global() < watch_until then
+			watch_log(string.format("%s key=%s bind=%s", event, tostring(key), tostring(dik_to_bind(key))))
+		end
+	end
+end
+
 -- Runs from a time event, never inside the key callback: 2.1.2 pressed the key there and the game crashed without a log
 local function lower()
 	local menu, key = raised_pda(), lower_key()
 	if menu and key then
 		printf("%s lowering the PDA, key %s", TAG, tostring(key))
 		exec_console_cmd("flush") -- a crash in the next call would lose the line above
+		start_watch()
 		level.press_action(key)
 		level.release_action(key)
 		printf("%s PDA lowered=%s", TAG, tostring(not menu:IsEnabled()))
@@ -73,4 +115,6 @@ end
 function on_game_start()
 	patch_relations()
 	RegisterScriptCallback("on_before_key_press", on_before_key_press)
+	RegisterScriptCallback("on_key_press", watch_key("press"))
+	RegisterScriptCallback("on_key_release", watch_key("release"))
 end

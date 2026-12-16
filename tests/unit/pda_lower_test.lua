@@ -16,7 +16,8 @@ local function setup(o)
 		db = { actor = { active_slot = function() return o.slot or 14 end } },
 		ActorMenu = { get_pda_menu = function() return menu end },
 		printf = function() end,
-		CreateTimeEvent = function(_, _, _, f) w.events[#w.events + 1] = f end,
+		time_global = function() return 0 end,
+		CreateTimeEvent = function(_, name, _, f) if name == "lower_pda" then w.events[#w.events + 1] = f end end,
 		RegisterScriptCallback = function(name, f) w.callbacks[name] = f end,
 		level = { press_action = function(k) w.pressed[#w.pressed + 1] = k menu.on = false end, release_action = function() end },
 	}).on_game_start()

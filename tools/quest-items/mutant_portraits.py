@@ -65,7 +65,7 @@ def probe(n):
         B.camera(c+Vector((-.75,-1.1,.35))*k*1.6,c,50); B.world((.7,.75,.8),1); B.light('AREA',c+Vector((-1.5,-1.5,1.6))*k,60*k*k,k,(1,.95,.9),c)
         B.render(f'{WORK}probe/{n}_{i}_{mo}.png',332,188)
 S={   # motion, time, camera angle, picture height in metres, the rest see beast(). Small animals whole, big ones only their face
-'chimera':dict(motion='stand_agressive_idle_0',frame=.4,az=-30,size=1.22,dz=.1,el=6,key=.6,rim=1.1,amb=.6),
+'chimera':dict(motion='stand_idle_0',frame=.4,az=25,size=1.0,at=(-.02,-.1,1.0),el=0,key=.9,rim=.7,amb=.75),   # stands upright, both heads in view (Expand, 2026-12-16: the crouching one was hard to recognize)
 'boar':dict(motion='stand_idle_1',frame=.4,az=-42,size=.98,dx=.06,dz=-.02,key=.75),
 'dog':dict(motion='stand_attack_0',frame=.4,az=-48,size=.64,dx=-.05,dz=.01,key=.8),
 'pseudodog':dict(motion='stand_idle_0',frame=.4,az=-34,size=.78,dx=-.023,dz=.04,key=.9),

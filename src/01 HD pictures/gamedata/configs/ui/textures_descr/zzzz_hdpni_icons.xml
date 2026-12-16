@@ -186,5 +186,8 @@
 		<texture id="ui_icons_base_attack24" x="514" y="2738" width="252" height="143" />
 		<texture id="ui_icons_kill_stalker6" x="1026" y="2738" width="252" height="143" />
 		<texture id="ui_icons_mercicon13" x="2" y="2130" width="252" height="143" />
+		<texture id="ui_iconsTotal_storyline" x="1538" y="3190" width="252" height="143" />
+		<texture id="ui_iconsTotal_hide_from_surge" x="1538" y="3190" width="252" height="143" />
+		<texture id="ui_iconsTotal_locations" x="1538" y="3190" width="252" height="143" />
 	</file>
 </w>
