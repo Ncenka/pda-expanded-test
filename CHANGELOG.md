@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2
+
+Not tested in game.
+
+- HD Map: roads and concrete on the level maps look abandoned: dirt, cracks, ragged edges and plants growing through. The global map is unchanged.
+
 ## 2.0.1
 
 Not tested in game.

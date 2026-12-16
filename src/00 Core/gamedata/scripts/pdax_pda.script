@@ -1,4 +1,4 @@
--- PDA Expanded 2.0.1 by Expand: small changes to the PDA itself
+-- PDA Expanded 2.0.2 by Expand: small changes to the PDA itself
 -- 1. MCM hpio/esc_lowers_pda: the first Esc lowers a 3D PDA that has the cursor, the second puts it away.
 -- 2. Relations tab: the button that switches between words and numbers has no caption.
 

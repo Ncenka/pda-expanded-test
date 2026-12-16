@@ -1,4 +1,4 @@
--- PDA Expanded 2.0.1 by Expand: MCM page and settings
+-- PDA Expanded 2.0.2 by Expand: MCM page and settings
 -- Installed with every choice. The page shows only the settings of the parts installed (by their scripts).
 
 local defaults = {

@@ -44,7 +44,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
 - Esc (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
   through `level.press_action`; if the PDA keeps the cursor after that, Esc works as usual.
-- HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). Uses the small video model on purpose:
+- HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). `weather.py` ages road and concrete
+  on the level maps (**fixed**; not on the global map). Uses the small video model on purpose:
   realesrgan-x4plus smears the ground. Notes icon: `tools/make_notes_icon.py`.
 - Tests: `tests/unit` (reward, map zoom, Esc).
 

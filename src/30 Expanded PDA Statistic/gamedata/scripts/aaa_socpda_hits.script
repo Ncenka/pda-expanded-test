@@ -1,4 +1,4 @@
--- PDA Expanded 2.0.1 by Expand: Expanded PDA Statistic
+-- PDA Expanded 2.0.2 by Expand: Expanded PDA Statistic
 -- Loads early so this runs before GAMMA's damage balancer: callbacks run in script name order.
 
 local function actor_on_before_hit()
