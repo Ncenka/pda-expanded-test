@@ -15,11 +15,12 @@ def ents():
             for q in re.finditer(r'<texture ([^>]*)/>',m[2]): a=dict(re.findall(r'(\w+)\s*=\s*"([^"]*)"',q[1])); r.setdefault(a['id'],(m[1].replace('\\','/').lower(),*[int(float(a[k])) for k in('x','y','width','height')]))
     return r
 E=ents(); SH={}
-def big(id_):
-    """A larger game picture, 4x by Real-ESRGAN (cached in <work>/render/big)."""
+def big(id_,rim=False):
+    """A larger game picture, 4x by Real-ESRGAN (cached in <work>/render/big); rim: cut the outline of a portrait sheet first."""
     o=R+f'big/{id_}.png'
     if not os.path.exists(o):
         os.makedirs(R+'big',exist_ok=True); f,x,y,w,h=E[id_]; SH.setdefault(f,dds(f)[...,:3]); p=SH[f][y:y+h,x:x+w]
+        if rim: p=notch(p[1:-1,1:-1])
         cv2.imwrite(R+'big_in.png',cv2.copyMakeBorder(p,8,8,8,8,cv2.BORDER_REFLECT_101)); G=ROOT+'/external/realesrgan/'
         subprocess.run([G+'realesrgan-ncnn-vulkan.exe','-i',R+'big_in.png','-o',o,'-n','realesrgan-x4plus','-s','4','-m',G+'models'],check=True,capture_output=True); cv2.imwrite(o,cv2.imread(o)[32:-32,32:-32])
     return cv2.imread(o)
@@ -118,7 +119,11 @@ def _():   # three hooded stalkers in a row, eyes blacked out
     for x,y,w in bars: cv2.rectangle(i,(x-w,y-24),(x+w,y+24),(8,8,8),-1,cv2.LINE_AA)
     return i
 GROUP=(('Group_mid',0,10,1.2,332,159,72),('Group_left',-228,0,1.05,104,165,62),('Group_right',228,0,1.05,560,165,62))
-def portrait(id_,src,cx,cy,w,**t): P[id_]=lambda: finish(tone(crop(big(src),cx,cy,w),**t))
+def soft(id_):
+    """Scan-lined portrait sheet: half Real-ESRGAN, half plain enlargement plus grain, or the skin and hair look like plastic."""
+    a=big(id_,True).astype(np.float32); f,x,y,w,h=E[id_]; p=notch(SH.setdefault(f,dds(f)[...,:3])[y:y+h,x:x+w][1:-1,1:-1]); g=np.random.default_rng(1).normal(0,1,a.shape[:2]).astype(np.float32)
+    return a*.5+cv2.resize(p,a.shape[1::-1],interpolation=cv2.INTER_LANCZOS4)*.5+(blur(g,1.6)*6)[...,None]
+def portrait(id_,src,cx,cy,w,half=False,**t): P[id_]=lambda: finish(tone(crop(soft(src) if half else big(src),cx,cy,w),**t))
 portrait(K+'Dolgi','ui_inGame2_Vano',.5,.45,1,True,gain=1.25,gamma=1.2,sat=.9)
 portrait(K+'Chuzhie_zaslugi','ui_inGame2_Flint',.5,.45,1,True,gain=1.05,gamma=1.05)
 portrait('ui_iconsNpc_barman','encyclopedia_characters_barkeep_image',.5,.5,1,gain=1.35,gamma=1.45)

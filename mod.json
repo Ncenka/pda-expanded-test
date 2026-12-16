@@ -1,6 +1,6 @@
 {
   "name": "PDA Expanded",
-  "version": "2.1.4",
+  "version": "2.1.5",
   "zip": "PDA_Expanded_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -21,6 +21,7 @@
     "src/10 Better Tasklist/gamedata/scripts/better_tasklist_reward.script",
     "src/35 PDA Relations Redesign/gamedata/scripts/zzz_xpr_pda_relations.script",
     "src/65 Waypoint and Map Pins/gamedata/scripts/tasks_placeable_waypoints.script",
+    "src/10 Better Tasklist/gamedata/scripts/pdax_task_giver.script",
     "src/10 Better Tasklist/gamedata/scripts/ui_pda_map_tasks.script",
     "src/20 Better Taskboard/gamedata/configs/text/eng/ui_st_taskboard_cancel_details.xml",
     "src/20 Better Taskboard/gamedata/configs/text/eng/ui_st_taskboard_text_fit_mcm.xml",

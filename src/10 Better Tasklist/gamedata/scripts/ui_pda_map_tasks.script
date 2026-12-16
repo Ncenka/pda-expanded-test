@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.1.4 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.1.5 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -57,6 +57,7 @@ local row_top = 35
 local row_padding_bottom = 10
 local row_margin_bottom = 5
 local giver_icon_height = 64
+local unknown_giver_icon = "ui\\ui_pdax_giver_unknown"	-- tools/make_unknown_giver.py
 local task_icon_height = 47
 local button_height = 27
 local button_gap = 5
@@ -646,12 +647,12 @@ end
 
 -- Level of the task target, or of the giver when the task has no target
 local function get_task_level(task)
-	return get_object_level(tonumber(task.obj.current_target)) or get_object_level(tonumber(task.obj.task_giver_id))
+	return get_object_level(tonumber(task.obj.current_target)) or get_object_level(pdax_task_giver.get_giver_id(task.id, task.obj.task_giver_id))
 end
 
 -- Faction of the giver (stalker, trader or the giver's squad), else the first sim_communities entry
 local function get_task_faction(task)
-	local giver_id = tonumber(task.obj.task_giver_id)
+	local giver_id = pdax_task_giver.get_giver_id(task.id, task.obj.task_giver_id)
 	local se_obj = giver_id and alife_object(giver_id)
 	local comm
 	if se_obj then
@@ -1375,8 +1376,8 @@ function pda_map_tasks_row:Fill(task)
 	self.title:SetText(title)
 
 	-- Task giver
-	local giver_str, giver_icon = get_giver_info(obj.task_giver_id)
-	self.giver_icon:InitTexture(giver_icon or "ui\\ui_noise")
+	local giver_str, giver_icon = get_giver_info(pdax_task_giver.get_giver_id(task.id, obj.task_giver_id))
+	self.giver_icon:InitTexture(giver_icon or unknown_giver_icon)
 	self.giver_info:SetText(giver_str or tr("st_pmap_giver_none"))
 
 	-- Task icon, target location, time since taken. The Lua task's icon first: quest picture mods replace it there, the

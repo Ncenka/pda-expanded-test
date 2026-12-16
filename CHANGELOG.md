@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.5
+
+Not tested in game.
+
+- Better Tasklist: some tasks have no giver in the game's data. For such tasks taken from now on, the NPC you are talking to when you get the task is shown as the giver. Display only: turn-in and rewards are unchanged.
+- Better Tasklist: a portrait of a hooded stalker with a question mark in place of the face, in the style of the other portraits, replaces the gray noise when the giver is unknown.
+
 ## 2.1.4
 
 Not tested in game.

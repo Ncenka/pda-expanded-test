@@ -120,6 +120,8 @@ S={
 'meter_grass':lambda:meter((64,0,-34),(0,-5.4,.6),(0,0,.7)),
 'brain_task':lambda:(item('dynamics/decor/brain',(0,0,-1),(0,0,10),2),camera((0,-5.2,-.3),(0,0,-.1),50),world((.5,.75,.55),.6),light('AREA',(-2,-2.5,1.5),150,1,(1,.9,.7)),light('AREA',(2,1.5,1),160,1,(.4,1,.5))),
 'bridge_task':bridge,
+# unknown task giver (make_unknown_giver.py)
+'unknown_giver':lambda:head(N+'1_mas2',-6,.46,0,.04,motion='idle_0_idle_0',key=.7,rim=1.8),
 }
 if __name__=='__main__':
     os.makedirs(WORK+'cut',exist_ok=True)

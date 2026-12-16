@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.4 by Expand: icon frames
+-- PDA Expanded 2.1.5 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
 -- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and

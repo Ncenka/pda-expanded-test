@@ -39,6 +39,10 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   through conditions that check language + option, so a hidden page installs nothing.
 - 10: `ui_pda_map_tasks.script` is ours now (from PDA My Tasks2). Its `pda.set_active_subdialog` hook is added on
   `actor_on_first_update`: Fatal Error's own hook (on_game_load) doesn't call earlier ones for `eptTasks`.
+- Givers (Expand, 2026-12-16): some dialogs call `give_task(id)` without the NPC, so `task_giver_id` is nil (5 of 41 tasks in a log, e.g.
+  `lttz_ll_find_doctor`, `devushka_1_give`). `pdax_task_giver.script` wraps `task_manager.CRandomTask.give_task` and remembers the NPC in the open
+  dialog (new tasks only, saved in `pdax_task_givers`), for display and the level / faction groups. Never write `task_giver_id` itself: `giver_dead`
+  checks and rewards read it. Unknown giver: `ui_pdax_giver_unknown`, a painted render like the 01 pictures, not a flat symbol (Expand, 2026-12-16; `tools/make_unknown_giver.py`). **Fixed**, no MCM.
 - Reward hook: `news_manager.relocate_money` is swapped during the task callback, payments stay untouched, because Yellow Stash
   Chance reads them through `dialogs.relocate_money`. It also wraps `xr_effects.pmap_compensate_*`: keep those names.
 - 20: the redesign's `pda_16.xml` is left out on purpose: identical to base GAMMA's (293 iTheon) and it would replace Fatal Error's.
@@ -59,7 +63,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). No ageing of roads (Expand, 2026-12-16: the
   abandoned look of 2.0.2-2.1.3 is dropped; `weather.py` is in git before 2.1.4). Uses the small video model on purpose:
   realesrgan-x4plus smears the ground. Notes icon: `tools/make_notes_icon.py`.
-- Tests: `tests/unit` (reward, map zoom, lower key, MCM tree).
+- Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers).
 
 ### Pictures (01-09)
 
@@ -97,10 +101,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- Giver portraits (log of 2026-12-16, profile `Claude Test`): 36 of 41 tasks have a giver, 5 have none in the game's own data
-  (`task_giver_id` nil; seen in vanilla code for the first and last: the dialog calls `give_task(id)` without the NPC): `lttz_ll_find_doctor`, `ah_redirect_to_kovalev_quest`,
-  `duty_girl_hunting_chimera`, `drx_sl_jup_b6_scientist_tech_meet_task_1`, `devushka_1_give`. Not a loading fault. Expand decides what to show.
-  Don't write `task_giver_id` itself: `giver_dead` checks and rewards read it.
+- 2.1.5 (remembered givers, unknown-giver picture) is not tested in game.
 - Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. The lower key was checked in the engine source only.
 - Publishing: no permission from DeadEnvoy (map source, new in 2.0.1) or Catspaw (65, new in 2.1.0) is recorded.
 - The "(Claude live)" MO2 mods of `paw-lite` and `pda-relations-redesign` override 35 and 65 if left enabled.
