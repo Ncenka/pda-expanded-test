@@ -26,10 +26,11 @@ Goal: one mod with installer options instead of four PDA picture mods (Expand, 2
 00 Core (required), 01 HD pictures, 02 Quest item pictures, 03 Offline portraits fix, 04 Icon frames,
 05 Black and white targets, 06 Kill target crosshair, 07 Larger message portraits,
 09 Scanline style (no MCM switch),
-08 NPC portraits fix (no MCM switch: a change needs a game restart; map tool in `mods/npc-portraits-fix`). Demo pictures: `tools/demo.py` (screenshot
+08 NPC portraits fix (no MCM switch: a change needs a game restart; map tool `tools/npc-map/`, notes `docs/npc-portraits.md`). Demo pictures: `tools/demo.py` (screenshot
 `tools/taskboard_shot.png`); the reticle texture: `tools/scope.py`. Code is maintained here. The generators of the 01 and 09 sheets (Blender renders, `compose.py`, `pack.py`, ...) are in `tools/` since 2026-12-16
-(`hd-pda-notification-icons` is retired and archived); `pack.py` writes into `src/01 HD pictures`. The generators of the 02 sheet and the frames stay in
-`quest-item-pictures` and `taskboard-redesign-icon-frames`: after regenerating there, copy the result into the option folder.
+(`hd-pda-notification-icons` is retired and archived); `pack.py` writes into `src/01 HD pictures`. The 02 sheet's generators are
+in `tools/quest-items/` (they write into `src/02 Quest item pictures`; notes `docs/quest-pictures.md`), the frame textures in
+`tools/frames/`. The retired source mods are in `D:\Claude Mods\_retired-mods\`.
 
 ## Dependencies and conflicts
 

@@ -1,0 +1,112 @@
+meshes/anomaly_weapons/hands/wpn_hand_01.ltx	
+meshes/anomaly_weapons/hands/wpn_hand_01.ogf	
+meshes/anomaly_weapons/hud_hands_animation/dev_hand_artefact_hud_animation.omf	
+meshes/dynamics/artefacts/af_fireball.ogf	435- Fixed Artifact for Anomaly - Strogglet15
+meshes/dynamics/devices/dev_aptechka/dev_aptechka_low.ogf	453- Items Model Drop After Usage - Kute
+meshes/dynamics/devices/dev_bandage/dev_bandage.ogf	453- Items Model Drop After Usage - Kute
+meshes/dynamics/devices/dev_conserv/dev_conserv.ogf	
+meshes/dynamics/devices/dev_pda/dev_pda_3.ogf	fatal-error-1796test
+meshes/dynamics/devices/dev_vodka/dev_vodka.ogf	
+meshes/dynamics/equipments/quest/box_toolkit_1.ogf	
+meshes/dynamics/equipments/trade/rope.ogf	
+meshes/dynamics/repair/cleaning_kit_r5.ogf	
+meshes/dynamics/repair/glue_b.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_freedom.ogf	
+meshes/dynamics/upgrade/upgr_o_1.ogf	
+meshes/dynamics/weapons/wpn_ak74/wpn_ak74.ogf	
+meshes/dynamics/zpf/item_boar_leg.ogf	170- New mutants icons parts - TDLemon
+meshes/dynamics/zpf/item_flesh_eye.ogf	170- New mutants icons parts - TDLemon
+textures/act/act_arm_1.dds	
+textures/act/act_arm_1_bump#.dds	
+textures/act/act_arm_1_bump.dds	
+textures/act/act_arm_1_exo_bump#.dds	
+textures/act/act_arm_1_exo_bump.dds	
+textures/act/act_dog_red _bump.dds	
+textures/act/act_dog_red.dds	
+textures/act/act_dog_red_bump#.dds	
+textures/act/act_dog_red_bump.dds	
+textures/act/act_dog_red_teeth.dds	
+textures/act/act_dog_red_teeth_bump#.dds	
+textures/act/act_dog_red_teeth_bump.dds	
+textures/act/act_faction_badges_tfw.dds	KVMA HD MR2.2
+textures/act/act_mutant_boar.dds	
+textures/act/act_mutant_boar_bump#.dds	
+textures/act/act_mutant_boar_bump.dds	
+textures/act/act_mutant_boar_fur.dds	
+textures/act/act_mutant_boar_grill.dds	
+textures/act/act_mutant_boar_grill_bump#.dds	
+textures/act/act_mutant_boar_grill_bump.dds	
+textures/act/act_mutant_boar_leg.dds	
+textures/act/act_mutant_boar_leg_bump#.dds	
+textures/act/act_mutant_boar_leg_bump.dds	
+textures/act/act_mutant_boar_soc.dds	
+textures/act/act_mutant_boar_soc_bump#.dds	
+textures/act/act_mutant_boar_soc_bump.dds	
+textures/act/act_mutant_boar_u.dds	
+textures/act/act_mutant_boar_u_bump#.dds	
+textures/act/act_mutant_boar_u_bump.dds	
+textures/act/act_plot.dds	
+textures/act/act_plot_bump#.dds	
+textures/act/act_plot_bump.dds	
+textures/act/act_plot_soc.dds	
+textures/act/act_plot_soc_bump#.dds	
+textures/act/act_plot_soc_bump.dds	
+textures/act/act_plot_u.dds	
+textures/act/act_plot_u_bump#.dds	
+textures/act/act_plot_u_bump.dds	
+textures/act/act_plotmisery.dds	
+textures/artifact/artifact_lavahell1.dds	
+textures/artifact/artifact_loner_lava.dds	Arrival.10_-_ARG - more effects - v2
+textures/artifact/artifact_loner_lavahell.dds	Arrival.10_-_ARG - more effects - v2
+textures/dar_devices_soc/dar_pda_3.dds	fatal-error-1796test
+textures/grnd/grnd_dirt_dust_01.dds	
+textures/grnd/grnd_dirt_dust_01_bump#.dds	
+textures/grnd/grnd_dirt_dust_01_bump.dds	
+textures/item/item_conserva.dds	
+textures/item/item_conserva_bump#.dds	
+textures/item/item_conserva_bump.dds	
+textures/item/item_m_bandage.dds	453- Items Model Drop After Usage - Kute
+textures/item/item_nabor_young_technic.dds	
+textures/item/item_nabor_young_technic_bump#.dds	
+textures/item/item_nabor_young_technic_bump.dds	
+textures/item/item_pda2/item_pda2_glass.dds	
+textures/item/item_rope.dds	
+textures/item/upgrade/upgr_o_1.dds	
+textures/mtl/mtl_floor_plate_01.dds	
+textures/mtl/mtl_floor_plate_01_bump#.dds	
+textures/mtl/mtl_floor_plate_01_bump.dds	
+textures/prop/prop_voda1.dds	PAT-v5.6-08.11.26
+textures/prop/prop_voda1_bump#.dds	
+textures/prop/prop_voda1_bump.dds	
+textures/repair/repair_cleaning_kit.dds	
+textures/repair/repair_cleaning_kit_bump#.dds	
+textures/repair/repair_cleaning_kit_bump.dds	
+textures/repair/repair_glue.dds	
+textures/repair/repair_glue_bump#.dds	
+textures/repair/repair_glue_bump.dds	
+textures/ston/ston_stena_pod_03.dds	
+textures/ston/ston_stena_pod_03_bump#.dds	
+textures/ston/ston_stena_pod_03_bump.dds	
+textures/ston/ston_stena_pod_09.dds	
+textures/tile/tile_white_01.dds	
+textures/tile/tile_white_01_bump#.dds	
+textures/tile/tile_white_01_bump.dds	
+textures/usable_items/aptechki/basic/aptechka_basic_diffuse.dds	453- Items Model Drop After Usage - Kute
+textures/wood/wood_table_01.dds	
+textures/wood/wood_table_01_bump#.dds	
+textures/wood/wood_table_01_bump.dds	
+textures/wpn/wpn_ak74/wpn_ak74.dds	
+textures/wpn/wpn_ak74/wpn_ak74_bump#.dds	
+textures/wpn/wpn_ak74/wpn_ak74_bump.dds	
+meshes/dynamics/tfw_badges/tfw_badge_csky.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_defiance.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_ecolog.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_bandit.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_dolg.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_monolith.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_military.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_merc.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_isg.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_greh.ogf	
+meshes/dynamics/tfw_badges/tfw_badge_renegade.ogf	
+textures/act/act_faction_badges_tfw_2.dds	KVMA HD MR2.2
