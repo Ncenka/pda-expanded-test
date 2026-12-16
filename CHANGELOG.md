@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+
+Not tested in game.
+
+- Installer and readmes now say what the Waypoint and Map Pins part leaves out, including fast travel to new pins, and list its MCM page. No game files changed apart from version numbers.
+
 ## 2.1.0
 
 Not tested in game.

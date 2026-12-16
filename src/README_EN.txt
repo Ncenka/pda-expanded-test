@@ -1,4 +1,4 @@
-PDA Expanded 2.1.0 by Expand
+PDA Expanded 2.1.1 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -10,6 +10,8 @@ One mod for the PDA. Pick the parts in the installer:
 - PDA Notes: your own notes (Home key, Esc closes). The window has an opacity slider.
 - Expanded Notification Sounds: sound and volume of every PDA notification.
 - Waypoint and Map Pins: set a waypoint and map pins by right-clicking the PDA map.
+  Removed from the original: HUD markers, hotkeys, cartography mode, map ping and the autotag reticle. Fair Fast Travel
+  cannot travel to new pins (quick pins already in your save still work).
 - Map Zoom: zoom the PDA map in closer, limit in MCM.
 - HD Map: grey maps in up to 4096 px, for default GAMMA or for Redux X Meadow, with GAMMA's ground detail. Needs
   DirectX 10/11. The global map comes in two sizes: Sharp 8192x16384 (64 MB of video memory) or Light 4096x8192 (16 MB).
@@ -30,7 +32,7 @@ Say Yes on the Fatal Error page only if you use Fatal Error: without it the game
 
 SETTINGS (MCM)
 PDA Expanded (Esc, map zoom, pictures, frames), Better Tasklist, Better Taskboard, Better Taskboard: text fit,
-Expanded PDA Statistic, PDA Notes, Expanded Notification Sounds. Settings of the replaced mods are kept.
+Expanded PDA Statistic, PDA Notes, Expanded Notification Sounds, Personal Adjustable Waypoint. Settings of the replaced mods are kept.
 Map zoom works after a game restart. Your own sounds: gamedata/sounds/pda_notif_sounds/custom_1.ogg to custom_15.ogg.
 Do not paste text into PDA Notes with Ctrl+V.
 

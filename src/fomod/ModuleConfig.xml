@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.1.0 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.1.1 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
@@ -159,7 +159,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
           <plugin name="Waypoint and Map Pins">
-            <description>Right-click the PDA map to set a waypoint or a pin with a name, icon and colour, and to edit, lock or remove them. A cut-down Personal Adjustable Waypoint by Catspaw. Disable "330- Personal Adjustable Waypoint - Catspaw".</description>
+            <description>Right-click the PDA map to set a waypoint or a pin with a name, icon and colour, and to edit, lock or remove them. A cut-down Personal Adjustable Waypoint by Catspaw: HUD markers, hotkeys, cartography mode, map ping and the autotag reticle are removed, and Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".</description>
             <image path="fomod\images\pins_en.jpg" />
             <conditionFlags><flag name="en_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -544,7 +544,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
           <plugin name="Waypoint and Map Pins (метки)">
-            <description>Правой кнопкой по карте КПК ставится путевая точка или метка с названием, значком и цветом; их можно изменить, закрепить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw. Отключите «330- Personal Adjustable Waypoint - Catspaw».</description>
+            <description>Правой кнопкой по карте КПК ставится путевая точка или метка с названием, значком и цветом; их можно изменить, закрепить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw: убраны метки на экране, горячие клавиши, режим картографии, «пинг» карты и прицел автометок, а Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».</description>
             <image path="fomod\images\pins_ru.jpg" />
             <conditionFlags><flag name="ru_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>

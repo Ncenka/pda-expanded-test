@@ -60,8 +60,8 @@ PAGES = [
           '50 Expanded Notification Sounds')])]),
     (('Waypoint and Map Pins', 'Waypoint and Map Pins: метки на карте'), {}, [('Waypoint and Map Pins', 'Waypoint and Map Pins', ANY, [
         o('pins', REC, 'pins_{l}.jpg', ('Waypoint and Map Pins', 'Waypoint and Map Pins (метки)'), (
-            'Right-click the PDA map to set a waypoint or a pin with a name, icon and colour, and to edit, lock or remove them. A cut-down Personal Adjustable Waypoint by Catspaw. Disable "330- Personal Adjustable Waypoint - Catspaw".',
-            'Правой кнопкой по карте КПК ставится путевая точка или метка с названием, значком и цветом; их можно изменить, закрепить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw. Отключите «330- Personal Adjustable Waypoint - Catspaw».'),
+            'Right-click the PDA map to set a waypoint or a pin with a name, icon and colour, and to edit, lock or remove them. A cut-down Personal Adjustable Waypoint by Catspaw: HUD markers, hotkeys, cartography mode, map ping and the autotag reticle are removed, and Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".',
+            'Правой кнопкой по карте КПК ставится путевая точка или метка с названием, значком и цветом; их можно изменить, закрепить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw: убраны метки на экране, горячие клавиши, режим картографии, «пинг» карты и прицел автометок, а Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».'),
           '65 Waypoint and Map Pins')])]),
     (('Map Zoom', 'Map Zoom: приближение карты'), {}, [('Map Zoom', 'Map Zoom', ANY, [
         o('zoom', REC, 'zoom_{l}.jpg', ('Map Zoom', 'Map Zoom (приближение карты)'), (
