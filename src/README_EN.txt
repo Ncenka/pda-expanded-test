@@ -1,9 +1,12 @@
-PDA Expanded 2.1.6 by Expand
+PDA Expanded 2.2.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
 - Better Tasklist: your tasks on the PDA map tab, with filters, "Show on map", "Turn in" and "Abandon". A task turned in
   from the PDA pays money in place of reward items. The whole reward comes in one message, rounded up to 50.
+- Contacts tab (part of Better Tasklist): people who gave you tasks, people you talked to and people nearby. Tasks are turned
+  in and cancelled in a conversation there; "Turn in" and "Abandon" of the tasklist open it. Storyline tasks, and tasks
+  that take items (option in MCM), are still turned in in person: the NPC asks you to come. Not in Warfare.
 - Better Taskboard: redesigned taskboard with task cards, portraits, frames and a list for cancelling tasks.
 - Expanded PDA Statistic: statistics like in Shadow of Chernobyl, deaths, read marks in the Encyclopedia.
 - PDA Relations Redesign: a clearer Relations tab with faction patches, symbols or numbers.

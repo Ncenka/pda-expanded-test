@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Written by tools/contacts/make_lines.py: edit the tables there -->
+<string_table>
+	<string id="st_pdax_ct_npc_story_stalker_1">
+		<text>Не по КПК, брат. Заходи, с глазу на глаз поговорим.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_stalker_2">
+		<text>Долгий разговор, не для сообщений. Приходи, посидим у костра.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_stalker_3">
+		<text>Эти сообщения пол-Зоны читает. Расскажешь при встрече.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_stalker_1">
+		<text>Дело хорошее, только из экрана я это не достану. Приноси.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_stalker_2">
+		<text>Отлично! Неси ко мне, рассчитаемся по-честному.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_stalker_3">
+		<text>Только по тайникам не прячь, отдай мне лично в руки.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_trader_1">
+		<text>Такие дела по КПК не обсуждают. Загляни ко мне, поговорим лично.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_trader_2">
+		<text>Тихо ты! У сети тоже уши есть. Зайдёшь и всё расскажешь.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_trader_3">
+		<text>Серьёзный разговор требует личной встречи. Где мой прилавок, ты знаешь.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_trader_1">
+		<text>Сначала товар на прилавок, потом деньги. Неси сюда.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_trader_2">
+		<text>За картинки я не плачу. Товар покажешь лично.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_trader_3">
+		<text>Превосходно. Донеси в целости и никому по дороге не продай!</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_dolg_1">
+		<text>Не по открытому каналу. Доложишь лично.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_dolg_2">
+		<text>В «Долге» порядок простой: доклад только при личной встрече.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_dolg_3">
+		<text>Это информация для служебного пользования. Прибудешь, тогда и говори.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_dolg_1">
+		<text>Принято. Доставь мне лично, без посредников.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_dolg_2">
+		<text>Пока это не у меня в руках, приказ не выполнен.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_dolg_3">
+		<text>Хорошая работа. Неси, проверю и закрою задачу.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_freedom_1">
+		<text>Чувак, ну не по КПК же! Заваливайся, нормально потрещим.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_freedom_2">
+		<text>Долговцы наверняка слушают. Приходи, всё расскажешь.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_freedom_3">
+		<text>Переписка весь кайф ломает. Заходи, чайник поставлю.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_freedom_1">
+		<text>Офигенно! Теперь тащи сюда, само оно не прилетит.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_freedom_2">
+		<text>Круто, чувак. Подваливай с этим добром и забирай свою долю.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_freedom_3">
+		<text>Телепорты пока не изобрели, извини. Придётся донести.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_csky_1">
+		<text>Не будем доверять это сети. Приходи, поговорим.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_csky_2">
+		<text>Зона меняется каждый час. Мне нужно услышать всё от тебя самого.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_csky_3">
+		<text>Это важно для всего «Чистого неба». Расскажи мне лично.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_csky_1">
+		<text>Молодец. Неси осторожно, нам это ещё изучать.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_csky_2">
+		<text>Хорошо. Приходи с находкой и смотри под ноги, кругом аномалии.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_csky_3">
+		<text>Мне нужна сама вещь, а не сообщение о ней. Жду тебя.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_ecolog_1">
+		<text>Боюсь, здесь нужна обстоятельная беседа. Загляните ко мне.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_ecolog_2">
+		<text>Такие результаты не изложить в коротком сообщении. Жду вас лично.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_ecolog_3">
+		<text>Канал не защищён, коллега. Давайте встретимся.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_ecolog_1">
+		<text>Отлично! Но по сети вещи не передать. Принесите всё ко мне.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_ecolog_2">
+		<text>Доставьте, пожалуйста, лично. И умоляю, не трясите.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_ecolog_3">
+		<text>Замечательно. Оплата готова, не хватает только материала.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_killer_1">
+		<text>Никаких подробностей в эфире. Встретимся лично.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_killer_2">
+		<text>Контракты закрывают при встрече. Правила ты знаешь.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_killer_3">
+		<text>Сотри это сообщение. Придёшь, тогда поговорим.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_killer_1">
+		<text>Товар из рук в руки, потом оплата. Без исключений.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_killer_2">
+		<text>Доставь. Без хвоста и без шума.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_killer_3">
+		<text>Заказчику нужна вещь, а не твоё слово. Неси.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_army_1">
+		<text>Не для открытой частоты! Доложить лично.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_army_2">
+		<text>Отставить болтовню в эфире. Прибыть и доложить как положено.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_army_3">
+		<text>Штаб пишет каждое сообщение. Лучше приходи сам.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_army_1">
+		<text>Сдать лично, под роспись. Насчёт росписи шучу.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_army_2">
+		<text>Доставить ко мне на пост. И на КПП не болтать.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_army_3">
+		<text>Принял. Неси имущество, получишь, что причитается.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_bandit_1">
+		<text>Ты чё, такое в КПК писать? Подваливай, перетрём.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_bandit_2">
+		<text>Такие темы глаза в глаза решают, усёк?</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_bandit_3">
+		<text>Не свети базар в сети. Придёшь и выложишь.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_bandit_1">
+		<text>Ништяк. Тащи хабар сюда, и без фокусов.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_bandit_2">
+		<text>Нет хабара, нет бабла. Принесёшь, тогда и побазарим.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_bandit_3">
+		<text>Сам принеси. И если чего не хватит, я узнаю.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_monolith_1">
+		<text>Глас Монолита не звучит через экран. Приди.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_monolith_2">
+		<text>Предстань предо мной, брат, и говори.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_monolith_3">
+		<text>Эти слова не для ушей неверных. Приди сам.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_monolith_1">
+		<text>Подношение должно быть принесено твоими руками.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_monolith_2">
+		<text>Монолит ждёт своего. Доставь.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_monolith_3">
+		<text>Вера твоя крепка. Принеси то, что нашёл.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_renegade_1">
+		<text>Пасть закрой, нас слушать могут. Придёшь, тогда и говори.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_renegade_2">
+		<text>Не верю я этой игрушке. Покажись сам.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_renegade_3">
+		<text>Почём я знаю, кто там с твоего КПК пишет? Приходи сам.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_renegade_1">
+		<text>У тебя? Докажи. Тащи сюда.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_renegade_2">
+		<text>Неси и даже не думай себе оставить.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_renegade_3">
+		<text>Сперва товар. Обещаниями меня уже кормили.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_greh_1">
+		<text>Зона слышит всё, но я должен услышать это от тебя. Приди.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_greh_2">
+		<text>Такое не доверяют машине. Найди меня.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_greh_3">
+		<text>Пройди путь ко мне, тогда и поговорим.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_greh_1">
+		<text>Дар Зоны передают из рук в руки. Принеси.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_greh_2">
+		<text>Зона позволила тебе найти это. Теперь донеси до меня.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_greh_3">
+		<text>Я жду. Не дай этому попасть в чужие руки.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_isg_1">
+		<text>Отказ, канал не защищён. Доклад при личной встрече.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_isg_2">
+		<text>Соблюдай радиомолчание. Жду на разбор задания.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_isg_3">
+		<text>Информация закрытая. Обсудим на месте.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_isg_1">
+		<text>Принял. Доставь груз мне, в целости.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_isg_2">
+		<text>Подтверждаю. Передача только из рук в руки.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_isg_3">
+		<text>Хорошая работа. Оплата после осмотра груза.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_stalker_1">
+		<text>Хорошо, скоро буду.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_stalker_2">
+		<text>Понял, уже иду.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_stalker_3">
+		<text>Ладно, ставь чайник.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_stalker_1">
+		<text>Где тебя найти?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_stalker_2">
+		<text>Напомни, где ты сидишь?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_dolg_1">
+		<text>Понял. Доложу лично.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_dolg_2">
+		<text>Есть. Выдвигаюсь.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_dolg_3">
+		<text>Принято. Ждите.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_dolg_1">
+		<text>Укажи своё расположение.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_dolg_2">
+		<text>Куда прибыть?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_freedom_1">
+		<text>Без проблем, загляну.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_freedom_2">
+		<text>Окей, чувак, качу к тебе.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_freedom_3">
+		<text>Лады, скоро увидимся.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_freedom_1">
+		<text>А ты где тусуешься?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_freedom_2">
+		<text>Кинь точку на карте, чувак.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_csky_1">
+		<text>Хорошо, найду к тебе безопасную тропу.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_csky_2">
+		<text>Понял, иду.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_csky_3">
+		<text>Буду, если Зона пропустит.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_csky_1">
+		<text>Как до тебя добраться?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_csky_2">
+		<text>Отметь место на карте.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_ecolog_1">
+		<text>Договорились, я к вам подойду.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_ecolog_2">
+		<text>Разумеется. Скоро буду.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_ecolog_3">
+		<text>Разумно. Ждите.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_ecolog_1">
+		<text>Не подскажете ваши координаты?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_ecolog_2">
+		<text>Где именно вы находитесь?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_killer_1">
+		<text>Принял. Выхожу.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_killer_2">
+		<text>Хорошо. Будь один.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_killer_3">
+		<text>Ясно. Конец связи.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_killer_1">
+		<text>Место встречи?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_killer_2">
+		<text>Координаты.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_army_1">
+		<text>Так точно. Иду.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_army_2">
+		<text>Вас понял, выдвигаюсь.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_army_3">
+		<text>Есть. Скоро буду.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_army_1">
+		<text>Назови свой квадрат.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_army_2">
+		<text>Где ты дислоцируешься?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_bandit_1">
+		<text>Лады, не кипишуй, иду.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_bandit_2">
+		<text>Понял, скоро подкачу.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_bandit_3">
+		<text>Замётано. Бабки готовь.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_bandit_1">
+		<text>А хата твоя где?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_bandit_2">
+		<text>Куда подгребать-то?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_monolith_1">
+		<text>Я приду. Монолит ведёт меня.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_monolith_2">
+		<text>Да будет так.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_monolith_3">
+		<text>Слышу и иду.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_monolith_1">
+		<text>Укажи мне путь.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_monolith_2">
+		<text>Где ты несёшь службу?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_renegade_1">
+		<text>Ладно, иду. Только без засад.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_renegade_2">
+		<text>Вот же чёрт. Ладно, жди.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_renegade_3">
+		<text>Приду. Готовься платить.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_renegade_1">
+		<text>И где твоя нора?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_renegade_2">
+		<text>Где ты прячешься?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_greh_1">
+		<text>Зона приведёт меня к тебе.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_greh_2">
+		<text>Я пройду этот путь.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_greh_3">
+		<text>Жди меня.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_greh_1">
+		<text>Куда ведёт путь?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_greh_2">
+		<text>Где мне искать тебя?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_isg_1">
+		<text>Принял. В пути.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_isg_2">
+		<text>Подтверждаю, выдвигаюсь.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_isg_3">
+		<text>Понял. Конец связи.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_isg_1">
+		<text>Передай координаты.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_isg_2">
+		<text>Твоя позиция?</text>
+	</string>
+</string_table>

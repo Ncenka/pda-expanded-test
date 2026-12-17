@@ -19,8 +19,8 @@ def o(key, default, picture, name, text, *folders):
 PAGES = [
     (('Better Tasklist', 'Better Tasklist'), {}, [('Better Tasklist', 'Better Tasklist', ANY, [
         o('tasklist', REC, 'tasklist_{l}.jpg', ('Better Tasklist', 'Better Tasklist (список заданий)'), (
-            'Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.',
-            'Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.'),
+            'Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. The Contacts tab is new too: it lists the people who gave you tasks, people you talked to and people nearby, and tasks are turned in and cancelled there in a conversation with the NPC. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.',
+            'Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. Вкладка «Контакты» тоже новая: на ней те, кто дал вам задания, с кем вы говорили и кто рядом, а задания сдаются и отменяются там в разговоре с персонажем. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.'),
           '10 Better Tasklist')])]),
     (('Better Taskboard', 'Better Taskboard'), {}, [
         ('Taskboard', 'Доска заданий', ANY, [

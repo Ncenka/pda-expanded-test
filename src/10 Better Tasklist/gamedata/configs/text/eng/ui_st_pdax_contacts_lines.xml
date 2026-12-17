@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<!-- Written by tools/contacts/make_lines.py: edit the tables there -->
+<string_table>
+	<string id="st_pdax_ct_npc_story_stalker_1">
+		<text>Not over the PDA, brother. Drop by, we'll talk face to face.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_stalker_2">
+		<text>That's a long story for a message. Come over, sit by the fire.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_stalker_3">
+		<text>Half the Zone reads these messages. Tell me in person.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_stalker_1">
+		<text>Good stuff, but I can't pull it out of the screen. Bring it over.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_stalker_2">
+		<text>Great! Bring it to me and we'll settle up, fair and square.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_stalker_3">
+		<text>Don't leave it in some stash, hand it to me yourself.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_trader_1">
+		<text>Business like this isn't discussed over the PDA. Come and see me.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_trader_2">
+		<text>Quiet! The network has ears. Come by and tell me everything.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_trader_3">
+		<text>Serious talk needs a serious meeting. You know where my counter is.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_trader_1">
+		<text>Goods on the counter first, money after. Bring it here.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_trader_2">
+		<text>I don't pay for pictures. Show me the goods in person.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_trader_3">
+		<text>Excellent. Bring it whole, and don't sell it to anyone on the way!</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_dolg_1">
+		<text>Not on an open channel. Report to me in person.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_dolg_2">
+		<text>Duty has its order: reports are given face to face.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_dolg_3">
+		<text>This is restricted information. Come to me, then speak.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_dolg_1">
+		<text>Received. Deliver it to me personally, no middlemen.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_dolg_2">
+		<text>Until I have it in my hands, the order is not complete.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_dolg_3">
+		<text>Good work. Bring it in, I'll check it and sign it off.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_freedom_1">
+		<text>Dude, not over the PDA! Come around, we'll chat properly.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_freedom_2">
+		<text>Duty is surely listening in. Come over and tell me all about it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_freedom_3">
+		<text>Messages kill the mood, man. Drop in, I'll put the kettle on.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_freedom_1">
+		<text>Awesome! Now just bring it here, it won't fly over by itself.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_freedom_2">
+		<text>Cool, man. Swing by with it and take your share.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_freedom_3">
+		<text>No teleports yet, sorry. You'll have to carry it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_csky_1">
+		<text>Let's not trust this to the network. Come to me, we'll talk.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_csky_2">
+		<text>The Zone changes every hour, and so does the news. I need to hear it from you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_csky_3">
+		<text>This matters to all of Clear Sky. Tell me in person, please.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_csky_1">
+		<text>Well done. Bring it carefully, we have to study it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_csky_2">
+		<text>Good. Come by with it, and watch the anomalies on the way.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_csky_3">
+		<text>I need the thing itself, not a message about it. I'm waiting for you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_ecolog_1">
+		<text>I'm afraid this requires a detailed talk. Please come to me.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_ecolog_2">
+		<text>Such results can't be put into a short message. I expect you in person.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_ecolog_3">
+		<text>This channel is not secure, colleague. Let us meet.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_ecolog_1">
+		<text>Splendid! But things can't be sent over the network. Bring everything to me.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_ecolog_2">
+		<text>Please deliver it in person. And don't shake it, I beg you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_ecolog_3">
+		<text>Wonderful. The payment is ready, only the material is missing.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_killer_1">
+		<text>No details on the air. Meet me.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_killer_2">
+		<text>Contracts are closed face to face. You know the rules.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_killer_3">
+		<text>Delete this message. Come to me and we'll talk.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_killer_1">
+		<text>The goods in hand, then the payment. No exceptions.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_killer_2">
+		<text>Deliver it. No tail, no noise.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_killer_3">
+		<text>The client needs the item, not your word. Bring it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_army_1">
+		<text>This isn't for an open frequency! Report in person.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_army_2">
+		<text>Cut the chatter on the air. Come here and report properly.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_army_3">
+		<text>Headquarters logs every message. Better come yourself.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_army_1">
+		<text>Hand it over in person, against a signature. Just kidding about the signature.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_army_2">
+		<text>Deliver it to my post. And no questions at the checkpoint.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_army_3">
+		<text>Received. Bring the items and you'll get what you're owed.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_bandit_1">
+		<text>You nuts, writing about that? Come over, we'll have a word.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_bandit_2">
+		<text>Matters like this are settled eye to eye, got it?</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_bandit_3">
+		<text>Don't flap your tongue on the network. Come and spill it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_bandit_1">
+		<text>Sweet. Now drag the loot here, and no tricks.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_bandit_2">
+		<text>No swag, no cash. Bring it, then we'll talk.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_bandit_3">
+		<text>Bring it yourself. And if something goes missing, I'll know.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_monolith_1">
+		<text>The voice of the Monolith is not heard through a screen. Come.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_monolith_2">
+		<text>Stand before me, brother, and speak.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_monolith_3">
+		<text>These words are not for the ears of the faithless. Come in person.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_monolith_1">
+		<text>The offering must be brought by your own hands.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_monolith_2">
+		<text>The Monolith awaits its due. Deliver it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_monolith_3">
+		<text>Your faith is strong. Bring what you have found.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_renegade_1">
+		<text>Shut it, we could be heard. Come over, then talk.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_renegade_2">
+		<text>I don't trust that toy of yours. Show your face.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_renegade_3">
+		<text>Who knows who's writing from your PDA? Come yourself.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_renegade_1">
+		<text>You have it? Prove it. Bring it here.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_renegade_2">
+		<text>Bring it, and don't even think of keeping it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_renegade_3">
+		<text>Goods first. I've been fooled by promises before.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_greh_1">
+		<text>The Zone hears all, but I must hear it from you. Come.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_greh_2">
+		<text>Such things are not trusted to a machine. Find me.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_greh_3">
+		<text>Walk the path to me, and then we will speak.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_greh_1">
+		<text>The gift of the Zone is passed from hand to hand. Bring it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_greh_2">
+		<text>The Zone let you find it. Now carry it to me.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_greh_3">
+		<text>I am waiting. Do not let it fall into the hands of sinners.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_isg_1">
+		<text>Negative, this channel isn't cleared. Debrief in person.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_isg_2">
+		<text>Keep radio discipline. Come in for a debriefing.</text>
+	</string>
+	<string id="st_pdax_ct_npc_story_isg_3">
+		<text>Classified. We will discuss it on site.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_isg_1">
+		<text>Copy. Bring the package to me, intact.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_isg_2">
+		<text>Confirmed. Hand delivery only.</text>
+	</string>
+	<string id="st_pdax_ct_npc_items_isg_3">
+		<text>Good job. Payment after the package is inspected.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_stalker_1">
+		<text>All right, I'll be there soon.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_stalker_2">
+		<text>Got it, I'm on my way.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_stalker_3">
+		<text>Fine, put the kettle on.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_stalker_1">
+		<text>Where do I find you?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_stalker_2">
+		<text>Remind me where you are?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_dolg_1">
+		<text>Understood. I'll report in person.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_dolg_2">
+		<text>Will do. I'm moving out.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_dolg_3">
+		<text>Accepted. Wait for me.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_dolg_1">
+		<text>Give me your position.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_dolg_2">
+		<text>Where should I report?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_freedom_1">
+		<text>No problem, I'll drop by.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_freedom_2">
+		<text>Okay, man, I'm rolling.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_freedom_3">
+		<text>Cool, see you soon.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_freedom_1">
+		<text>Where are you hanging out?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_freedom_2">
+		<text>Drop me a point on the map, man.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_csky_1">
+		<text>All right, I'll find a safe path to you.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_csky_2">
+		<text>Understood, I'm coming.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_csky_3">
+		<text>I'll be there if the Zone lets me.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_csky_1">
+		<text>How do I get to you?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_csky_2">
+		<text>Mark your place on the map.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_ecolog_1">
+		<text>Agreed, I'll come to you.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_ecolog_2">
+		<text>Of course. I'll be there shortly.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_ecolog_3">
+		<text>Reasonable. Expect me.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_ecolog_1">
+		<text>Could you give me your coordinates?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_ecolog_2">
+		<text>Where exactly are you?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_killer_1">
+		<text>Copy. I'm on my way.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_killer_2">
+		<text>Fine. Be alone.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_killer_3">
+		<text>Understood. Out.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_killer_1">
+		<text>Meeting point?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_killer_2">
+		<text>Coordinates.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_army_1">
+		<text>Yes, sir. I'm coming.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_army_2">
+		<text>Roger, moving out.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_army_3">
+		<text>Understood. I'll be there.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_army_1">
+		<text>Give me your square.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_army_2">
+		<text>Where are you stationed?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_bandit_1">
+		<text>Okay, don't fuss, I'm coming.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_bandit_2">
+		<text>Got you. I'll roll up soon.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_bandit_3">
+		<text>Deal. Have the cash ready.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_bandit_1">
+		<text>So where's your den?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_bandit_2">
+		<text>Where do I roll up to?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_monolith_1">
+		<text>I will come. The Monolith leads me.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_monolith_2">
+		<text>So it shall be.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_monolith_3">
+		<text>I hear and I go.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_monolith_1">
+		<text>Show me the way.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_monolith_2">
+		<text>Where do you serve?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_renegade_1">
+		<text>Fine, I'm coming. No ambush.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_renegade_2">
+		<text>Damn it. All right, wait.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_renegade_3">
+		<text>I'll come. Be ready to pay.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_renegade_1">
+		<text>And where's your hole?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_renegade_2">
+		<text>Where are you hiding?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_greh_1">
+		<text>The Zone will guide me to you.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_greh_2">
+		<text>I will walk this path.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_greh_3">
+		<text>Wait for me.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_greh_1">
+		<text>Where does the path lead?</text>
+	</string>
+	<string id="st_pdax_ct_me_where_greh_2">
+		<text>Where shall I look for you?</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_isg_1">
+		<text>Copy that. En route.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_isg_2">
+		<text>Affirmative, I'm moving.</text>
+	</string>
+	<string id="st_pdax_ct_me_ok_isg_3">
+		<text>Understood. Out.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_isg_1">
+		<text>Send me your coordinates.</text>
+	</string>
+	<string id="st_pdax_ct_me_where_isg_2">
+		<text>What is your position?</text>
+	</string>
+</string_table>

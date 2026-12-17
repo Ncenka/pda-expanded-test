@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_pdax_ct_no_answer">
+		<text>(no answer)</text>
+	</string>
+	<string id="st_pdax_ct_unknown">
+		<text>Unknown contact</text>
+	</string>
+	<string id="st_pdax_ct_all">
+		<text>All</text>
+	</string>
+	<string id="st_pdax_ct_tasks">
+		<text>Tasks</text>
+	</string>
+	<string id="st_pdax_ct_service">
+		<text>Traders and services</text>
+	</string>
+	<string id="st_pdax_ct_nearby">
+		<text>Nearby</text>
+	</string>
+	<string id="st_pdax_ct_auto">
+		<text>Refresh</text>
+	</string>
+	<string id="st_pdax_ct_ready">
+		<text>ready: %s</text>
+	</string>
+	<string id="st_pdax_ct_count">
+		<text>tasks: %s</text>
+	</string>
+	<string id="st_pdax_ct_near">
+		<text>nearby</text>
+	</string>
+	<string id="st_pdax_ct_dead">
+		<text>Dead</text>
+	</string>
+	<string id="st_pdax_ct_seen">
+		<text>last seen: %s, %s</text>
+	</string>
+	<string id="st_pdax_ct_restock">
+		<text>Restock in %s h</text>
+	</string>
+	<string id="st_pdax_ct_restock_now">
+		<text>New stock has arrived</text>
+	</string>
+	<string id="st_pdax_ct_pin">
+		<text>Pin</text>
+	</string>
+	<string id="st_pdax_ct_unpin">
+		<text>Unpin</text>
+	</string>
+	<string id="st_pdax_ct_remove">
+		<text>Remove</text>
+	</string>
+	<string id="st_pdax_ct_you">
+		<text>You</text>
+	</string>
+	<string id="st_pdax_ct_close">
+		<text>Close</text>
+	</string>
+	<string id="st_pdax_ct_caption_tasks">
+		<text>Tasks</text>
+	</string>
+	<string id="st_pdax_ct_caption_talk">
+		<text>Conversation: %s</text>
+	</string>
+	<string id="st_pdax_ct_no_tasks">
+		<text>No tasks from this contact</text>
+	</string>
+	<string id="st_pdax_ct_empty">
+		<text>Nobody here</text>
+	</string>
+	<string id="st_pdax_ct_state_ready">
+		<text>Ready to turn in</text>
+	</string>
+	<string id="st_pdax_ct_state_active">
+		<text>In progress</text>
+	</string>
+	<string id="st_pdax_ct_show_target">
+		<text>Show target</text>
+	</string>
+	<string id="st_pdax_ct_role_trader">
+		<text>Trader</text>
+	</string>
+	<string id="st_pdax_ct_role_barman">
+		<text>Barman</text>
+	</string>
+	<string id="st_pdax_ct_role_mechanic">
+		<text>Mechanic</text>
+	</string>
+	<string id="st_pdax_ct_role_medic">
+		<text>Medic</text>
+	</string>
+	<string id="st_pdax_ct_role_leader">
+		<text>Leader</text>
+	</string>
+</string_table>

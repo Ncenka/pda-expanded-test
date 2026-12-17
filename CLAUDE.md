@@ -43,6 +43,12 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `lttz_ll_find_doctor`, `devushka_1_give`). `pdax_task_giver.script` wraps `task_manager.CRandomTask.give_task` and remembers the NPC in the open
   dialog (new tasks only, saved in `pdax_task_givers`), for display and the level / faction groups. Never write `task_giver_id` itself: `giver_dead`
   checks and rewards read it. Unknown giver: `ui_pdax_giver_unknown`, a painted render like the 01 pictures, not a flat symbol (Expand, 2026-12-16; `tools/make_unknown_giver.py`). **Fixed**, no MCM.
+- Contacts (2.2.0, in 10; Expand, 2026-12-17): `ui_pdax_contacts` (window, replaces `ui_pda_contacts_tab.get_ui`), `pdax_contacts` (people, save key
+  `pdax_contacts`), `pdax_dialog` (conversation), `pdax_tasks` (task rules shared with the tasklist). Every remote finish and cancel goes through
+  a conversation there, with the game's texts; storyline and blocked tasks, and item tasks with **MCM** `turn_in_item_tasks` off, get an invitation to come.
+  The tasklist acts directly only in Warfare or with a PDA model without the tab. No cancel button for tasks that can't be cancelled.
+  **Fixed**: 7 days, range of `device_pda` (68 m), list update 5 s while open (its checkbox is kept in `axr_options.ltx`, `pdax_contacts/refresh`).
+  Faction lines: edit `tools/contacts/make_lines.py`, never the XML. Mockup: `reports/contacts-mockup` in the workspace. Suite: `pdaxct`.
 - Reward hook: `news_manager.relocate_money` is swapped during the task callback, payments stay untouched, because Yellow Stash
   Chance reads them through `dialogs.relocate_money`. It also wraps `xr_effects.pmap_compensate_*`: keep those names.
 - 20: the redesign's `pda_16.xml` is left out on purpose: identical to base GAMMA's (293 iTheon) and it would replace Fatal Error's.
@@ -63,7 +69,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). No ageing of roads (Expand, 2026-12-16: the
   abandoned look of 2.0.2-2.1.3 is dropped; `weather.py` is in git before 2.1.4). Uses the small video model on purpose:
   realesrgan-x4plus smears the ground. Notes icon: `tools/make_notes_icon.py`.
-- Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers).
+- Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers, contacts and their conversations).
 
 ### Pictures (01-09)
 
@@ -104,6 +110,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
+- 2.2.0 (Contacts) has never run in the game: suite `pdaxct` is written, not run.
 - 2.1.6 (compass, chimera, key log) and 2.1.5 (remembered givers, unknown-giver picture) is not tested in game.
 - Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. The lower key was checked in the engine source only.
 - The "(Claude live)" MO2 mods of `paw-lite` and `pda-relations-redesign` override 35 and 65 if left enabled.

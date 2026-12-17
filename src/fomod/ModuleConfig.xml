@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.1.6 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.2.0 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
@@ -37,7 +37,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Better Tasklist" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Tasklist">
-            <description>Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.</description>
+            <description>Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. The Contacts tab is new too: it lists the people who gave you tasks, people you talked to and people nearby, and tasks are turned in and cancelled there in a conversation with the NPC. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.</description>
             <image path="fomod\images\tasklist_en.jpg" />
             <conditionFlags><flag name="en_tasklist">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -422,7 +422,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Better Tasklist" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Tasklist (список заданий)">
-            <description>Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.</description>
+            <description>Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. Вкладка «Контакты» тоже новая: на ней те, кто дал вам задания, с кем вы говорили и кто рядом, а задания сдаются и отменяются там в разговоре с персонажем. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.</description>
             <image path="fomod\images\tasklist_ru.jpg" />
             <conditionFlags><flag name="ru_tasklist">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>

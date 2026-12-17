@@ -1,0 +1,628 @@
+-- PDA Expanded 2.2.0 by Expand: Contacts tab
+-- Replaces ui_pda_contacts_tab.get_ui. Left: people (pdax_contacts.build_list), right: the selected person with the tasks
+-- taken from them, or the conversation about a task (pdax_dialog).
+
+local TAG = "[PDAX Contacts]"
+local tr = function(id) return game.translate_string("st_pdax_ct_" .. id) end
+local log = pdax_tasks.log_debug
+
+local AUTO_INTERVAL = 5000		-- ms between list updates while the tab is open and "Refresh" is ticked
+local POLL_INTERVAL = 250		-- ms, while the engine finishes or cancels a task
+local TASK_TIMEOUT = 15000		-- ms, a task still in progress after it is given up on, so the buttons can't stay locked
+local REOPEN_GUARD = 500		-- ms, the PDA may ask for the same tab twice while switching to it
+
+local FILTERS = { "all", "tasks", "service", "nearby" }
+local MAX_REPLIES = 3
+local MARKER = "ui_pda2_quest_npc_location"
+
+local CLR = {
+	white = GetARGB(255, 225, 226, 222),
+	plain = GetARGB(255, 190, 192, 190),
+	dim = GetARGB(255, 125, 128, 128),
+	green = GetARGB(255, 112, 142, 92),
+	gold = GetARGB(255, 168, 160, 118),
+	red = GetARGB(255, 162, 78, 68),
+	select = GetARGB(20, 255, 255, 255),
+}
+
+-- PDA layout units (1024x768), see pdax_contacts.xml
+local ROW_W, ROW_H = 240, 56
+local TASK_W, TASK_H = 476, 94
+local MAIN_X, MAIN_R = 296, 792
+local BODY_Y, BODY_B = 283, 705
+local REPLY_H = 30
+local TALK_X, TALK_W = 112, 360
+
+local xml = nil		-- parsed on first use
+
+local function place(wnd, x, y, w, h)
+	wnd:SetWndPos(vector2():set(x, y))
+	if w then
+		wnd:SetWndSize(vector2():set(w, h))
+	end
+	return wnd
+end
+
+local function text(parent, path, x, y, w, str, color)
+	local wnd = xml:InitTextWnd(path, parent)
+	place(wnd, x, y, w, wnd:GetHeight())
+	if color then
+		wnd:SetTextColor(color)
+	end
+	wnd:SetText(str or "")
+	return wnd
+end
+
+local function portrait(parent, x, y, h)
+	local wnd = xml:InitStatic("portrait", parent)
+	return place(wnd, x, y, h * utils_xml.screen_ratio(), h)
+end
+
+local function set_portrait(wnd, icon)
+	wnd:InitTexture(icon)
+	-- what modxml_portrait_cover (GAMMA) does for the game's own tab
+	if wnd.SetCoverTexture then
+		wnd:SetCoverTexture(true)
+	end
+end
+
+local function hline(parent, x, y, w)
+	return place(xml:InitFrameLine("hline", parent), x, y, w, 1)
+end
+
+local function community(e)
+	return e.id ~= 0 and game.translate_string(e.community) or ""
+end
+
+-- "Trader, Cordon" / "Loner, last seen: Cordon, 2 d 3 h ago"
+local function place_text(e)
+	if e.id == 0 then
+		return ""
+	elseif not e.alive then
+		return tr("dead")
+	elseif pdax_contacts.is_place_live(e) or not e.seen then
+		return game.translate_string(e.level)
+	end
+	return strformat(tr("seen"), game.translate_string(e.seen.level), ui_pda_map_tasks.format_seconds(pdax_contacts.seconds_since(e.seen.time)))
+end
+
+local function join(a, b, sep)
+	if a == "" then return b end
+	if b == "" then return a end
+	return a .. sep .. b
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							ROWS
+------------------------------------------------------------------------------------------------------------------
+class "pdax_contact_row" (CUIWindow)
+function pdax_contact_row:__init(e, selected) super()
+	self:SetWndSize(vector2():set(ROW_W, ROW_H))
+	if selected then
+		place(xml:InitStatic("fill", self), 0, 0, ROW_W, ROW_H - 1):SetTextureColor(CLR.select)
+	end
+	self.btn = xml:Init3tButton("row_hit", self)
+	-- Over the button; statics and text windows don't take the clicks
+	self.icon = portrait(self, 6, 6, 43)
+	set_portrait(self.icon, e.icon)
+	local x = 46
+	local state, color = "", CLR.gold
+	if e.ready > 0 then
+		state, color = strformat(tr("ready"), e.ready), CLR.green
+	elseif #e.tasks > 0 then
+		state = strformat(tr("count"), #e.tasks)
+	elseif e.nearby then
+		state, color = tr("near"), CLR.dim
+	end
+	text(self, "txt_big", x, 7, ROW_W - x - (state ~= "" and 66 or 4), e.name, selected and CLR.white or CLR.plain)
+	text(self, "txt_r", ROW_W - 72, 8, 68, state, color)
+	text(self, "txt_l", x, 29, ROW_W - x - 4, join(e.role and tr("role_" .. e.role) or community(e), place_text(e), ", "), e.alive and CLR.dim or CLR.red)
+	hline(self, 0, ROW_H - 1, ROW_W)
+end
+
+class "pdax_task_row" (CUIWindow)
+function pdax_task_row:__init(task, locked) super()
+	self:SetWndSize(vector2():set(TASK_W, TASK_H))
+	local obj = task.obj
+	local title = obj.current_title and game.translate_string(obj.current_title) or task.game_task:get_title() or task.id
+	text(self, "txt_big", 10, 8, 320, title, CLR.white)
+	text(self, "txt_r", TASK_W - 146, 9, 140, tr(task.ready and "state_ready" or "state_active"), task.ready and CLR.green or CLR.gold)
+	local taken = game.translate_string("st_pmap_taken") .. " " .. ui_pda_map_tasks.format_elapsed(obj.inited_time)
+	text(self, "txt_l", 10, 30, 320, join(task.storyline and game.translate_string("st_pmap_storyline") or "", taken, "   "), CLR.dim)
+
+	local x = 10
+	local function button(key, caption, w)
+		local b = place(xml:Init3tButton("btn", self), x, 56, w, 26)
+		b:TextControl():SetText(caption)
+		x = x + w + 6
+		self[key] = b
+		return b
+	end
+	-- Every ready task can be reported: the giver asks to come in person when it can't be finished remotely
+	if task.ready then
+		button("btn_finish", game.translate_string("st_pmap_turn_in"), 110):Enable(not locked)
+	end
+	task.spot_id = ui_pda_map_tasks.get_task_spot(task)
+	if task.spot_id and not task.ready then
+		button("btn_target", tr("show_target"), 110)
+	end
+	if pdax_tasks.can_cancel(task) then
+		button("btn_cancel", game.translate_string("st_pmap_cancel"), 100):Enable(not locked)
+	end
+	hline(self, 0, TASK_H - 1, TASK_W)
+end
+
+class "pdax_talk_row" (CUIWindow)
+function pdax_talk_row:__init(name, entry) super()
+	text(self, "txt_l", 10, 6, TALK_X - 14, name, entry.me and CLR.gold or CLR.green)
+	local wnd = text(self, "txt_wrap", TALK_X, 6, TALK_W, entry.text, entry.me and CLR.plain or CLR.white)
+	wnd:AdjustHeightToText()
+	self:SetWndSize(vector2():set(TASK_W, math.max(18, wnd:GetHeight()) + 12))
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							TAB
+------------------------------------------------------------------------------------------------------------------
+class "pdax_contacts_tab" (CUIScriptWnd)
+function pdax_contacts_tab:__init() super()
+	self.filter = "all"
+	self.selected = nil			-- id of the shown contact
+	self.entries = {}			-- filtered list, by row
+	self.entry = nil			-- shown contact
+	self.rows, self.task_rows, self.talk_rows = {}, {}, {}
+	self.contact_info = {}		-- portraits, as on the game's own tab; read by taskboard_icon_frames
+	self.registered = {}		-- names of buttons whose callback is added
+	self.talk = nil				-- open conversation (pdax_dialog)
+	self.processing = nil		-- { id, started }: task the engine is finishing or cancelling
+	self.auto_at = 0
+	self.poll_at = 0
+	self.opened_at = nil
+	self.rect = Frect():set(0, 0, 0, 0)
+	self:InitControls()
+end
+
+function pdax_contacts_tab:__finalize()
+end
+
+-- Button names are reused when rows are built again, so a callback is added once per name
+function pdax_contacts_tab:Bind(btn, name, fn)
+	self:Register(btn, name)
+	if not self.registered[name] then
+		self.registered[name] = true
+		self:AddCallback(name, ui_events.BUTTON_CLICKED, fn, self)
+	end
+end
+
+function pdax_contacts_tab:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	if not xml then
+		xml = CScriptXmlInit()
+		xml:ParseFile("pdax_contacts.xml")
+	end
+
+	xml:InitFrame("frame_list", self)
+	xml:InitFrame("frame_main", self)
+
+	self.filter_btn = {}
+	for _, f in ipairs(FILTERS) do
+		self.filter_btn[f] = xml:Init3tButton("btn_filter_" .. f, self)
+		self:Bind(self.filter_btn[f], "pdax_ct_filter_" .. f, function() self:OnFilter(f) end)
+	end
+	text(self, "txt_r", 600, 98, 156, tr("auto"))
+	self.auto_chk = xml:InitCheck("auto_check", self)
+	self.auto_chk:SetCheck(axr_main.config:r_value("pdax_contacts", "refresh", 1, true))
+	self:Bind(self.auto_chk, "pdax_ct_auto", function() self:OnAuto() end)
+
+	self.list = xml:InitScrollView("list", self)
+	self.empty = text(self, "txt_c", 30, 150, 256, tr("empty"), CLR.dim)
+
+	-- Head of the selected contact
+	self.icon = portrait(self, MAIN_X + 9, 138, 82)
+	self.contact_info[1] = { icon_field = self.icon }
+	local x = MAIN_X + 82
+	self.name = text(self, "txt_big", x, 137, 400, "", CLR.white)
+	self.line1 = text(self, "txt_l", x, 159, 400)
+	self.line2 = text(self, "txt_l", x, 178, 400, "", CLR.dim)
+	local function head_button(dx, w, name, fn)
+		local b = place(xml:Init3tButton("btn", self), x + dx, 201, w, 24)
+		self:Bind(b, name, fn)
+		return b
+	end
+	self.btn_map = head_button(0, 120, "pdax_ct_map", function() self:OnMap() end)
+	self.btn_map:TextControl():SetText(game.translate_string("st_pmap_show_map"))
+	self.btn_pin = head_button(126, 80, "pdax_ct_pin", function() self:OnPin() end)
+	self.btn_remove = head_button(212, 76, "pdax_ct_remove", function() self:OnRemove() end)
+	self.btn_remove:TextControl():SetText(tr("remove"))
+	hline(self, MAIN_X, 244, MAIN_R - MAIN_X)
+	self.caption = text(self, "txt_l", MAIN_X + 12, 254, 380, "", CLR.dim)
+	self.btn_close = place(xml:Init3tButton("btn", self), MAIN_R - 78, 251, 70, 24)
+	self.btn_close:TextControl():SetText(tr("close"))
+	self:Bind(self.btn_close, "pdax_ct_close", function() self:OnCloseTalk() end)
+	hline(self, MAIN_X, 281, MAIN_R - MAIN_X)
+
+	self.tasks = xml:InitScrollView("tasks", self)
+	self.no_tasks = text(self, "txt_c", MAIN_X, 310, MAIN_R - MAIN_X, tr("no_tasks"), CLR.dim)
+
+	self.talk_list = xml:InitScrollView("talk", self)
+	self.reply_line = hline(self, MAIN_X, 600, MAIN_R - MAIN_X)
+	self.replies = {}
+	for i = 1, MAX_REPLIES do
+		self.replies[i] = xml:Init3tButton("reply", self)
+		self:Bind(self.replies[i], "pdax_ct_reply_" .. i, function() self:OnReply(i) end)
+	end
+
+	self.hint = ""
+	self.hint_wnd = utils_ui.UIHint(self)
+end
+
+-- The tab is shown
+function pdax_contacts_tab:Reset()
+	local now = time_global()
+	local request = pdax_contacts.take_request()
+	if not request and self.opened_at and now - self.opened_at < REOPEN_GUARD then
+		return
+	end
+	self.opened_at = now
+	self.pending = nil
+	self.talk = nil
+	pdax_contacts.drop_dead()
+	if request then
+		self.filter = "all"
+		self.entry = nil
+		for _, e in ipairs(pdax_contacts.build_list()) do
+			for _, task in ipairs(e.tasks) do
+				if task.id == request.task_id then
+					self.selected = e.id
+					self.entry = e
+				end
+			end
+		end
+		self:StartTalk(request.task_id, request.mode)
+	end
+	self:Draw()
+end
+
+-- Everything from the current state of the game
+function pdax_contacts_tab:Draw()
+	self:DrawList()
+	self:DrawContact()
+	self:DrawBody()
+end
+
+function pdax_contacts_tab:DrawList()
+	local all = pdax_contacts.build_list()
+	local with_tasks = 0
+	self.entries = {}
+	self.entry = nil
+	for _, e in ipairs(all) do
+		with_tasks = with_tasks + (#e.tasks > 0 and 1 or 0)
+		if pdax_contacts.matches(e, self.filter) then
+			self.entries[#self.entries + 1] = e
+		end
+		if e.id == self.selected then
+			self.entry = e
+		end
+	end
+	if not self.entry and not self.talk then
+		self.entry = self.entries[1]
+		self.selected = self.entry and self.entry.id
+	elseif not self.entry then
+		self.entry = self.talk.giver	-- the last task of an unknown giver is gone while the conversation is open
+	end
+
+	for _, f in ipairs(FILTERS) do
+		local caption = tr(f)
+		if f == "tasks" and with_tasks > 0 then
+			caption = caption .. " " .. with_tasks
+		end
+		self.filter_btn[f]:TextControl():SetText(caption)
+		self.filter_btn[f]:Enable(f ~= self.filter)	-- the picked filter: its "disabled" colour is the bright one
+	end
+
+	-- Rows are Lua objects added without auto delete: Clear() only detaches them, Lua frees them
+	local scroll = self.list:GetCurrentScrollPos()
+	self.list:Clear()
+	self.rows = {}
+	for i = #self.contact_info, 2, -1 do
+		self.contact_info[i] = nil
+	end
+	for i, e in ipairs(self.entries) do
+		local row = pdax_contact_row(e, e.id == self.selected)
+		self.rows[i] = row
+		self.contact_info[i + 1] = { icon_field = row.icon }
+		self:Bind(row.btn, "pdax_ct_row_" .. i, function() self:OnSelect(i) end)
+		self.list:AddWindow(row, false)
+	end
+	self.list:SetScrollPos(math.min(scroll, self.list:GetMaxScrollPos()))
+	self.empty:Show(#self.entries == 0)
+	log("contacts: %s of %s shown, filter %s", #self.entries, #all, self.filter)
+end
+
+function pdax_contacts_tab:DrawContact()
+	local e = self.entry
+	local person = e ~= nil and e.id ~= 0
+	self.icon:Show(e ~= nil)
+	self.name:SetText(e and e.name or "")
+	self.btn_map:Show(person and pdax_contacts.is_place_live(e) and e.alive)
+	self.btn_pin:Show(person and e.alive)
+	self.btn_remove:Show(person and pdax_contacts.is_known(e.id))
+	self.hint = ""
+	if e then
+		set_portrait(self.icon, e.icon)
+	end
+	if not person then
+		self.line1:SetText("")
+		self.line2:SetText("")
+		return
+	end
+
+	local function labeled(id, value)
+		return game.translate_string(id) .. ": " .. value
+	end
+	local who = join(community(e), e.role and tr("role_" .. e.role) or "", ", ")
+	self.line1:SetText(table.concat({ who,
+		labeled("ui_st_rank", game.translate_string("st_rank_" .. e.rank)),
+		labeled("ui_st_reputation", game.translate_string(utils_obj.get_reputation_name(e.reputation) or "")) }, "    "))
+
+	local where = place_text(e)
+	local se_obj = alife_object(e.id)
+	if e.alive and pdax_contacts.is_place_live(e) and se_obj and e.level == level.name() then
+		where = where .. ", " .. string.format(game.translate_string("st_pmap_distance"), math.floor(se_obj.position:distance_to(db.actor:position())))
+	end
+	local hours = e.alive and pdax_contacts.restock_hours(e.id)
+	if hours then
+		where = where .. "    " .. (hours > 0 and strformat(tr("restock"), hours) or tr("restock_now"))
+	end
+	self.line2:SetText(where)
+	self.btn_pin:TextControl():SetText(tr(pdax_contacts.is_pinned(e.id) and "unpin" or "pin"))
+	self.hint = self:StatsHint(e, se_obj)
+end
+
+-- The tooltip of the game's own tab: what this stalker has done
+function pdax_contacts_tab:StatsHint(e, se_obj)
+	local data = se_obj and alife_storage_manager.get_se_obj_state(se_obj)
+	if not data then
+		return ""
+	end
+	local lines = { "%c[255,255,160,255]" .. e.name .. "%c[default]" }
+	for _, s in ipairs({ { "stalkers_killed", "killed_stalkers" }, { "mutants_killed", "killed_monsters" }, { "artes_found", "artefacts_found" },
+		{ "wounded_helped", "wounded_helped" }, { "corpse_looted", "corpse_looted" }, { "items_sold", "items_sold" } }) do
+		lines[#lines + 1] = "%c[255,160,160,160]" .. game.translate_string("st_mm_pda_" .. s[1]) .. ":%c[default] " .. tostring(data[s[2]] or 0)
+	end
+	return table.concat(lines, "\\n")
+end
+
+-- Tasks of the contact, or the conversation
+function pdax_contacts_tab:DrawBody()
+	local talk = self.talk
+	self.tasks:Clear()
+	self.task_rows = {}
+	self.talk_list:Clear()
+	self.talk_rows = {}
+	self.tasks:Show(talk == nil)
+	self.talk_list:Show(talk ~= nil)
+	self.btn_close:Show(talk ~= nil)
+	self.reply_line:Show(talk ~= nil)
+	for i = 1, MAX_REPLIES do
+		self.replies[i]:Show(false)
+	end
+
+	if talk then
+		self.no_tasks:Show(false)
+		self.caption:SetText(strformat(tr("caption_talk"), talk.title))
+		local count = math.min(#talk.replies, MAX_REPLIES)
+		local y = BODY_B - count * REPLY_H
+		place(self.reply_line, MAIN_X, y - 6)
+		for i = 1, count do
+			place(self.replies[i], MAIN_X + 8, y + (i - 1) * REPLY_H)
+			self.replies[i]:TextControl():SetText(i .. ".  " .. talk.replies[i].text)
+			self.replies[i]:Show(true)
+		end
+		self.talk_list:SetWndSize(vector2():set(492, y - 8 - BODY_Y))
+		for i, entry in ipairs(talk.log) do
+			self.talk_rows[i] = pdax_talk_row(entry.me and tr("you") or talk.giver.name, entry)
+			self.talk_list:AddWindow(self.talk_rows[i], false)
+		end
+		self.talk_list:ScrollToEnd()
+		return
+	end
+
+	local e = self.entry
+	self.caption:SetText(e and tr("caption_tasks") or "")
+	self.no_tasks:Show(e ~= nil and #e.tasks == 0)
+	local locked = self.processing ~= nil
+	for i, task in ipairs(e and e.tasks or {}) do
+		local row = pdax_task_row(task, locked)
+		self.task_rows[i] = row
+		if row.btn_finish then
+			self:Bind(row.btn_finish, "pdax_ct_finish_" .. i, function() self:OnTalk(i, "finish") end)
+		end
+		if row.btn_cancel then
+			self:Bind(row.btn_cancel, "pdax_ct_cancel_" .. i, function() self:OnTalk(i, "cancel") end)
+		end
+		if row.btn_target then
+			self:Bind(row.btn_target, "pdax_ct_target_" .. i, function() self:OnTarget(i) end)
+		end
+		self.tasks:AddWindow(row, false)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							BUTTONS
+------------------------------------------------------------------------------------------------------------------
+-- Rebuilding rows here would destroy the button whose callback is running, so every click only sets the state and
+-- leaves the drawing to the next Update.
+function pdax_contacts_tab:OnFilter(f)
+	self.filter = f
+	self.pending = true
+end
+
+function pdax_contacts_tab:OnAuto()
+	axr_main.config:w_value("pdax_contacts", "refresh", self.auto_chk:GetCheck())
+	axr_main.config:save()
+end
+
+function pdax_contacts_tab:OnSelect(i)
+	local e = self.entries[i]
+	if e then
+		self.selected = e.id
+		self.talk = nil
+		self.pending = true
+	end
+end
+
+function pdax_contacts_tab:OnPin()
+	if self.entry then
+		pdax_contacts.toggle_pin(self.entry.id)
+		self.pending = true
+	end
+end
+
+function pdax_contacts_tab:OnRemove()
+	if self.entry then
+		pdax_contacts.remove(self.entry.id)
+		self.talk = nil
+		self.pending = true
+	end
+end
+
+-- One marker at a time, on the person shown last. It is not stored in the save.
+local marked_id = nil
+local function show_person(e)
+	if marked_id and level.map_has_object_spot(marked_id, MARKER) ~= 0 then
+		level.map_remove_object_spot(marked_id, MARKER)
+	end
+	marked_id = nil
+	if level.map_has_object_spot(e.id, MARKER) == 0 then
+		level.map_add_object_spot(e.id, MARKER, e.name)
+		marked_id = e.id
+	end
+	ui_pda_map_tasks.show_on_map(e.id)
+end
+
+function pdax_contacts_tab:OnMap()
+	if self.entry then
+		show_person(self.entry)
+	end
+end
+
+function pdax_contacts_tab:OnTarget(i)
+	local task = self.entry and self.entry.tasks[i]
+	if task and task.spot_id then
+		ui_pda_map_tasks.show_on_map(task.spot_id)
+	end
+end
+
+function pdax_contacts_tab:OnTalk(i, mode)
+	local task = self.entry and self.entry.tasks[i]
+	if task and not self.processing then
+		self:StartTalk(task.id, mode)
+		self.pending = true
+	end
+end
+
+function pdax_contacts_tab:StartTalk(task_id, mode)
+	if self.processing then
+		return
+	end
+	self.talk = pdax_dialog.start(task_id, mode, self.entry)
+	self:AfterTalkStep()
+end
+
+-- Title of the conversation, and the lock while the engine processes the task
+function pdax_contacts_tab:AfterTalkStep()
+	local talk = self.talk
+	if not talk then
+		return
+	end
+	local task = pdax_tasks.get_task(talk.task_id)
+	if task then
+		talk.title = pdax_dialog.cancel_title(task)
+	end
+	talk.title = talk.title or ""
+	if talk.processing then
+		self.processing = { id = talk.processing, started = time_global() }
+		talk.processing = nil
+	end
+end
+
+function pdax_contacts_tab:OnReply(i)
+	local talk = self.talk
+	if not talk then
+		return
+	end
+	pdax_dialog.choose(talk, i)
+	self:AfterTalkStep()
+	if talk.closed then
+		self.talk = nil
+		if talk.show_map then
+			show_person(talk.giver)
+		end
+	end
+	self.pending = true
+end
+
+function pdax_contacts_tab:OnCloseTalk()
+	self.talk = nil
+	self.pending = true
+end
+
+-- Timers and one cursor check; windows are rebuilt only after a click, a processed task or the list interval.
+function pdax_contacts_tab:Update()
+	CUIScriptWnd.Update(self)
+	local now = time_global()
+
+	local busy = self.processing
+	if busy and now >= self.poll_at then
+		self.poll_at = now + POLL_INTERVAL
+		local gone = not pdax_tasks.get_task(busy.id)
+		if gone or now - busy.started > TASK_TIMEOUT then
+			if not gone then
+				pdax_tasks.forget(busy.id)
+				printf("! %s task %s is still in progress %s ms after the conversation", TAG, busy.id, now - busy.started)
+			end
+			self.processing = nil
+			self.pending = true
+		end
+	end
+
+	if self.pending then
+		self.pending = nil
+		self.auto_at = now + AUTO_INTERVAL
+		self:Draw()
+	elseif now >= self.auto_at then
+		self.auto_at = now + AUTO_INTERVAL
+		if self.auto_chk:GetCheck() then
+			self:DrawList()
+			self:DrawContact()
+			if not self.talk then
+				self:DrawBody()
+			end
+		end
+	end
+
+	if self.hint ~= "" then
+		self.icon:GetAbsoluteRect(self.rect)
+		if utils_data.pos_in_rect(GetCursorPosition(), self.rect) then
+			self.hint_wnd:Update(self.hint)
+			return
+		end
+	end
+	self.hint_wnd:Update()
+end
+
+local SINGLETON = nil
+local function get_ui()
+	SINGLETON = SINGLETON or pdax_contacts_tab()
+	SINGLETON:Reset()
+	return SINGLETON
+end
+
+function on_game_start()
+	if not (ui_pda_contacts_tab and ui_pda_contacts_tab.get_ui) then
+		printf("! %s the game's contacts tab was not found, nothing replaced", TAG)
+		return
+	end
+	-- the game's own get_ui is deliberately not called: this window replaces it
+	ui_pda_contacts_tab.get_ui = get_ui
+end

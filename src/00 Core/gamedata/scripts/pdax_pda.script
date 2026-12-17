@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.6 by Expand: small changes to the PDA itself
+-- PDA Expanded 2.2.0 by Expand: small changes to the PDA itself
 -- 1. MCM pdax/hpio/lower_pda_key: lowers a raised 3D PDA. The game's own reload key does it without us; this key is for
 -- setups where a mod (AmmoCheck One Key) owns R and the game's reload action sits on another key.
 -- 2. Relations tab: the button that switches between words and numbers has no caption.

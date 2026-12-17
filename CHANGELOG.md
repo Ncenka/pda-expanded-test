@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0
+
+Not tested in game.
+
+- New Contacts tab (part of Better Tasklist): givers of your tasks, people you talked to and people nearby, with role, place, reputation, restock time, "Show on map", pin and remove. Ordinary stalkers are forgotten after 7 days unless pinned.
+- Tasks are turned in and cancelled in a conversation on that tab, with the lines of the talk in person. The tasklist buttons open it. Warfare keeps the direct buttons, because its own tab replaces Contacts.
+- Storyline tasks, and item tasks while "turn in item tasks" is off in MCM: the NPC asks you to come in person. The lines depend on the NPC's and the player's faction.
+- Every ready task has a "Turn in" button in the tasklist now.
+
 ## 2.1.6
 
 Not tested in game.

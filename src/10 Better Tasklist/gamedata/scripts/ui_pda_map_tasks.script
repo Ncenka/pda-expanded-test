@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.1.6 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.2.0 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -20,26 +20,11 @@ local tab_id = "eptTasks"
 -- Selected sub tab: "tasks" or "map". Kept while the game runs, the map tab opens by default.
 local subtab = "map"
 
--- Debug output to console / log (MCM "Verbose log", off by default), errors are always printed.
--- rawget: never auto-load MCM from here, loading it too early during startup crashes the game.
-local function debug_enabled()
-	local mcm = rawget(_G, "ui_mcm")
-	if not mcm then
-		return false
-	end
-	local ok, v = pcall(mcm.get, "pdax/pda_map_tasks/debug_log")
-	return ok and v == true
-end
-
-local function log(fmt, ...)
-	if debug_enabled() then
-		printf("[Better Tasklist] " .. fmt, ...)
-	end
-end
-
-local function log_error(fmt, ...)
-	printf("![Better Tasklist] " .. fmt, ...)
-end
+-- Tasks, rules, turning in and cancelling: pdax_tasks.script
+local log, log_error = pdax_tasks.log_debug, pdax_tasks.log_error
+local collect_tasks, is_task_ready = pdax_tasks.collect_tasks, pdax_tasks.is_task_ready
+local can_turn_in, can_cancel = pdax_tasks.can_turn_in, pdax_tasks.can_cancel
+local get_level_id, get_giver_info = pdax_tasks.get_level_id, pdax_tasks.get_giver_info
 
 local xml = CScriptXmlInit()
 xml:ParseFile("pda_map_tasks.xml")
@@ -65,63 +50,6 @@ local column_gap = 5
 
 local tr = game.translate_string
 
--- Tasks that must not be turned in remotely (from Fair Autocomplete Tasks Enhanced)
-local turn_in_blacklist = {
-	["task_fanat_training_1"] = true,
-	["task_fanat_training_2"] = true,
-	["task_fanat_training_3"] = true,
-	["devushka_1_give"] = true,
-	["devushka_3_give"] = true,
-	["devushka_4_give"] = true,
-	["devushka_5_give"] = true,
-	["devushka_help_1_give"] = true,
-	["devushka_help_2_give"] = true,
-	["hide_from_surge"] = true,
-	["hide_from_psi_storm"] = true,
-	["yan_stalker_sakharov_psi_helmet_upgrade"] = true,
-	["turn_off_brain_machine"] = true,
-	["turn_off_brain_scorcher"] = true,
-	["barrier_defense_monolith"] = true,
-	["barrier_defense_zombie"] = true,
-	["mar_base_owl_stalker_trader_task_1"] = true,
-	["mar_base_owl_stalker_trader_task_2"] = true,
-	-- the giver's dialog takes the item
-	["agr_u_bandit_boss_task_1"] = true,
-	["drx_sl_merc_pri_grifon_mlr_task_2"] = true,
-	["sim_default_csky_trader_task_1"] = true,
-}
-
--- Task types that must be turned in personally:
--- spy / hostage escort need squad cleanup when completed outside of dialog,
--- New Tasks "Urgent Orders" reaches stage_complete as soon as the ecologists squad spawns,
--- so turning it in remotely would skip the whole escort.
-local turn_in_excluded_functors = {
-	["spy_task_target_functor"] = true,
-	["simulation_task_target"] = true,
-	["urgent_orders_target_functor"] = true,
-}
-
-local defaults = {
-	compensation_percent = 40,
-	turn_in_item_tasks = false,
-}
-
-local function get_config(key)
-	if ui_mcm then
-		local v = ui_mcm.get("pdax/pda_map_tasks/" .. key)
-		if v ~= nil then
-			return v
-		end
-	end
-	return defaults[key]
-end
-
--- task id -> true for tasks turned in from this tab, until task_callback fires
-local turned_in_remotely = {}
-
--- task id -> true for tasks cancelled from this tab, until task_callback fires
-local cancelled_remotely = {}
-
 -- Second click on "Abandon" within this time (ms) confirms the cancel
 local cancel_confirm_time = 3000
 
@@ -135,330 +63,8 @@ local spinner_interval = 120
 local spinner_frames = { "-", "\\", "|", "/" }
 
 ------------------------------------------------------------------------------------------------------------------
---							REWARD COMPENSATION
-------------------------------------------------------------------------------------------------------------------
--- CGeneralTask:give_reward() pays the reward_money / reward_item fields of the task section
--- through get_speaker(). With no NPC used since the game was loaded it returns nil and the
--- reward is silently lost. For tasks turned in from the PDA it is then compensated with money:
--- compensation_percent of (money + base cost of items).
--- on_complete rewards (reward_random_money, reward_item, ...) don't depend on the speaker.
-local function get_lost_reward_value(id)
-	local task_ini = task_manager.task_ini
-	local money, items_cost = 0, 0
-
-	local money_cond = task_ini:r_string_to_condlist(id, "reward_money")
-	local money_str = money_cond and xr_logic.pick_section_from_condlist(db.actor, db.actor, money_cond)
-	money = tonumber(money_str) or 0
-
-	local item_cond = task_ini:r_string_to_condlist(id, "reward_item")
-	local items_str = item_cond and xr_logic.pick_section_from_condlist(db.actor, db.actor, item_cond)
-	if items_str and items_str ~= "" then
-		for _, sec in ipairs(parse_names(items_str)) do
-			if ini_sys:section_exist(sec) then
-				items_cost = items_cost + (ini_sys:r_float_ex(sec, "cost") or 0)
-			else
-				log_error("get_lost_reward_value: task %s reward item [%s] does not exist", id, sec)
-			end
-		end
-	end
-
-	return money, items_cost
-end
-
--- Item rewards of on_complete for tasks turned in from the PDA: items are not given,
--- compensation_percent of their base cost is paid instead (exact item, no eco multiplier).
--- Item reward effects are swapped for these on a copy of on_complete for the callback only.
-local item_reward_replacements = {
-	["reward_item"] = "pmap_compensate_item",
-	["reward_random_item"] = "pmap_compensate_random_item",
-}
-
-local function get_item_value(section_d)
-	local section, uses = utils_item.get_defined_uses(section_d)
-	if not (section and section ~= "" and ini_sys:section_exist(section)) then
-		log_error("compensation: reward item [%s] does not exist", section_d)
-		return 0
-	end
-	local cost = ini_sys:r_float_ex(section, "cost") or 0
-	if uses then
-		local max_uses = ini_sys:r_float_ex(section, "max_uses") or uses
-		if max_uses > 0 then
-			cost = cost * uses / max_uses
-		end
-	end
-	return cost
-end
-
-local function pay_item_compensation(section_d)
-	local value = get_item_value(section_d)
-	local percent = get_config("compensation_percent")
-	local amount = math.floor(value * percent / 100)
-	log("compensation: item %s | cost=%s | %s percent -> %s", section_d, value, percent, amount)
-	if amount > 0 then
-		dialogs.relocate_money(db.actor, amount, "in")
-	end
-end
-
-local function register_compensation_effects()
-	xr_effects.pmap_compensate_item = function(actor, npc, p)
-		if p and p[1] then
-			pay_item_compensation(p[1])
-		end
-	end
-	xr_effects.pmap_compensate_random_item = function(actor, npc, p)
-		if p and #p > 0 then
-			pay_item_compensation(p[math.random(#p)])
-		end
-	end
-end
-
--- Condlist: { {section, infop_checks, effects}, ... }, effect: {name, type, params}, type 3/4 = xr_effects call
-local function replace_item_rewards(condlist)
-	local replaced = 0
-	local new_condlist = {}
-	for i, cond in ipairs(condlist) do
-		local new_cond = {}
-		for k, v in pairs(cond) do
-			new_cond[k] = v
-		end
-		if cond[3] then
-			local new_effects = {}
-			for j, effect in ipairs(cond[3]) do
-				local repl = (effect[2] == 3 or effect[2] == 4) and item_reward_replacements[effect[1]]
-				if repl then
-					new_effects[j] = { repl, effect[2], effect[3] }
-					replaced = replaced + 1
-				else
-					new_effects[j] = effect
-				end
-			end
-			new_cond[3] = new_effects
-		end
-		new_condlist[i] = new_cond
-	end
-	return new_condlist, replaced
-end
-
-local function compensate_lost_reward(id)
-	local money, items_cost = get_lost_reward_value(id)
-	local percent = get_config("compensation_percent")
-	local amount = math.floor((money + items_cost) * percent / 100)
-	log("compensation: task %s | reward_money=%s reward_item cost=%s | %s percent -> %s", id, money, items_cost, percent, amount)
-	if amount > 0 then
-		dialogs.relocate_money(db.actor, amount, "in")
-	end
-end
-
-------------------------------------------------------------------------------------------------------------------
 --							DATA
 ------------------------------------------------------------------------------------------------------------------
-local function collect_tasks()
-	local list = {}
-	local tm = task_manager.get_task_manager()
-	if not (tm and tm.task_info and db.actor) then
-		log_error("collect_tasks: task manager or actor not ready (tm=%s, task_info=%s, actor=%s)", tm ~= nil, tm and tm.task_info ~= nil, db.actor ~= nil)
-		return list
-	end
-
-	for id, tsk in pairs(tm.task_info) do
-		local t = db.actor:get_task(id, true)
-		log("collect_tasks: %s | status=%s | in progress=%s", id, tsk.status, t ~= nil)
-		if t then
-			list[#list + 1] = {
-				id = id,
-				obj = tsk,
-				game_task = t,
-				active = db.actor:is_active_task(t) and true or false,
-				storyline = tsk.storyline and true or false,
-			}
-		end
-	end
-
-	-- Active first, then storyline, then newest
-	table.sort(list, function(a, b)
-		if a.active ~= b.active then
-			return a.active
-		end
-		if a.storyline ~= b.storyline then
-			return a.storyline
-		end
-		local ta, tb = a.obj.inited_time, b.obj.inited_time
-		if ta and tb then
-			local diff = ta:diffSec(tb)
-			if diff ~= 0 then
-				return diff > 0
-			end
-		end
-		return a.id < b.id
-	end)
-
-	return list
-end
-
--- Same check as the "I finished the task" dialog (axr_task_manager.get_first_finished_task):
--- the task is at its stage_complete stage, default 254
--- Same rules as the vanilla "I want to cancel the task" dialog (axr_task_manager ongoing_tasks),
--- without the "only at the task giver" restriction: can_cancel is not false and the task has not
--- reached its stage_complete (default 255). Storyline tasks are never cancelled from the PDA.
--- Task conditions are done and it waits to be turned in: same check as the vanilla
--- "I finished the task" dialog (stage == stage_complete, default 254). Spy tasks complete
--- one stage earlier (as in Fair Autocomplete). Remote turn in restrictions don't apply here.
-local function is_task_ready(task)
-	local obj = task.obj
-	if obj.status == "completed" or obj.status == "fail" then
-		return false
-	end
-	local task_ini = task_manager.task_ini
-	local stage_complete = task_ini:r_float_ex(task.id, "stage_complete") or 254
-	if task_ini:r_string_ex(task.id, "target_functor") == "spy_task_target_functor" then
-		stage_complete = stage_complete - 1
-	end
-	return obj.stage ~= nil and obj.stage == stage_complete
-end
-
-local function can_cancel(task)
-	local id = task.id
-	local obj = task.obj
-
-	if task.storyline then
-		return false, "storyline"
-	end
-	if obj.status == "completed" or obj.status == "fail" then
-		return false, "status_" .. tostring(obj.status)
-	end
-
-	local task_ini = task_manager.task_ini
-	if task_ini:r_bool_ex(id, "can_cancel", true) == false then
-		return false, "can_cancel=false"
-	end
-
-	local stage_complete = task_ini:r_float_ex(id, "stage_complete") or 255
-	if not (obj.stage and obj.stage < stage_complete) then
-		return false, string.format("stage %s >= %s", tostring(obj.stage), stage_complete)
-	end
-
-	return true, "ok"
-end
-
--- on_complete effects that take items from the actor's inventory: fetch tasks, courier (delivery),
--- measurements (the measuring device), quest items, New Tasks artefacts / stash items, storyline items.
--- Turning such tasks in from the PDA is optional (MCM, off by default).
-local item_taking_effects = {
-	["fetch_reward_and_remove"] = true,
-	["remove_item"] = true,
-	["remove_fetch_item"] = true,
-	["remove_quest_item"] = true,
-	["remove_delivery_item"] = true,
-	["remove_artefact_item"] = true,
-	["multifetch_remove"] = true,
-	["reward_item_cost_mult_and_remove"] = true,
-	["intercept_artifact_completed"] = true,
-	["nta_stash_task_completed"] = true,
-	["recover_mutant_data_unset"] = true,
-	["ht_alife_release_object"] = true,
-}
-
--- The same for =script(module:function:...) effects
-local item_taking_script_effects = {
-	["tasks_recover_item_on_corpse"] = "cleanup_recover_item_on_corpse",
-	["tasks_chimera_scan"] = "task_cleanup",
-}
-
-local function is_item_taking_effect(name)
-	return item_taking_effects[name]
-		-- variants from other mods: remove_*item*, *_take_* (lttz_ll_take_x8_documents, ...)
-		or (name:find("^remove_") and name:find("item"))
-		or name:find("_take_")
-end
-
--- Condlist: { {section, infop_checks, effects}, ... }, effect: {name, type, params}, type 3/4 = xr_effects call
-local function task_takes_items(obj)
-	for _, cond in ipairs(obj.on_complete or {}) do
-		for _, effect in ipairs(cond[3] or {}) do
-			if (effect[2] == 3 or effect[2] == 4) and type(effect[1]) == "string" then
-				local name, params = effect[1], effect[3]
-				if is_item_taking_effect(name) then
-					return true, name
-				end
-				if name == "script" and params and params[2] and item_taking_script_effects[params[1]] == params[2] then
-					return true, params[1]
-				end
-			end
-		end
-	end
-	return false
-end
-
-local function can_turn_in(task)
-	local id = task.id
-	local obj = task.obj
-
-	if task.storyline then
-		return false, "storyline"
-	end
-	if turn_in_blacklist[id] then
-		return false, "blacklisted"
-	end
-	if obj.status == "completed" or obj.status == "fail" then
-		return false, "status_" .. tostring(obj.status)
-	end
-
-	local task_ini = task_manager.task_ini
-	local functor = task_ini:r_string_ex(id, "target_functor")
-	if functor and turn_in_excluded_functors[functor] then
-		return false, "excluded_functor_" .. functor
-	end
-
-	if not get_config("turn_in_item_tasks") then
-		local takes, effect = task_takes_items(obj)
-		if takes then
-			return false, "takes_items_" .. effect
-		end
-	end
-
-	local stage_complete = task_ini:r_float_ex(id, "stage_complete") or 254
-	if obj.stage ~= stage_complete then
-		return false, string.format("stage %s ~= %s", tostring(obj.stage), stage_complete)
-	end
-
-	-- Task fails on its own when the giver dies
-	local se_giver = obj.task_giver_id and alife_object(obj.task_giver_id)
-	if obj.task_giver_id and not se_giver then
-		return false, "giver_not_found"
-	end
-	if se_giver and se_giver.alive and not se_giver:alive() then
-		return false, "giver_dead"
-	end
-
-	return true, "ok"
-end
-
-local function get_level_id(se_obj)
-	return game_graph():vertex(se_obj.m_game_vertex_id):level_id()
-end
-
-local function get_giver_info(giver_id)
-	local se_obj = giver_id and alife_object(giver_id)
-	-- Traders (Sidorovich, etc.) are not stalkers, but have the same character info
-	if not (se_obj and (IsStalker(nil, se_obj:clsid()) or IsTrader(nil, se_obj:clsid()))) then
-		log("get_giver_info: giver %s has no stalker/trader server object (se_obj=%s)", giver_id, se_obj and se_obj:name())
-		return nil
-	end
-
-	local npc = level.object_by_id(giver_id)
-	local name = npc and npc:character_name() or se_obj:character_name()
-	local comm = npc and npc:character_community() or se_obj:community()
-	local icon = npc and npc:character_icon() or se_obj:character_icon()
-	icon = (icon and icon ~= "") and icon or "ui\\ui_noise"
-
-	local str = name .. "\\n" .. tr("ui_st_community") .. ": " .. tr(comm)
-	-- Trader server objects have no alive()
-	if se_obj.alive and not se_obj:alive() then
-		str = str .. "\\n%c[255,200,60,60]" .. tr("st_pmap_giver_dead")
-	end
-	return str, icon
-end
-
 local function get_target_info(target_id)
 	local se_obj = target_id and alife_object(target_id)
 	if not se_obj then
@@ -487,7 +93,7 @@ local function call_method(obj, name)
 	return ok and v or nil
 end
 
-local function get_task_spot(task)
+function get_task_spot(task)
 	local t = task.game_task
 	local target_id = call_method(t, "get_map_object_id") or task.obj.current_target
 	local spot = call_method(t, "get_map_location") or task.obj.spot
@@ -508,7 +114,7 @@ end
 -- map_pan_to is the same call as the vanilla focus on a task (double click in the task list,
 -- CUITaskWnd::TaskSetTargetMap): switches to the level map and moves it to the world x / z.
 
-local function pan_map_to(target_id)
+function pan_map_to(target_id)
 	local se_obj = target_id and alife_object(target_id)
 	if not se_obj then
 		log("pan_map: target %s has no server object, map opened without focus", target_id)
@@ -564,11 +170,12 @@ local function show_subtab(new_subtab, on_done)
 	end)
 end
 
-local function format_elapsed(inited_time)
-	if not inited_time then
-		return ""
-	end
-	local sec = game.get_game_time():diffSec(inited_time)
+-- Opens the map centred on an object; used by the Contacts tab too
+function show_on_map(target_id)
+	show_subtab("map", target_id and function() pan_map_to(target_id) end)
+end
+
+function format_seconds(sec)
 	local minutes = math.floor(sec / 60)
 	local hours = math.floor(minutes / 60)
 	local days = math.floor(hours / 24)
@@ -576,6 +183,10 @@ local function format_elapsed(inited_time)
 		return string.format(tr("st_pmap_time_dh"), days, hours % 24)
 	end
 	return string.format(tr("st_pmap_time_hm"), hours, minutes % 60)
+end
+
+function format_elapsed(inited_time)
+	return inited_time and format_seconds(game.get_game_time():diffSec(inited_time)) or ""
 end
 
 ------------------------------------------------------------------------------------------------------------------
@@ -932,8 +543,7 @@ function pda_map_tasks_wnd:Refresh()
 				log("Refresh: task %s processed in %s ms", id, now - started)
 			elseif now - started > turn_in_timeout then
 				busy[id] = nil
-				turned_in_remotely[id] = nil
-				cancelled_remotely[id] = nil
+				pdax_tasks.forget(id)
 				log_error("Refresh: task %s is still in progress %s ms after the click, buttons unlocked", id, now - started)
 			end
 		end
@@ -1084,7 +694,7 @@ function pda_map_tasks_wnd:OnShowMap(i)
 	log("OnShowMap: row %s | task %s | target=%s", i, id, target_id)
 
 	-- Pan after the map has been shown
-	show_subtab("map", target_id and function() pan_map_to(target_id) end)
+	show_on_map(target_id)
 end
 
 -- A task is being turned in / abandoned, or the cooldown after it is running
@@ -1092,35 +702,21 @@ function pda_map_tasks_wnd:IsLocked()
 	return (next(self.turning_in) ~= nil) or (next(self.cancelling) ~= nil) or (time_global() < self.cooldown_until)
 end
 
+-- Finishing and cancelling are a conversation with the task giver in the Contacts tab. Warfare shows its own tab there, so
+-- in that mode the buttons act at once.
 function pda_map_tasks_wnd:OnTurnIn(i)
 	local id = self.row_tasks[i]
 	if not id or self:IsLocked() then
 		return
 	end
-
-	local tm = task_manager.get_task_manager()
-	local obj = tm and tm.task_info[id]
-	local t = obj and db.actor:get_task(id, true)
-	if not t then
-		log_error("OnTurnIn: task %s is not in progress anymore", id)
-		self.refresh_pending = true
+	if pdax_contacts.available() then
+		pdax_contacts.open_task(id, "finish")
 		return
 	end
 
-	-- Re-check, the task could have changed since the list was built
-	local ok, reason = can_turn_in({ id = id, obj = obj, storyline = obj.storyline and true or false })
-	log("OnTurnIn: row %s | task %s | can turn in=%s (%s)", i, id, ok, reason)
-	if not ok then
-		self.refresh_pending = true
-		return
+	if pdax_tasks.turn_in(id) then
+		self.turning_in[id] = time_global()
 	end
-
-	-- Engine picks up forced_status on its next task check and calls task_manager.task_callback,
-	-- which runs on_complete (rewards, goodwill, removing fetched items)
-	tm:set_task_completed(id)
-	self.turning_in[id] = time_global()
-	turned_in_remotely[id] = true
-
 	-- Refresh now to show "turning in"; Update refreshes again once the engine has processed the task
 	self.refresh_pending = true
 end
@@ -1130,13 +726,16 @@ function pda_map_tasks_wnd:OnCancel(i)
 	if not id or self:IsLocked() then
 		return
 	end
+	if pdax_contacts.available() then
+		pdax_contacts.open_task(id, "cancel")
+		return
+	end
 
 	-- First click asks for confirmation, the second one within cancel_confirm_time cancels
 	local now = time_global()
 	local confirm = self.cancel_confirm
 	if not (confirm and confirm.id == id and now <= confirm.until_time) then
 		self.cancel_confirm = { id = id, until_time = now + cancel_confirm_time }
-		log("OnCancel: row %s | task %s | waiting for confirmation", i, id)
 		local row = self.rows[i]
 		if row then
 			row.btn_cancel:TextControl():SetText(tr("st_pmap_cancel_confirm"))
@@ -1145,29 +744,9 @@ function pda_map_tasks_wnd:OnCancel(i)
 	end
 	self.cancel_confirm = nil
 
-	local tm = task_manager.get_task_manager()
-	local obj = tm and tm.task_info[id]
-	local t = obj and db.actor:get_task(id, true)
-	if not t then
-		log_error("OnCancel: task %s is not in progress anymore", id)
-		self.refresh_pending = true
-		return
+	if pdax_tasks.cancel(id) then
+		self.cancelling[id] = now
 	end
-
-	-- Re-check, the task could have changed since the list was built
-	local ok, reason = can_cancel({ id = id, obj = obj, storyline = obj.storyline and true or false })
-	log("OnCancel: row %s | task %s | can cancel=%s (%s) | on_cancel=%s", i, id, ok, reason, obj.on_cancel ~= nil)
-	if not ok then
-		self.refresh_pending = true
-		return
-	end
-
-	-- Same call as the vanilla cancel dialog: the engine fails the task with cancelled_by_actor,
-	-- task_manager.task_callback runs on_cancel (or on_fail, see the task_callback wrapper)
-	tm:set_task_cancelled(id)
-	self.cancelling[id] = now
-	cancelled_remotely[id] = true
-
 	self.refresh_pending = true
 end
 
@@ -1426,7 +1005,8 @@ function pda_map_tasks_row:Fill(task)
 	local busy = task.turning_in or task.cancelling
 
 	-- Disabled while another task is processed and during the cooldown after it
-	local show_turn_in = task.can_turn_in and not busy
+	-- In Contacts the giver answers for tasks that can't be turned in remotely too, so every ready task has the button
+	local show_turn_in = (task.can_turn_in or (pdax_contacts.available() and is_task_ready(task))) and not busy
 	self.btn_turn_in:Show(show_turn_in)
 	if show_turn_in then
 		self.btn_turn_in:Enable(not task.locked)
@@ -1687,101 +1267,11 @@ local function create_overrides()
 	end
 	overrides_installed = true
 
-	register_compensation_effects()
-
 	local ok, err = xpcall(hide_taskboard_cancel_list, debug.traceback)
 	if not ok then
 		log_error("taskboard: failed to hide the cancel list\n%s", err)
 	end
 
-	-- Called by name from bind_stalker_ext.actor_on_task_callback, so the wrapper is picked up
-	local original_task_callback = task_manager.task_callback
-	task_manager.task_callback = function(tsk, state)
-		local id = tsk and tsk:get_id()
-		local remote = id and turned_in_remotely[id]
-		-- Must be checked before the original runs: give_reward() needs a speaker to pay
-		local lost = remote and (state == task.completed) and (get_speaker() == nil)
-		if remote then
-			turned_in_remotely[id] = nil
-			log("task_callback: %s | completed=%s | speaker=%s", id, state == task.completed, not lost)
-		end
-
-		-- Cancel from the PDA: for a task cancelled by the actor the original runs only on_cancel.
-		-- Tasks without on_cancel run on_fail instead (goodwill penalty, cleanup), so the cancel
-		-- is not free and task state is not left behind. Swapped for this callback only.
-		local cancel_rtask
-		if id and cancelled_remotely[id] then
-			cancelled_remotely[id] = nil
-			local r = task_manager.get_task_manager().task_info[id]
-			local use_fail = (state == task.fail) and r and r.cancelled_by_actor and (not r.on_cancel) and r.on_fail
-			log("task_callback: %s | cancelled from PDA | has on_cancel=%s -> runs %s", id, r and r.on_cancel ~= nil, use_fail and "on_fail" or "on_cancel")
-			if use_fail then
-				r.on_cancel = r.on_fail
-				cancel_rtask = r
-			end
-		end
-
-		-- Swap item rewards for compensation, only for this callback
-		local rtask, original_on_complete
-		if remote and state == task.completed then
-			rtask = task_manager.get_task_manager().task_info[id]
-			if rtask and rtask.on_complete then
-				local replaced_condlist, replaced = replace_item_rewards(rtask.on_complete)
-				log("task_callback: %s | %s item reward effect(s) replaced with compensation", id, replaced)
-				if replaced > 0 then
-					original_on_complete = rtask.on_complete
-					rtask.on_complete = replaced_condlist
-				end
-			end
-		end
-
-		-- reward_stash picks a box near the actor (treasure_manager.box_in_same_map). When turning in
-		-- from the PDA the actor can be anywhere, so the stash is picked near the task giver instead,
-		-- as if the task was turned in personally. task_giver_id may be the giver's squad.
-		local original_box_in_same_map
-		if remote and state == task.completed then
-			local giver_id = rtask and rtask.task_giver_id
-			local se_giver = giver_id and alife_object(giver_id)
-			if se_giver then
-				original_box_in_same_map = treasure_manager.box_in_same_map
-				treasure_manager.box_in_same_map = function(box_id)
-					return simulation_objects.is_on_the_nearby_level(se_giver, alife_object(box_id))
-				end
-				log("task_callback: %s | reward stash is picked near the giver %s (%s)", id, giver_id, se_giver:name())
-			else
-				log("task_callback: %s | giver %s not found, reward stash is picked near the actor", id, giver_id)
-			end
-		end
-
-		local function run()
-			original_task_callback(tsk, state)
-			if lost then
-				local ok, err = xpcall(function() compensate_lost_reward(id) end, debug.traceback)
-				if not ok then
-					log_error("task_callback: compensation failed for %s\n%s", id, err)
-				end
-			end
-		end
-		local ok, err
-		if remote and state == task.completed then
-			ok, err = pcall(better_tasklist_reward.collect, run)
-		else
-			ok, err = pcall(run)
-		end
-		if original_on_complete then
-			rtask.on_complete = original_on_complete
-		end
-		if original_box_in_same_map then
-			treasure_manager.box_in_same_map = original_box_in_same_map
-		end
-		if cancel_rtask then
-			cancel_rtask.on_cancel = nil
-		end
-		if not ok then
-			error(err, 0)
-		end
-	end
-	log("task_manager.task_callback override installed")
 end
 
 function on_game_start()

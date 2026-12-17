@@ -1,4 +1,4 @@
--- PDA Expanded 2.1.6 by Expand: icon frames
+-- PDA Expanded 2.2.0 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
 -- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and
@@ -349,6 +349,10 @@ local function install()
 	installed = true
 
 	wrap_tab("ui_pda_contacts_tab", "pda_contacts_tab", "Reset", frame_contacts)
+	-- optional: our Contacts tab of Better Tasklist, in place of the game's own
+	if getFS():exist("$game_scripts$", "ui_pdax_contacts.script") then
+		wrap_tab("ui_pdax_contacts", "pdax_contacts_tab", "DrawList", frame_contacts)
+	end
 	wrap_tab("ui_pda_encyclopedia_tab", "pda_encyclopedia_tab", "SelectArticle", frame_article)
 
 	-- optional: only when SoC style PDA is installed (its script exists)
