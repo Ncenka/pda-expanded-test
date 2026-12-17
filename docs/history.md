@@ -4,6 +4,20 @@ The overhaul's own changelog is `CHANGELOG.md`.
 
 ## Test runs of PDA Expanded
 
+### 2.4.0, 2026-12-17, suite `pdaxct`, run 20261217-104411
+
+Rerun of the two FAILs below, after fixing the runner. Installed 2.4.0, profile `Claude Test`, save `claude_test`,
+Anomaly QUARK. `no_contacts` PASS (5 checks), `no_tasklist` PASS (4 checks). Both earlier FAILs were test bugs. The log's
+FATAL blocks and two footstep "File not found" errors repeat on every load, as in run 094509 (not from this mod).
+
+### 2.4.0, 2026-12-17, suite `pdaxct`, run 20261217-094509
+
+Installed `PDA_Expanded_by_Expand_2.4.0`, profile `Claude Test`, save `claude_test`, Anomaly QUARK. 13 PASS, 2 FAIL, 0 UNCLEAR.
+- `no_contacts`: test bug (verified). The Fatal Error part (`expand_fe_task_turn_in`) wraps `OnTurnIn`, so the runner does not find
+  `contacts_available`. The case without Better Contacts stays untested.
+- `no_tasklist`: map tab not reached from Contacts. Likely test bug (inference): the runner opens Contacts with `SetActiveSubdialog`,
+  so the tab control stays on Tasks and `SetActiveTab("eptTasks")` does nothing.
+
 ### 2.2.0, 2026-12-17, suite `pdaxct`, run 20261217-062603
 
 Profile `Claude Test`, save `claude_test`, Quark (`AnomalyDX11AVX.exe`), installed ZIP (`PDA_Expanded_by_Expand_2.2.0`, Better Tasklist files
