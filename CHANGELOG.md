@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.1
+
+Not tested in game.
+
+- PDA notifications show their pictures whole. The engine cut a quarter of the width off at the sides on a 16:9 screen (the scales' pans, for example).
+- The scales picture is the one of 2.4.0 again; the redrawn one of 2.5.0 is gone.
+
 ## 2.5.0
 
 Not tested in game.

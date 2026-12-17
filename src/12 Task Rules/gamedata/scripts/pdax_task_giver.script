@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.0 by Expand: Better Tasklist, givers of tasks that have none in the game's data
+-- PDA Expanded 2.5.1 by Expand: Better Tasklist, givers of tasks that have none in the game's data
 -- Some dialogs give a task without naming the NPC (task_giver_id stays nil). The NPC the player talks to at that moment
 -- is remembered here, for display only: task_giver_id itself is never written, turn-in checks and rewards read it.
 

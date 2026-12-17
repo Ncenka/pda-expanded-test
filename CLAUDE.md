@@ -85,7 +85,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
 - **Fixed**: frame corner colours (`taskboard_icon_frames.script`). Notifications and Contacts portraits: plain frame, no cut corner (it shows as a dark triangle off the PDA panel; Expand, 2026-12-17).
-- Scales (`ui_inGame2_PD_storonnik_ravnovesiya`): drawn by `tools/scales.py`, whole pair in view (Expand, 2026-12-17).
+- Notification pictures: the engine crops them to the box in UI units (16:9: 25% of the width); `pdax_news_items` (00) shows wide ones whole. **Fixed**. The pictures
+  themselves are fine, don't redraw them for that (scales; Expand, 2026-12-17). The message history has the same engine crop, not changed.
 - 04 also frames Contacts portraits, Encyclopedia pictures, our statistics tab and the message history (MCM `pda_frames`); details: `docs/notes.md`, "PDA frames".
 - 04 also frames the task cards of PDA My Tasks (`ui_pda_map_tasks`, wraps `pda_map_tasks_row:Fill`; MCM `frames`), and 03's idea applies there: a squad giver gets its first member's portrait (`offline_portraits`). Not tested in game (2026-12-16).
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
@@ -113,7 +114,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- 2.5.0: nothing tested in game (unit tests only). Check: lower key (sender of the Escape in the log), tabs without the panel, counter place, MCM values after the move.
+- 2.5.0 and 2.5.1: nothing tested in game (unit tests only). Check: lower key (sender of the Escape in the log), tabs without the panel, counter place, MCM values after the move.
 - 2.4.0: all 15 `pdaxct` scenarios passed (2026-12-17, over two runs). Looks (icons, reticle, buttons) not checked by eye. The MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)`
   no longer holds Contacts and the task rules: it needs links for 11 and 12 too.
 - 2.2.0 (Contacts): all 9 scenarios of suite `pdaxct` passed on 2026-12-17 (`docs/history.md`). Open: checks by hand. 2.2.1 (restock time for service people only, stronger row highlight; Expand, 2026-12-17) is not tested in game.

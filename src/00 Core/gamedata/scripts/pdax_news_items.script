@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.0 by Expand: the PDA notification "Item received" shows the item's own inventory icon.
+-- PDA Expanded 2.5.1 by Expand: the PDA notification "Item received" shows the item's own inventory icon.
 -- news_manager.relocate_item is wrapped: while it runs, the item's section is kept. The engine shows a news without delay
 -- at once, inside give_game_news, so on_news_received of that call sees it. The game's picture stays as a dimmed
 -- background and the item icon is drawn over it, fitted, as a direct child of the message so it fades with it.
@@ -76,9 +76,29 @@ local function item_icon(message, icon, sec)
 	icon:SetTextureColor(GetARGB(255, DIM, DIM, DIM))
 end
 
+-- The engine draws this picture in "cover" mode: cropped to the shape of its box, measured in UI units. Those are not square
+-- on a wide screen (16:9: a quarter of every 83x47 picture is cut off at the sides). A picture wider than the box is
+-- shown whole instead; part 07 gives the box the shape of these pictures. Narrower ones (portraits) stay as they are.
+local function show_whole(icon)
+	if not (icon.GetCoverTexture and icon:GetCoverTexture()) then
+		return
+	end
+	local r = icon:GetTextureRect()
+	local w, h, box_h = r.x2 - r.x1, r.y2 - r.y1, icon:GetHeight()
+	if w > 0 and h > 0 and box_h > 0 and w / h > icon:GetWidth() / box_h then
+		icon:SetStretchTexture(true)	-- also ends the cover mode
+	end
+end
+
 local function on_news_received(message, time_text, caption_text, msg_text, icon)
 	local sec = pending
 	pending = nil
+	if icon then
+		local ok, err = pcall(show_whole, icon)
+		if not ok then
+			log_once("showing the whole notification picture failed: %s", tostring(err))
+		end
+	end
 	if not (sec and message and icon) then
 		return
 	end
