@@ -1,4 +1,4 @@
-PDA Expanded 2.2.0 by Expand
+PDA Expanded 2.2.1 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:

@@ -1,8 +1,15 @@
 # Changelog
 
-## 2.2.0
+## 2.2.1
 
 Not tested in game.
+
+- Contacts: the restock time shows only for traders, mechanics, medics, leaders and other unique characters, not for ordinary stalkers.
+- Contacts: the selected person is highlighted more clearly in the list.
+
+## 2.2.0
+
+Run automatically (2026-12-17, suite `pdaxct`, runs 20261217-062603 and 20261217-063842): all 9 scenarios pass. Not tested by hand.
 
 - New Contacts tab (part of Better Tasklist): givers of your tasks, people you talked to and people nearby, with role, place, reputation, restock time, "Show on map", pin and remove. Ordinary stalkers are forgotten after 7 days unless pinned.
 - Tasks are turned in and cancelled in a conversation on that tab, with the lines of the talk in person. The tasklist buttons open it. Warfare keeps the direct buttons, because its own tab replaces Contacts.

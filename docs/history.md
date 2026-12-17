@@ -2,6 +2,25 @@
 
 The overhaul's own changelog is `CHANGELOG.md`.
 
+## Test runs of PDA Expanded
+
+### 2.2.0, 2026-12-17, suite `pdaxct`, run 20261217-062603
+
+Profile `Claude Test`, save `claude_test`, Quark (`AnomalyDX11AVX.exe`), installed ZIP (`PDA_Expanded_by_Expand_2.2.0`, Better Tasklist files
+equal to the source). 7 PASS, 2 FAIL, 0 UNCLEAR, no crash.
+
+- PASS: `basics`, `list`, `finish`, `story`, `items`, `items_on`, `cancel`.
+- `no_giver`: the unknown giver part passed. FAIL `dead_replies`, `dropped`: test bug (inference). The runner called `open_task` with Contacts
+  already shown, so the old conversation stayed; in play the buttons are on Tasks. The runner now goes back to Tasks first.
+- `saveload`: test bug (verified). No save was written (`claude_autotest` still dated 2026-12-13): Hardcore Saves caches its switch, and the runner
+  did not send `on_option_change`. An old save was loaded. The runner now sends it and refuses to load a stale save.
+- Run 20261217-063842 (same build, profile and save; runner fixed): `list`, `finish`, `story`, `cancel`, `no_giver`, `saveload` all PASS, no Lua error of ours.
+  The fixed `no_giver` and `saveload` pass, which confirms both test bugs.
+- Screenshots (`reports/pda-expanded-shots`, 3D PDA not raised): layout as in the mockup, Russian lines fit, map marker on the NPC's spot (by eye).
+  Differences: "restock in 48 h" also on ordinary stalkers; the fill of the selected row (`CLR.select`, alpha 20) is hardly visible.
+- Untested: real clicks, Russian text fit, statistics tooltip, Warfare, a PDA without the tab,
+  other factions, 4:3.
+
 ## 1.2.4
 
 - The scope on the sniper picture is drawn again with straight, even lines, a little stronger than in 1.2.3.
