@@ -3,7 +3,7 @@
   (ui_inGame3_ico_*, Dux's Innemurable Characters Kit), the closest portrait of the same faction.
 
   Usage (from the workspace root):
-    powershell -ExecutionPolicy Bypass -File mods\hd-pda-icons-overhaul\tools\npc-map\build-map.ps1
+    powershell -ExecutionPolicy Bypass -File mods\pda-expanded\tools\npc-map\build-map.ps1
     ... -Profiles 'v33 - going even crazier','G.A.M.M.A'
 
   Reads only (never writes to F:\GAMMA):

@@ -48,7 +48,7 @@ for id_,x,y,w,h in ids('ui_iconstotal.xml','ui_iconstotal'):
     if id_ in('ui_iconsNpc_stalker_neytral_balon_1','ui_iconsNpc_barman','ui_iconsNpc_ucheniy_2','ui_iconsNpc_trader','ui_iconsTotal_grouping'):
         put(id_,clean83(T[y:y+47,x:x+83],False)[1:-1,1:-1],332,188,False,'small',('t',x,y))
 # task pictures of the other two sheets (task_ids.py lists them); appended last so the numbers above stay
-T2=json.load(open(ROOT+'/mods/hd-pda-icons-overhaul/tools/task_ids.json'))
+T2=json.load(open(ROOT+'/mods/pda-expanded/tools/task_ids.json'))
 M,U=dds('ui_icons_mlr')[...,:3].copy(),dds('ui_npc_unique_4')[...,:3].copy()
 mask=mlr_mask([(x,y) for s,x,y,w,h in T2.values() if s=='ui_icons_mlr'],M)
 SAMEPIC={'ui_icons_mercicon13':'ui_icon_news_trx_killer','ui_icons_kill_stalker6':'ui_iconsTotal_kill_stalker','ui_icons_base_attack24':'ui_iconsTotal_eliminate_lager'}

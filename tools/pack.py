@@ -50,12 +50,12 @@ def bc1(rgb):
     assert len(hd)==128; return hd+data
 if __name__=='__main__':
     at,pos=build(); rgb=at[...,::-1]
-    src=ROOT+'/mods/hd-pda-icons-overhaul/src/01 HD pictures/gamedata/'; f=src+'textures/ui/ui_hdpni_icons.dds'; os.makedirs(os.path.dirname(f),exist_ok=True)
+    src=ROOT+'/mods/pda-expanded/src/01 HD pictures/gamedata/'; f=src+'textures/ui/ui_hdpni_icons.dds'; os.makedirs(os.path.dirname(f),exist_ok=True)
     open(f,'wb').write(bc1(rgb)); im=Image.open(f); b=np.array(im.convert('RGB')).astype(float)
     print(im.size,os.path.getsize(f),'PSNR %.2f'%(10*np.log10(65025/((b-rgb)[:3700]**2).mean())))
     for k,v in man.items():
         if 'alias' in v: pos[k]=pos[v['alias']]
     t=['<w>','\t<file name="ui\\ui_hdpni_icons">']+['\t\t<texture id="%s" x="%d" y="%d" width="%d" height="%d" />'%(k,*r) for k,r in pos.items()]+['\t</file>','</w>','']
-    xml=ROOT+'/mods/hd-pda-icons-overhaul/src/01 HD pictures/gamedata/configs/ui/textures_descr/zzzz_hdpni_icons.xml'; new='\n'.join(t)
+    xml=ROOT+'/mods/pda-expanded/src/01 HD pictures/gamedata/configs/ui/textures_descr/zzzz_hdpni_icons.xml'; new='\n'.join(t)
     open(xml,'w',newline='\r\n').write(new)
     print(len(pos),'ids')

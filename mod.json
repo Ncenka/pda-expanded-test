@@ -50,5 +50,5 @@
     "src/50 Expanded Notification Sounds/gamedata/scripts/zzz_pda_notif_sounds.script",
     "src/60 Map Zoom/gamedata/scripts/pdax_map_zoom.script"
   ],
-  "indexNote": "merges HD PDA Icons Overhaul, Fatal Error Patches, SoC style PDA, PDA Notes, PDA Notification Sounds, Meadow Grey PDA Map, Taskboard Redesign Fixes"
+  "indexNote": "merges HD PDA Icons Overhaul, Fatal Error Patches, SoC style PDA, PDA Notes, PDA Notification Sounds, PDA Relations Redesign, Waypoint and Map Pins, Meadow Grey PDA Map, Taskboard Redesign Fixes"
 }

@@ -113,10 +113,8 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 - 2.2.0 (Contacts): all 9 scenarios of suite `pdaxct` passed on 2026-12-17 (`docs/history.md`). Open: checks by hand. 2.2.1 (restock time for service people only, stronger row highlight; Expand, 2026-12-17) is not tested in game.
 - 2.1.6 (compass, chimera, key log) and 2.1.5 (remembered givers, unknown-giver picture) is not tested in game.
 - Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. The lower key was checked in the engine source only.
-- The "(Claude live)" MO2 mods of `paw-lite` and `pda-relations-redesign` override 35 and 65 if left enabled.
-- The old repositories stay until 2.0.0 is tested; then move their `docs/` and generators (notes strings, FE
-  icons) here and archive them in `D:\Claude Mods\_retired-mods`. Until then part details: the `CLAUDE.md` of `soc-style-pda`, `pda-notes`,
-  `pda-notification-sounds`, `taskboard-redesign-fixes`, `meadow-grey-pda-map`, `fatal-error-patches-and-improvements`.
+- Merged mods' folders archived in `D:\Claude Mods\_retired-mods` (Expand, 2026-12-17, with git). Their MO2 live mods
+  `PDA Notification Sounds` and `SoC style PDA statistic window (Claude live)` point at nothing: Expand removes them. GitHub repos unchanged.
 - GitHub: `expand0501/pda-expanded`, public (Expand, 2026-12-16); 2.1.6 is a prerelease.
 - The installer pictures are drawn, except statistics and task cards (game screenshots).
 
@@ -124,3 +122,6 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 - `docs/notes.md`: art decisions of the 01 pictures. `docs/npc-portraits.md`, `docs/quest-pictures.md`.
 - `docs/history.md`: changelog of HD PDA Notification Icons.
+- `docs/parts/<old folder>/`: the merged mods' last `CLAUDE.md` (`overview.md`), changelog, notes, test plans.
+- Their generators (paths changed, not run since): `tools/notes/`, `tools/relations/`, `tools/waypoints/`, `tools/hdmap/`
+  (HD-Map package: `build_hd_sets.py`), `tools/fatal-error/` (writes to `reports/` in the old layout; copy into 80-99 by hand).
