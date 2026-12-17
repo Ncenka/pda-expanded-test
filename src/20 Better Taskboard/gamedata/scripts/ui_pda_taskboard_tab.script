@@ -5,7 +5,6 @@
 local xml
 
 local CATEGORY_ALL = "all_tasks"
-local CATEGORY_CANCEL = "cancel_tasks"
 
 gui = nil
 
@@ -219,7 +218,6 @@ end
 local function category_label_id(category)
 	local ids = {
 		[CATEGORY_ALL] = "st_pda_caption_all_tasks",
-		[CATEGORY_CANCEL] = "st_pda_caption_cancel_tasks",
 		["on_init_delivery_task"] = "st_pda_caption_short_on_init_delivery_task",
 		["setup_fetch_task"] = "st_pda_caption_short_setup_fetch_task",
 		["setup_assault_task"] = "st_pda_caption_short_setup_assault_task",
@@ -238,18 +236,12 @@ end
 local function category_icon(category)
 	if category == CATEGORY_ALL then
 		return "ui_inGame2_pda_taskboard_custom_category_rest"
-	elseif category == CATEGORY_CANCEL then
-		return "ui_inGame2_pda_taskboard_custom_category_cancel"
 	end
 
 	return "ui_inGame2_pda_taskboard_custom_category_" .. category
 end
 
 local function category_count(data, category)
-	if category == CATEGORY_CANCEL then
-		local tasks = pda_taskboard and pda_taskboard.get_cancelable_tasks and pda_taskboard.get_cancelable_tasks() or {}
-		return #tasks
-	end
 	if not data then return 0 end
 
 	if category == CATEGORY_ALL then
@@ -264,7 +256,7 @@ local function category_count(data, category)
 end
 
 local function category_is_available(data, category)
-	if category == CATEGORY_ALL or category == CATEGORY_CANCEL then return true end
+	if category == CATEGORY_ALL then return true end
 	return category_count(data, category) > 0
 end
 
@@ -275,15 +267,11 @@ local function sorted_categories(data, backend)
 	for _, key in ipairs(keys) do
 		table.insert(result, key)
 	end
-	table.insert(result, CATEGORY_CANCEL)
 
 	return result
 end
 
 local function category_tasks(data, category, backend)
-	if category == CATEGORY_CANCEL then
-		return backend.get_cancelable_tasks and backend.get_cancelable_tasks() or {}
-	end
 	if not data then return {} end
 
 	if category ~= CATEGORY_ALL then
@@ -396,21 +384,6 @@ function pda_taskboard_tab:InitControls()
 	self.details_popup_body = xml:InitTextWnd("details_popup_body", self.details_popup)
 	self.details_popup:Show(false)
 
-	self.cancel_confirm = xml:InitFrame("cancel_confirm", self.frame)
-	self.cancel_confirm_text = xml:InitTextWnd("cancel_confirm_text", self.cancel_confirm)
-	self.cancel_confirm_yes = xml:Init3tButton("cancel_confirm_yes", self.cancel_confirm)
-	self.cancel_confirm_yes_text = xml:InitTextWnd("cancel_confirm_yes_text", self.cancel_confirm_yes)
-	self.cancel_confirm_no = xml:Init3tButton("cancel_confirm_no", self.cancel_confirm)
-	self.cancel_confirm_no_text = xml:InitTextWnd("cancel_confirm_no_text", self.cancel_confirm_no)
-	self:Register(self.cancel_confirm_yes, "cancel_confirm_yes")
-	self:AddCallback("cancel_confirm_yes", ui_events.BUTTON_CLICKED, self.OnCancelConfirmYes, self)
-	self:Register(self.cancel_confirm_no, "cancel_confirm_no")
-	self:AddCallback("cancel_confirm_no", ui_events.BUTTON_CLICKED, self.OnCancelConfirmNo, self)
-	self.cancel_confirm_visible = false
-	self.cancel_confirm_busy = false
-	self.pending_cancel_task = nil
-	self:HideCancelConfirm()
-
 	self.debug_panel = xml:InitStatic("debug_panel", self.frame)
 	self.debug_panel:Show(false)
 	self.debug_panel_text = xml:InitTextWnd("debug_panel_text", self.frame)
@@ -426,126 +399,6 @@ function pda_taskboard_tab:InitControls()
 	self.task_items = {}
 	self.popup_card_id = nil
 	self:UpdateDebugPanel()
-end
-
-function pda_taskboard_tab:HideCancelConfirm()
-	if not self.cancel_confirm then return end
-	self.cancel_confirm_visible = false
-	self.cancel_confirm_busy = false
-	self.pending_cancel_task = nil
-	self.cancel_confirm:Show(false)
-	self.cancel_confirm_yes:Show(true)
-	self.cancel_confirm_yes_text:Show(true)
-	self.cancel_confirm_no:Show(true)
-	self.cancel_confirm_no_text:Show(true)
-	self.cancel_confirm_yes_text:SetText(ui_translate("st_pda_taskboard_cancel_yes", "Cancel"))
-	self.cancel_confirm_no_text:SetText(ui_translate("st_pda_taskboard_cancel_no", "Back"))
-end
-
-function pda_taskboard_tab:ShowCancelConfirm(task_info, card)
-	if not (self.cancel_confirm and task_info and card) then return end
-	self:HideDetailsPopup()
-	self.pending_cancel_task = task_info
-	self.cancel_confirm_visible = true
-	self.cancel_confirm_busy = false
-	local template = ui_translate("st_pda_taskboard_cancel_confirm", "Cancel task \"%s\"?")
-	self.cancel_confirm_text:SetText(string.format(template, clean_header_text(card.title) or tostring(task_info.task_id)))
-	self.cancel_confirm_yes_text:SetText(ui_translate("st_pda_taskboard_cancel_yes", "Cancel"))
-	self.cancel_confirm_no_text:SetText(ui_translate("st_pda_taskboard_cancel_no", "Back"))
-	self.cancel_confirm_yes:Show(true)
-	self.cancel_confirm_yes_text:Show(true)
-	self.cancel_confirm_no:Show(true)
-	self.cancel_confirm_no_text:Show(true)
-	self.cancel_confirm:Show(true)
-end
-
-function pda_taskboard_tab:ShowCancelError()
-	self.pending_cancel_task = nil
-	self.cancel_confirm_busy = false
-	self.cancel_confirm_text:SetText(ui_translate("st_pda_taskboard_cancel_failed", "The task is no longer active or cannot be cancelled safely."))
-	self.cancel_confirm_yes:Show(false)
-	self.cancel_confirm_yes_text:Show(false)
-	self.cancel_confirm_no_text:SetText(ui_translate("st_pda_taskboard_cancel_ok", "OK"))
-	self.cancel_confirm_no:Show(true)
-	self.cancel_confirm_no_text:Show(true)
-end
-
-function pda_taskboard_tab:ShowCancelCleanupWarning()
-	if self.cancel_confirm_visible then return end
-	self.pending_cancel_task = nil
-	self.cancel_confirm_visible = true
-	self.cancel_confirm_busy = false
-	self.cancel_confirm_text:SetText(ui_translate("st_pda_taskboard_cancel_cleanup_failed",
-		"The task was cancelled, but some related objects could not be cleaned up."))
-	self.cancel_confirm_yes:Show(false)
-	self.cancel_confirm_yes_text:Show(false)
-	self.cancel_confirm_no_text:SetText(ui_translate("st_pda_taskboard_cancel_ok", "OK"))
-	self.cancel_confirm_no:Show(true)
-	self.cancel_confirm_no_text:Show(true)
-	self.cancel_confirm:Show(true)
-end
-
-function pda_taskboard_tab:WatchCancelledTask(task_id)
-	if not (task_id and self.backend.get_cancel_status) then return end
-	local attempts = 0
-	CreateTimeEvent("ui_pda_taskboard_tab", "FinalizeCancel" .. tostring(task_id) .. tostring(now_ms()), 0.05, function()
-		if self.destroyed then return true end
-		attempts = attempts + 1
-		local ok, status, mode, giver_id, reason = pcall(self.backend.get_cancel_status, task_id)
-		if not ok then
-			if printe then printe("! PDA Taskboard cancel status failed: " .. tostring(status)) end
-			self:ShowCancelCleanupWarning()
-			return true
-		end
-		if status == "pending" and attempts < 200 then return false end
-
-		if status == "complete" and mode == "reoffer" and self.backend.restore_cancelled_offer then
-			local restored_ok, restore_state = pcall(self.backend.restore_cancelled_offer, task_id, giver_id)
-			if not restored_ok and printe then
-				printe("! PDA Taskboard restore cancelled offer failed: " .. tostring(restore_state))
-			end
-		elseif status == "cleanup_error" or status == "pending" or status == nil then
-			if printe and reason then
-				printe("! PDA Taskboard cancellation cleanup failed: " .. tostring(reason))
-			end
-			self:ShowCancelCleanupWarning()
-		end
-
-		self:DrawCategoryList()
-		self:RefreshTaskList(self.current_category or CATEGORY_CANCEL)
-		self:UpdateDebugPanel()
-		return true
-	end)
-end
-
-function pda_taskboard_tab:OnCancelConfirmYes()
-	if self.cancel_confirm_busy then return end
-	local task_info = self.pending_cancel_task
-	if not task_info then
-		self:HideCancelConfirm()
-		return
-	end
-	self.cancel_confirm_busy = true
-
-	local ok, success, reason = pcall(self.backend.cancel_repeatable_task, task_info.task_id)
-	if not ok or not success then
-		if printe then
-			printe("! PDA Taskboard cancel failed: " .. tostring(ok and reason or success))
-		end
-		self:ShowCancelError()
-		return
-	end
-
-	self:HideCancelConfirm()
-	self:DrawCategoryList()
-	self:RefreshTaskList(CATEGORY_CANCEL)
-	self:UpdateDebugPanel()
-	self:WatchCancelledTask(task_info.task_id)
-end
-
-function pda_taskboard_tab:OnCancelConfirmNo()
-	if self.cancel_confirm_busy then return end
-	self:HideCancelConfirm()
 end
 
 function pda_taskboard_tab:ShowRefreshOverlay(text)
@@ -627,7 +480,7 @@ function pda_taskboard_tab:UpdateDebugPanel()
 end
 
 function pda_taskboard_tab:OnBtnRefreshClicked()
-	if self.refresh_in_progress or self.cancel_confirm_visible then return end
+	if self.refresh_in_progress then return end
 
 	self.refresh_in_progress = true
 	self.refresh_token = (self.refresh_token or 0) + 1
@@ -726,9 +579,6 @@ function pda_taskboard_tab:DrawTaskList(category_name)
 
 	for _, task in ipairs(tasks) do
 		local ok, card = pcall(function()
-			if self.current_category == CATEGORY_CANCEL and self.backend.get_cancel_task_card then
-				return self.backend.get_cancel_task_card(task)
-			end
 			return self.backend.get_task_card(task)
 		end)
 
@@ -761,7 +611,7 @@ function pda_taskboard_tab:DrawCategoryList()
 
 	for _, category in ipairs(categories) do
 		local count = category_count(data, category)
-		if category == CATEGORY_ALL or category == CATEGORY_CANCEL or count > 0 then
+		if category == CATEGORY_ALL or count > 0 then
 			local is_active = (category == (self.current_category or CATEGORY_ALL))
 			local item = category_list_element(category, count, is_active)
 			self.category_list:AddExistingItem(item)
@@ -771,7 +621,7 @@ function pda_taskboard_tab:DrawCategoryList()
 end
 
 function pda_taskboard_tab:OnCategoryClicked()
-	if self.refresh_in_progress or self.cancel_confirm_visible then return end
+	if self.refresh_in_progress then return end
 
 	local item = self.category_list:GetSelectedItem()
 	if not item then return end
@@ -811,7 +661,7 @@ function pda_taskboard_tab:ClearTaskSelection(item_task)
 end
 
 function pda_taskboard_tab:OnTaskVariantClicked(item_task, delta)
-	if self.refresh_in_progress or self.cancel_confirm_visible then return end
+	if self.refresh_in_progress then return end
 	if not (item_task and item_task.task_info) then return end
 	if item_task.variant_update_pending then return end
 	item_task.variant_update_pending = true
@@ -843,7 +693,7 @@ function pda_taskboard_tab:OnTaskVariantClicked(item_task, delta)
 end
 
 function pda_taskboard_tab:OnTaskClicked()
-	if self.refresh_in_progress or self.cancel_confirm_visible then return end
+	if self.refresh_in_progress then return end
 
 	local item_task = self:HoveredTaskItem() or self.task_list:GetSelectedItem()
 	if not item_task then return end
@@ -852,10 +702,6 @@ function pda_taskboard_tab:OnTaskClicked()
 
 	local task_info = item_task.task_info
 	if not task_info then return end
-	if self.current_category == CATEGORY_CANCEL or task_info.is_cancel_task then
-		self:ShowCancelConfirm(task_info, item_task.card)
-		return
-	end
 
 	local variant_delta = self:VariantControlHovered(item_task)
 	if variant_delta then
@@ -1033,10 +879,6 @@ function pda_taskboard_tab:HideDetailsPopup()
 end
 
 function pda_taskboard_tab:UpdateDetailsPopup()
-	if self.cancel_confirm_visible then
-		self:HideDetailsPopup()
-		return
-	end
 	local hovered_item = nil
 
 	for _, item in ipairs(self.task_items or {}) do
@@ -1075,9 +917,6 @@ function category_list_element:__init(category, count, is_active) super(category
 	self.category_icon:InitTexture(category_icon(category))
 
 	self.category_name_label = xml:InitTextWnd("category_card_name", self.frame)
-	if category == CATEGORY_CANCEL then
-		self.category_name_label:SetTextComplexMode(true)
-	end
 	local label = category_label(category)
 	if is_active then
 		label = "> " .. label

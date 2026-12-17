@@ -54,6 +54,9 @@
 	<string id="st_pdax_ct_close">
 		<text>Close</text>
 	</string>
+	<string id="st_pdax_ct_check_location">
+		<text>Check location</text>
+	</string>
 	<string id="st_pdax_ct_caption_tasks">
 		<text>Tasks</text>
 	</string>

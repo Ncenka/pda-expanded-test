@@ -4,13 +4,6 @@
 
 	<!-- ================= TOP BAND (as on the map tab, which has no frame there: modxml_pdax_header.script) ================= -->
 
-	<!-- Filter row of the map tab, without the frame of the native second task list button -->
-	<center_background x="28" y="124" width="764" height="30">
-		<auto_static x="731" y="0" width="33" height="27" stretch="1">
-			<texture>ui_inGame2_pda_smallbuttons_rightside</texture>
-		</auto_static>
-	</center_background>
-
 	<!-- In place of the native btn_second_task, in the style of the filter buttons and right before
 	     them (filter_treasures x=186): switches between the task list and the map. Attached to the
 	     native map window too, so the coordinates are the same in both.

@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.3 by Expand: Contacts, the conversation about a task
+-- PDA Expanded 2.5.4 by Expand: Contacts, the conversation about a task
 -- A copy of the game's own finish and cancel dialogues (dialog_manager.dm_init_dynamic_task_completed_dialog and
 -- ..._cancel_dialog), which need the NPC to be near. Same texts, and the task is finished or cancelled at the same line.
 -- Tasks that can't be finished remotely get an invitation to come in person instead.
@@ -30,13 +30,13 @@ function cancel_title(task)
 	return text
 end
 
--- The NPC wants to see the player
+-- The NPC wants to see the player, who can agree to come or ask where to; the NPC answers both (choose)
 local function invite(talk, kind)
 	local me = get_actor_true_community()
 	say(talk, false, pdax_contacts.line(kind, talk.giver.community))
-	reply(talk, pdax_contacts.line("me_ok", me), "close")
+	reply(talk, pdax_contacts.line("me_ok", me), "coming")
 	if talk.giver.id ~= 0 then
-		reply(talk, pdax_contacts.line("me_where", me), "map")
+		reply(talk, pdax_contacts.line("me_where", me), "where")
 	end
 end
 
@@ -135,6 +135,14 @@ function choose(talk, i)
 
 	say(talk, true, r.text)
 	talk.replies = {}
+	if r.act == "coming" or r.act == "where" then
+		say(talk, false, pdax_contacts.line(r.act == "where" and "npc_here" or "npc_wait", talk.giver.community))
+		if r.act == "where" then
+			reply(talk, tr("st_pdax_ct_check_location"), "map")
+		end
+		reply(talk, tr("st_pdax_ct_close"), "close")
+		return
+	end
 	if r.act == "next" then
 		table.remove(talk.queue, 1)
 		offer_cancel(talk)

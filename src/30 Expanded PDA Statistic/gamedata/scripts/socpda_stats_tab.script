@@ -1,5 +1,5 @@
 --[[
-	PDA Expanded 2.5.3 by Expand: Expanded PDA Statistic
+	PDA Expanded 2.5.4 by Expand: Expanded PDA Statistic
 	Own "Statistics" PDA tab (replaces the engine's CUIRankingWnd while MCM "pdax/socpda/socpda_stats/stats_tab" is on).
 
 	How it is shown
@@ -818,4 +818,6 @@ function on_game_start()
 		install_patch()
 	end
 	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	-- the window keeps the texts it was created with
+	RegisterScriptCallback("on_localization_change", function() SINGLETON = nil end)
 end

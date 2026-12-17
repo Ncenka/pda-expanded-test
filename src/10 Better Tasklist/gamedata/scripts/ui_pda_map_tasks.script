@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.5.3 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.5.4 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -344,8 +344,7 @@ end
 function pda_map_tasks_wnd:InitControls()
 	self:SetWndRect(Frect():set(0, 0, 1024, 768))
 
-	-- The filter row of the map tab, with the toggle button and the info line
-	xml:InitStatic("center_background", self)
+	-- In place of the map tab's filter row: the toggle button and the info line
 	self.info = pda_map_tasks_info("tasks")
 	self:AttachChild(self.info)
 	self.toggle = pda_map_tasks_toggle("tasks")
@@ -1062,6 +1061,14 @@ local function on_actor_destroy()
 	end
 end
 
+-- The language was changed while playing: the engine has rebuilt its PDA, our windows still hold the old texts. They are
+-- created again at the next opening.
+local function on_localization_change()
+	on_actor_destroy()
+	map_info, map_toggle = nil, nil
+	SINGLETON = nil
+end
+
 ------------------------------------------------------------------------------------------------------------------
 --							MAP SPOT MENU
 ------------------------------------------------------------------------------------------------------------------
@@ -1239,6 +1246,7 @@ function on_game_start()
 	RegisterScriptCallback("actor_on_first_update", install_tab_hook)
 	RegisterScriptCallback("actor_on_first_update", place_atue_counter)
 	RegisterScriptCallback("actor_on_net_destroy", on_actor_destroy)
+	RegisterScriptCallback("on_localization_change", on_localization_change)
 	RegisterScriptCallback("map_spot_menu_add_property", on_spot_menu_add)
 	RegisterScriptCallback("map_spot_menu_property_clicked", on_spot_menu_clicked)
 end

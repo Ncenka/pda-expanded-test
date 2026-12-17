@@ -1,4 +1,4 @@
-PDA Expanded 2.5.3 by Expand
+PDA Expanded 2.5.4 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -7,7 +7,8 @@ One mod for the PDA. Pick the parts in the installer:
 - Better Contacts: a Contacts tab with the people who gave you tasks, people you talked to and people nearby. Tasks are turned
   in and cancelled in a conversation there; "Turn in" and "Abandon" of the tasklist open it. Each of the two works without the other. Storyline tasks, and tasks
   that take items (option in MCM), are still turned in in person: the NPC asks you to come. Not in Warfare.
-- Better Taskboard: redesigned taskboard with task cards, portraits, frames and a list for cancelling tasks.
+- Better Taskboard: redesigned taskboard with task cards, portraits and frames. Tasks are cancelled in Better Tasklist,
+  Better Contacts or in person.
 - Expanded PDA Statistic: statistics like in Shadow of Chernobyl, deaths, read marks in the Encyclopedia.
 - PDA Relations Redesign: a clearer Relations tab with faction patches, symbols or numbers.
 - PDA Notes: your own notes (Home key, Esc closes). The window has an opacity slider.

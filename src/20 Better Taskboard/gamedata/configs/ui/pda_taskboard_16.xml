@@ -121,27 +121,4 @@
 	<details_popup_body x="12" y="60" width="406" height="216" complex_mode="1">
 		<text align="l" vert_align="t" font="letterica16" r="155" g="155" b="155">body</text>
 	</details_popup_body>
-
-	<!-- Neutral repeatable-task cancellation confirmation. -->
-	<cancel_confirm x="214" y="178" width="430" height="220" stretch="1">
-		<texture>ui_inGame2_pda_taskboard_popup_background</texture>
-	</cancel_confirm>
-
-	<cancel_confirm_text x="18" y="18" width="394" height="124" complex_mode="1">
-		<text align="c" vert_align="c" font="letterica18" r="185" g="185" b="185">cancel task?</text>
-	</cancel_confirm_text>
-
-	<cancel_confirm_yes x="42" y="164" width="150" height="32" stretch="1">
-		<texture>ui_inGame2_big_inventory_button</texture>
-	</cancel_confirm_yes>
-	<cancel_confirm_yes_text x="0" y="3" width="150" height="29">
-		<text align="c" vert_align="c" font="letterica18" r="175" g="175" b="175">Cancel</text>
-	</cancel_confirm_yes_text>
-
-	<cancel_confirm_no x="238" y="164" width="150" height="32" stretch="1">
-		<texture>ui_inGame2_big_inventory_button</texture>
-	</cancel_confirm_no>
-	<cancel_confirm_no_text x="0" y="3" width="150" height="29">
-		<text align="c" vert_align="c" font="letterica18" r="175" g="175" b="175">Back</text>
-	</cancel_confirm_no_text>
 </w>

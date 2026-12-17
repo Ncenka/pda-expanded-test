@@ -39,6 +39,18 @@
 	<string id="ui_mcm_hpio_notify_frames_desc">
 		<text>Frames around the icons of HUD PDA notifications. Applies to new notifications.</text>
 	</string>
+	<string id="ui_mcm_hpio_notify_frame_style">
+		<text>Notification frame shape</text>
+	</string>
+	<string id="ui_mcm_hpio_notify_frame_style_desc">
+		<text>Shape of the frame around the icons of HUD PDA notifications: with a cut bottom-right corner or a plain rectangle. Needs "Frames on notifications". Applies to new notifications.</text>
+	</string>
+	<string id="pdax_hpio_notify_frame_style_lst_bevel">
+		<text>Cut corner</text>
+	</string>
+	<string id="pdax_hpio_notify_frame_style_lst_plain">
+		<text>Rectangle</text>
+	</string>
 	<string id="ui_mcm_hpio_pda_frames">
 		<text>Frames on contacts, articles and messages</text>
 	</string>

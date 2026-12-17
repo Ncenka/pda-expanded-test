@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.3 by Expand: MCM page and settings
+-- PDA Expanded 2.5.4 by Expand: MCM page and settings
 -- Installed with every choice. One MCM entry, "pdax", holds the pages of every installed part. A part's *_mcm.script
 -- builds its page in mcm_page() and has no on_mcm_load of its own.
 
@@ -10,6 +10,7 @@ local defaults = {
 	offline_portraits = true,
 	frames = true,
 	notify_frames = true,
+	notify_frame_style = "bevel",
 	pda_frames = true,
 	brightness = 140,
 	crosshair = true,
@@ -46,6 +47,8 @@ local function general_page()
 	if taskboard_icon_frames then
 		add(check("frames"))
 		add(check("notify_frames"))
+		add({ id = "notify_frame_style", type = "list", val = 0, def = defaults.notify_frame_style,
+			content = { { "bevel", "bevel" }, { "plain", "plain" } } })
 		add(check("pda_frames"))
 		add(track("brightness", 60, 220, 5))
 	end

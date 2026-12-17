@@ -54,6 +54,9 @@
 	<string id="st_pdax_ct_close">
 		<text>Закрыть</text>
 	</string>
+	<string id="st_pdax_ct_check_location">
+		<text>Посмотреть на карте</text>
+	</string>
 	<string id="st_pdax_ct_caption_tasks">
 		<text>Задания</text>
 	</string>

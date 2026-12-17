@@ -39,6 +39,18 @@
 	<string id="ui_mcm_hpio_notify_frames_desc">
 		<text>Рамки вокруг значков уведомлений КПК на экране. Действует на новые уведомления.</text>
 	</string>
+	<string id="ui_mcm_hpio_notify_frame_style">
+		<text>Форма рамки в уведомлениях</text>
+	</string>
+	<string id="ui_mcm_hpio_notify_frame_style_desc">
+		<text>Форма рамки вокруг значков уведомлений КПК на экране: со срезанным правым нижним углом или обычный прямоугольник. Нужна настройка «Рамки в уведомлениях». Действует на новые уведомления.</text>
+	</string>
+	<string id="pdax_hpio_notify_frame_style_lst_bevel">
+		<text>Срезанный угол</text>
+	</string>
+	<string id="pdax_hpio_notify_frame_style_lst_plain">
+		<text>Прямоугольник</text>
+	</string>
 	<string id="ui_mcm_hpio_pda_frames">
 		<text>Рамки у контактов, статей и сообщений</text>
 	</string>

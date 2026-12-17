@@ -1,6 +1,6 @@
--- PDA Expanded 2.5.3 by Expand: icon frames
+-- PDA Expanded 2.5.4 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
--- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
+-- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification (there MCM can choose a plain one)
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and
 -- task_list_element:RefreshCard; it does nothing with other taskboard versions, the notification part works without it.
 -- The PDA part frames the portraits of the Contacts tab with a plain rectangle (wraps pda_contacts_tab:Reset; the frame statics are
@@ -48,7 +48,7 @@ local function add_frame(parent, icon, kind, pad, corner_color, line_color)
 end
 
 -- Plain frame, no cut corner: that one is painted in the background's colour, and on a highlighted
--- Contacts row it shows as a dark triangle. (Over the game picture too, but notifications keep the bevel: Expand's choice.)
+-- Contacts row it shows as a dark triangle. Over the game picture too: notifications have an MCM choice.
 local function add_rect(parent, x, y, w, h, line)
 	local px = "ui\\hpio_px"
 	return {
@@ -332,7 +332,12 @@ local function on_news_received(message, time_text, caption_text, msg_text, icon
 	if not (message and icon and hpio_mcm and hpio_mcm.get("notify_frames")) then return end
 	local ok, err = pcall(function()
 		load_xml()
-		add_frame(message, icon, "news", 0, color(PANEL_COLOR), line_color())
+		if hpio_mcm.get("notify_frame_style") == "plain" then
+			local pos = icon:GetWndPos()
+			add_rect(message, pos.x, pos.y, icon:GetWidth(), icon:GetHeight(), line_color())
+		else
+			add_frame(message, icon, "news", 0, color(PANEL_COLOR), line_color())
+		end
 	end)
 	if not ok and not failed then
 		failed = true

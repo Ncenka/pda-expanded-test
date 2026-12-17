@@ -25,6 +25,24 @@
 	<string id="st_pdax_ct_npc_items_stalker_3">
 		<text>Только по тайникам не прячь, отдай мне лично в руки.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_stalker_1">
+		<text>Скинул координаты.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_stalker_2">
+		<text>Вот, я здесь. Координаты отправил.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_stalker_3">
+		<text>Отметил тебе на карте.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_stalker_1">
+		<text>Добро. Жду.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_stalker_2">
+		<text>Ладно. Смотри не сгинь по дороге.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_stalker_3">
+		<text>Давай, подходи.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_stalker_1">
 		<text>Хорошо, скоро буду.</text>
 	</string>
@@ -58,6 +76,24 @@
 	<string id="st_pdax_ct_npc_items_trader_3">
 		<text>Превосходно. Донеси в целости и никому по дороге не продай.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_trader_1">
+		<text>Я тут меньше всех брожу. Скидываю место.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_trader_2">
+		<text>Вот мой адрес.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_trader_3">
+		<text>Отправляю своё местоположение. Пока бесплатно.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_trader_1">
+		<text>Жду. Время - деньги, не забывай.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_trader_2">
+		<text>Хорошо. Я пока не закрываюсь.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_trader_3">
+		<text>Заходи. Может, заодно и прикупишь чего.</text>
+	</string>
 	<string id="st_pdax_ct_npc_story_dolg_1">
 		<text>Не по открытому каналу. Доложишь лично.</text>
 	</string>
@@ -75,6 +111,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_dolg_3">
 		<text>Хорошая работа. Неси, проверю и закрою задачу.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_dolg_1">
+		<text>Передаю своё расположение.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_dolg_2">
+		<text>Позиция отмечена на твоей карте. Выдвигайся.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_dolg_3">
+		<text>Высылаю координаты. Часовым назовись.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_dolg_1">
+		<text>Принято. Жду доклада.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_dolg_2">
+		<text>Хорошо. Двигайся без задержек.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_dolg_3">
+		<text>Понял. Часовых предупрежу.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_dolg_1">
 		<text>Понял. Доложу лично.</text>
@@ -109,6 +163,24 @@
 	<string id="st_pdax_ct_npc_items_freedom_3">
 		<text>Телепорты пока не изобрели, извини. Придётся донести.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_freedom_1">
+		<text>Лови точку, чувак. Я прямо там.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_freedom_2">
+		<text>Скидываю тебе место. Дальше иди на музыку.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_freedom_3">
+		<text>Держи, уже на карте. Долговцам не показывай!</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_freedom_1">
+		<text>Круто, чувак, не торопись. Весь день впереди.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_freedom_2">
+		<text>Отлично! Придержу тебе место у костра.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_freedom_3">
+		<text>Жду, чувак. Лёгкой дороги.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_freedom_1">
 		<text>Без проблем, загляну.</text>
 	</string>
@@ -141,6 +213,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_csky_3">
 		<text>Мне нужна сама вещь, а не сообщение о ней. Жду тебя.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_csky_1">
+		<text>Отправляю своё местоположение. Держись троп.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_csky_2">
+		<text>Отметил тебе место. По пути проверяй, нет ли новых аномалий.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_csky_3">
+		<text>Вот мои координаты. Зона здесь пока спокойна.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_csky_1">
+		<text>Хорошо. Не спеши, Зона не любит спешки.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_csky_2">
+		<text>Жду. Чистого тебе пути.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_csky_3">
+		<text>Ладно. Если погода испортится, пережди.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_csky_1">
 		<text>Хорошо, найду к тебе безопасную тропу.</text>
@@ -175,6 +265,24 @@
 	<string id="st_pdax_ct_npc_items_ecolog_3">
 		<text>Замечательно. Оплата готова, не хватает только материала.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_ecolog_1">
+		<text>Разумеется. Отправляю вам свои координаты.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_ecolog_2">
+		<text>Минутку... Готово, место отмечено у вас на карте.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_ecolog_3">
+		<text>Вот моё положение с точностью до нескольких метров.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_ecolog_1">
+		<text>Прекрасно. С нетерпением жду вас.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_ecolog_2">
+		<text>Очень хорошо. Избегайте очагов радиации по дороге.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_ecolog_3">
+		<text>Спасибо, коллега. Я буду на месте.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_ecolog_1">
 		<text>Договорились, я к вам подойду.</text>
 	</string>
@@ -207,6 +315,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_killer_3">
 		<text>Заказчику нужна вещь, а не твоё слово. Неси.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_killer_1">
+		<text>Передаю местоположение. Потом удали.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_killer_2">
+		<text>Координаты отправлены. Приходи без компании.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_killer_3">
+		<text>Точка встречи у тебя на карте. Не задерживайся.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_killer_1">
+		<text>Хорошо. Я увижу тебя раньше, чем ты меня.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_killer_2">
+		<text>Принято. Только вечно ждать не стану.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_killer_3">
+		<text>Принял. Только без шума.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_killer_1">
 		<text>Принял. Выхожу.</text>
@@ -241,6 +367,24 @@
 	<string id="st_pdax_ct_npc_items_army_3">
 		<text>Принял. Неси имущество, получишь, что причитается.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_army_1">
+		<text>Передаю координаты. Записывай.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_army_2">
+		<text>Мой квадрат отмечен у тебя на карте.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_army_3">
+		<text>Высылаю своё расположение. Перед постом оружие опусти.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_army_1">
+		<text>Вас понял. Жду на посту.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_army_2">
+		<text>Добро. Выполняй.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_army_3">
+		<text>Принял. По пути никуда не сворачивать и не пить.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_army_1">
 		<text>Так точно. Иду.</text>
 	</string>
@@ -273,6 +417,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_bandit_3">
 		<text>Сам принеси. И если чего не хватит, я узнаю.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_bandit_1">
+		<text>Держи точку. Хвост приведёшь - хана тебе.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_bandit_2">
+		<text>Кинул тебе на карту. И чтоб никому ни слова.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_bandit_3">
+		<text>Вон моя хата, зырь. Не заблудись.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_bandit_1">
+		<text>Давай, шевелись, я тут весь день ждать не буду.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_bandit_2">
+		<text>Заебись. Пацаны тебя не тронут.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_bandit_3">
+		<text>Жду. И не вздумай меня кинуть.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_bandit_1">
 		<text>Лады, не кипишуй, иду.</text>
@@ -307,6 +469,24 @@
 	<string id="st_pdax_ct_npc_items_monolith_3">
 		<text>Вера твоя крепка. Принеси то, что нашёл.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_monolith_1">
+		<text>Путь тебе открыт. Взгляни на карту.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_monolith_2">
+		<text>Я несу службу здесь. Следуй за знаком.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_monolith_3">
+		<text>Монолит дозволяет тебе узнать это место.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_monolith_1">
+		<text>Монолит видит твои шаги.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_monolith_2">
+		<text>Я жду. Пусть ничто не собьёт тебя с пути.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_monolith_3">
+		<text>Да будет так. Вера защитит тебя.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_monolith_1">
 		<text>Я приду. Монолит ведёт меня.</text>
 	</string>
@@ -339,6 +519,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_renegade_3">
 		<text>Сперва товар. Обещаниями меня уже кормили.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_renegade_1">
+		<text>Вот. Сдашь меня - найду.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_renegade_2">
+		<text>Скидываю. Долго я там сидеть не буду.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_renegade_3">
+		<text>Теперь на карте. Подходи спереди, чтоб я тебя видел.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_renegade_1">
+		<text>Ну, посмотрим. Руки держи на виду.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_renegade_2">
+		<text>Ну приходи. Я за дорогой слежу.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_renegade_3">
+		<text>Поживее, а то уйду.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_renegade_1">
 		<text>Ладно, иду. Только без засад.</text>
@@ -373,6 +571,24 @@
 	<string id="st_pdax_ct_npc_items_greh_3">
 		<text>Я жду. Не дай этому попасть в чужие руки.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_greh_1">
+		<text>Зона покажет тебе, где я. Смотри.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_greh_2">
+		<text>Путь отмечен. Иди по нему без страха.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_greh_3">
+		<text>Открываю тебе своё место. Другим о нём знать незачем.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_greh_1">
+		<text>Иди. Зона решит, кто дойдёт.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_greh_2">
+		<text>Я буду ждать, сколько велит Зона.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_greh_3">
+		<text>Хорошо. Слушай Зону по дороге.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_greh_1">
 		<text>Зона приведёт меня к тебе.</text>
 	</string>
@@ -405,6 +621,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_isg_3">
 		<text>Хорошая работа. Оплата после осмотра груза.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_isg_1">
+		<text>Передаю координаты. Не разглашать.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_isg_2">
+		<text>Позиция загружена на твою карту.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_isg_3">
+		<text>Передаю местоположение. Приближайся осторожно.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_isg_1">
+		<text>Принял. Ожидаю прибытия.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_isg_2">
+		<text>Подтверждаю. Держись подальше от больших дорог.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_isg_3">
+		<text>Понял. До встречи соблюдай радиомолчание.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_isg_1">
 		<text>Принял. В пути.</text>

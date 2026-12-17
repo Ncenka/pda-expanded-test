@@ -48,12 +48,13 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `pdax_tasks.show_on_map` uses the tasklist's sub tab when `ui_pda_map_tasks.script` exists, else switches to the game's map tab.
 - Contacts (2.2.0, 11 since 2.4.0; Expand, 2026-12-17): `ui_pdax_contacts` (window, replaces `ui_pda_contacts_tab.get_ui`), `pdax_contacts` (people, save key
   `pdax_contacts`), `pdax_dialog` (conversation), `pdax_tasks` (task rules shared with the tasklist). Every remote finish and cancel goes through
-  a conversation there, with the game's texts; storyline and blocked tasks, and item tasks with **MCM** `turn_in_item_tasks` off, get an invitation to come.
+  a conversation there, with the game's texts; storyline and blocked tasks, and item tasks with **MCM** `turn_in_item_tasks` off, get an invitation to come; the NPC answers "where" (then "Check location" opens the map) and "coming" (2.5.4).
   The tasklist acts directly only in Warfare or with a PDA model without the tab. No cancel button for tasks that can't be cancelled.
   **MCM** `pdax_contacts/nearby_radius` 20-300 m (68; Expand, 2026-12-17). **Fixed**: 7 days, list update 5 s while open (its checkbox is kept in `axr_options.ltx`, `pdax_contacts/refresh`).
   All phrases: edit `tools/contacts/phrases.txt`, then run `make_lines.py`, never the XML (Expand rewrites them himself; a later version). Mockup: `reports/contacts-mockup` in the workspace. Suite: `pdaxct`.
 - Reward hook: `news_manager.relocate_money` is swapped during the task callback, payments stay untouched, because Yellow Stash
   Chance reads them through `dialogs.relocate_money`. It also wraps `xr_effects.pmap_compensate_*`: keep those names.
+- 20: no "Cancel tasks" section (Expand, 2026-12-17; 2.5.4): its window code is gone, also when 10 and 11 are not installed. The backend (`pda_taskboard_cancel`, `tcd_cancel_details`, their strings) is still shipped, unused by our windows.
 - 20: the redesign's `pda_16.xml` is left out on purpose: identical to base GAMMA's (293 iTheon) and it would replace Fatal Error's.
 - 60: the engine reads `max_zoom` only from game.ltx at start, so the script rewrites our DLTX file
   `mod_game_pdax_map_zoom.ltx`; no runtime change of engine configs.
@@ -64,6 +65,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
 - Lower key (`pdax_pda.script`, presses the bound reload action; an unknown mod answers it with Escape, dropped since 2.5.0): `docs/notes.md`, "Lower key".
 - No panel behind the tab buttons (Expand, 2026-12-17; 2.5.0): `modxml_pdax_header` (00) moves the game's panels away, our own XMLs have none above y 87. **Fixed**.
+- Map top (2.5.4): the same script starts the map at y 156 in place of 149 and shortens it, bottom unchanged. **Fixed**. The vertical scroll bar's length is the engine's (`scroll_bar.xml`), so it ends 7 units lower.
+- Language change while playing (2.5.4): our cached windows are dropped on `on_localization_change` and built again. The game's own Encyclopedia caches its window too and keeps the old texts until a save is loaded; not ours.
 - Active Task UI Enhancements: `ui_pda_map_tasks` moves its counter to 43, 101 while it is at that mod's default place (its MCM values). **Fixed**.
 - Text fit (20): options are `pda_taskboard/text_fit_*`; `moved_from` in `taskboard_text_fit_mcm` brings old values over.
 - Notes icon: `tools/make_notes_icon.py`.
@@ -80,11 +83,11 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `crosshair_opacity`) on taskboard cards, the tasklist and notifications. Notifications fade children by replacing their alpha, so they use
   `qip_scope_<20..90>.dds` with the opacity baked in (`tools/scope.py`); found by its texture rect in the 01/09 sheet. Not in the message history (XML).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
-  `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `portrait_scale` 1-3 (2),
+  `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `notify_frame_style` "bevel" / "plain" (bevel; Expand, 2026-12-17, 2.5.4), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
-- **Fixed**: frame corner colours (`taskboard_icon_frames.script`). Notifications: bevelled corner, dark triangle over the game picture accepted (Expand, 2026-12-17; back in 2.5.3). Contacts portraits: plain frame, no cut corner.
+- **Fixed**: frame corner colours (`taskboard_icon_frames.script`). Notifications: the bevel (default) shows a dark triangle over the game picture, accepted (Expand, 2026-12-17). Contacts portraits: plain frame, no cut corner.
 - Notification pictures: the engine crops them to the box in UI units (16:9: 25% of the width); `pdax_news_items` (00) shows wide ones whole. **Fixed**. The pictures
   themselves are fine, don't redraw them for that (scales; Expand, 2026-12-17). The message history has the same engine crop, not changed.
 - 04 also frames Contacts portraits, Encyclopedia pictures, our statistics tab and the message history (MCM `pda_frames`); details: `docs/notes.md`, "PDA frames".
@@ -114,6 +117,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
+- 2.5.4: not tested in game (map gap, language switch, Back to Launcher, plain frame, taskboard without the cancel section, the new Contacts answers).
 - 2.5.0 to 2.5.3: nothing tested in game (unit tests only). Check: lower key (sender of the Escape in the log), tabs without the panel, counter place, MCM values after the move.
 - 2.4.0: all 15 `pdaxct` scenarios passed (2026-12-17, over two runs). Looks (icons, reticle, buttons) not checked by eye. The MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)`
   no longer holds Contacts and the task rules: it needs links for 11 and 12 too.

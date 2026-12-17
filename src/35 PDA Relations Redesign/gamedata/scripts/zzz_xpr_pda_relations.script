@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.3 by Expand: PDA Relations Redesign
+-- PDA Expanded 2.5.4 by Expand: PDA Relations Redesign
 -- Own layout for the PDA "Relations" tab. Only ui_pda_relations_tab.get_ui is replaced; the companion
 -- update and tooltips are the stock ones.
 
@@ -402,4 +402,6 @@ function on_game_start()
 	end
 	-- the stock get_ui is deliberately not called: this screen replaces it
 	ui_pda_relations_tab.get_ui = get_ui
+	-- the window keeps the texts it was created with
+	RegisterScriptCallback("on_localization_change", function() SINGLETON = nil end)
 end

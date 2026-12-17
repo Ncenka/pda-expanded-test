@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.3 by Expand: Contacts, the people behind the tab (the window is ui_pdax_contacts.script)
+-- PDA Expanded 2.5.4 by Expand: Contacts, the people behind the tab (the window is ui_pdax_contacts.script)
 -- People the player has talked to are remembered here; givers of taken tasks and people nearby are added when the list is built.
 
 local SAVE_KEY = "pdax_contacts"
@@ -296,7 +296,7 @@ end
 --							FACTION LINES
 ------------------------------------------------------------------------------------------------------------------
 -- st_pdax_ct_<kind>_<faction>_<n>, written by tools/contacts/make_lines.py
-local VARIANTS = { npc_story = 3, npc_items = 3, me_ok = 3, me_where = 2 }
+local VARIANTS = { npc_story = 3, npc_items = 3, npc_here = 3, npc_wait = 3, me_ok = 3, me_where = 2 }
 local FACTIONS = {
 	stalker = true, dolg = true, freedom = true, csky = true, ecolog = true, killer = true, army = true,
 	bandit = true, monolith = true, renegade = true, greh = true, isg = true,

@@ -4,7 +4,7 @@ import os, re
 from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', 'src', '11 Better Contacts', 'gamedata', 'configs', 'text')
-COUNT = {'npc_story': 3, 'npc_items': 3, 'me_ok': 3, 'me_where': 2}
+COUNT = {'npc_story': 3, 'npc_items': 3, 'npc_here': 3, 'npc_wait': 3, 'me_ok': 3, 'me_where': 2}
 
 sections, name = {}, None
 for n, line in enumerate(open(os.path.join(HERE, 'phrases.txt'), encoding='utf-8-sig'), 1):

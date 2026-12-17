@@ -40,6 +40,28 @@ RU: Отлично! Неси ко мне, рассчитаемся.
 EN: Don't leave it in some stash, hand it to me yourself.
 RU: Только по тайникам не прячь, отдай мне лично в руки.
 
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here stalker]
+EN: Sure, sending you my location.
+RU: Скинул координаты.
+
+EN: Here's where I am.
+RU: Вот, я здесь. Координаты отправил.
+
+EN: Marked it on your map.
+RU: Отметил тебе на карте.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait stalker]
+EN: Good. I'll be waiting.
+RU: Добро. Жду.
+
+EN: All right. Don't get yourself killed on the way.
+RU: Ладно. Смотри не сгинь по дороге.
+
+EN: Come on over.
+RU: Давай, подходи.
+
 # PLAYER (your own faction): agrees to come.
 [me_ok stalker]
 EN: All right, I'll be there soon.
@@ -84,6 +106,28 @@ RU: За картинки я не плачу. Товар покажешь лич
 EN: Excellent. Bring it whole, and don't sell it to anyone on the way.
 RU: Превосходно. Донеси в целости и никому по дороге не продай.
 
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here trader]
+EN: I move about less than anyone here. Sending you the spot.
+RU: Я тут меньше всех брожу. Скидываю место.
+
+EN: Here's my address.
+RU: Вот мой адрес.
+
+EN: Sending my location. Free of charge, for now.
+RU: Отправляю своё местоположение. Пока бесплатно.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait trader]
+EN: I'm waiting. Time is money, remember that.
+RU: Жду. Время - деньги, не забывай.
+
+EN: Good. I'm not closing just yet.
+RU: Хорошо. Я пока не закрываюсь.
+
+EN: Come by. Maybe you will find something to buy, too.
+RU: Заходи. Может, заодно и прикупишь чего.
+
 
 # ==================== Duty / Долг ====================
 
@@ -108,6 +152,28 @@ RU: Пока это не у меня в руках, приказ не выпол
 
 EN: Good work. Bring it in, I'll check it and sign it off.
 RU: Хорошая работа. Неси, проверю и закрою задачу.
+
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here dolg]
+EN: Transmitting my position.
+RU: Передаю своё расположение.
+
+EN: Position marked on your map. Proceed.
+RU: Позиция отмечена на твоей карте. Выдвигайся.
+
+EN: Sending my coordinates. Identify yourself to the sentries.
+RU: Высылаю координаты. Часовым назовись.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait dolg]
+EN: Accepted. I'm expecting your report.
+RU: Принято. Жду доклада.
+
+EN: Good. Move carefully and without delay.
+RU: Хорошо. Двигайся без задержек.
+
+EN: Understood. The sentries will be warned.
+RU: Понял. Часовых предупрежу.
 
 # PLAYER (your own faction): agrees to come.
 [me_ok dolg]
@@ -153,6 +219,28 @@ RU: Круто, чувак. Подваливай с этим добром и з�
 EN: No teleports yet, sorry. You'll have to carry it.
 RU: Телепорты пока не изобрели, извини. Придётся донести.
 
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here freedom]
+EN: Catch the point, man. I'm right there.
+RU: Лови точку, чувак. Я прямо там.
+
+EN: Sending you my spot. Just follow the music.
+RU: Скидываю тебе место. Дальше иди на музыку.
+
+EN: Here you go, it's on your map. Don't show the Duty guys!
+RU: Держи, уже на карте. Долговцам не показывай!
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait freedom]
+EN: Cool, man, no rush. We have all day.
+RU: Круто, чувак, не торопись. Весь день впереди.
+
+EN: Great! I'll save you a place by the fire.
+RU: Отлично! Придержу тебе место у костра.
+
+EN: Waiting, man. Easy on the road.
+RU: Жду, чувак. Лёгкой дороги.
+
 # PLAYER (your own faction): agrees to come.
 [me_ok freedom]
 EN: No problem, I'll drop by.
@@ -196,6 +284,28 @@ RU: Хорошо. Приходи с находкой и смотри под но
 
 EN: I need the thing itself, not a message about it. I'm waiting for you.
 RU: Мне нужна сама вещь, а не сообщение о ней. Жду тебя.
+
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here csky]
+EN: Sending you my location. Keep to the paths.
+RU: Отправляю своё местоположение. Держись троп.
+
+EN: I've marked the place for you. Check for new anomalies on the way.
+RU: Отметил тебе место. По пути проверяй, нет ли новых аномалий.
+
+EN: Here are my coordinates. The Zone is calm here for now.
+RU: Вот мои координаты. Зона здесь пока спокойна.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait csky]
+EN: Good. Take your time, the Zone doesn't like haste.
+RU: Хорошо. Не спеши, Зона не любит спешки.
+
+EN: I'm waiting. May your path be a clear one.
+RU: Жду. Чистого тебе пути.
+
+EN: All right. If the weather turns, wait it out.
+RU: Ладно. Если погода испортится, пережди.
 
 # PLAYER (your own faction): agrees to come.
 [me_ok csky]
@@ -241,6 +351,28 @@ RU: Доставьте, пожалуйста, лично. И умоляю, не 
 EN: Wonderful. The payment is ready, only the material is missing.
 RU: Замечательно. Оплата готова, не хватает только материала.
 
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here ecolog]
+EN: Certainly. I am sending you my coordinates.
+RU: Разумеется. Отправляю вам свои координаты.
+
+EN: One moment... Done, the place is on your map.
+RU: Минутку... Готово, место отмечено у вас на карте.
+
+EN: Here is my position, accurate to a few metres.
+RU: Вот моё положение с точностью до нескольких метров.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait ecolog]
+EN: Excellent. I look forward to seeing you.
+RU: Прекрасно. С нетерпением жду вас.
+
+EN: Very good. Please mind the radiation on the way.
+RU: Очень хорошо. Избегайте очагов радиации по дороге.
+
+EN: Thank you, colleague. I will be here.
+RU: Спасибо, коллега. Я буду на месте.
+
 # PLAYER (your own faction): agrees to come.
 [me_ok ecolog]
 EN: Agreed, I'll come to you.
@@ -284,6 +416,28 @@ RU: Доставь. Без хвоста и без шума.
 
 EN: The client needs the item, not your word. Bring it.
 RU: Заказчику нужна вещь, а не твоё слово. Неси.
+
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here killer]
+EN: Sending the location. Delete it afterwards.
+RU: Передаю местоположение. Потом удали.
+
+EN: Coordinates sent. Come without company.
+RU: Координаты отправлены. Приходи без компании.
+
+EN: Meeting point is on your map. Don't linger.
+RU: Точка встречи у тебя на карте. Не задерживайся.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait killer]
+EN: Good. I will see you before you see me.
+RU: Хорошо. Я увижу тебя раньше, чем ты меня.
+
+EN: Accepted. But I won't wait forever.
+RU: Принято. Только вечно ждать не стану.
+
+EN: Copy. Keep it quiet.
+RU: Принял. Только без шума.
 
 # PLAYER (your own faction): agrees to come.
 [me_ok killer]
@@ -329,6 +483,28 @@ RU: Доставить ко мне на пост. И на КПП не болта
 EN: Received. Bring the items and you'll get what you're owed.
 RU: Принял. Неси имущество, получишь, что причитается.
 
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here army]
+EN: Transmitting coordinates. Write them down.
+RU: Передаю координаты. Записывай.
+
+EN: My square is marked on your map.
+RU: Мой квадрат отмечен у тебя на карте.
+
+EN: Sending my position. Keep your weapon lowered near the post.
+RU: Высылаю своё расположение. Перед постом оружие опусти.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait army]
+EN: Roger. Waiting for you at the post.
+RU: Вас понял. Жду на посту.
+
+EN: Good. Carry on.
+RU: Добро. Выполняй.
+
+EN: Received. No detours and no drinking on the way.
+RU: Принял. По пути никуда не сворачивать и не пить.
+
 # PLAYER (your own faction): agrees to come.
 [me_ok army]
 EN: Yes, sir. I'm coming.
@@ -372,6 +548,28 @@ RU: Нет хабара, нет бабла. Принесёшь, тогда и п
 
 EN: Bring it yourself. And if something goes missing, I'll know.
 RU: Сам принеси. И если чего не хватит, я узнаю.
+
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here bandit]
+EN: Here's the spot. Bring a tail and you're done.
+RU: Держи точку. Хвост приведёшь - хана тебе.
+
+EN: Dropped it on your map. And keep your mouth shut.
+RU: Кинул тебе на карту. И чтоб никому ни слова.
+
+EN: There's my den, look. Don't get lost.
+RU: Вон моя хата, зырь. Не заблудись.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait bandit]
+EN: Come on, move it, I'm not going to wait all day.
+RU: Давай, шевелись, я тут весь день ждать не буду.
+
+EN: Deal. The boys won't touch you.
+RU: Заебись. Пацаны тебя не тронут.
+
+EN: Waiting. And don't you dare play me.
+RU: Жду. И не вздумай меня кинуть.
 
 # PLAYER (your own faction): agrees to come.
 [me_ok bandit]
@@ -417,6 +615,28 @@ RU: Монолит ждёт своего. Доставь.
 EN: Your faith is strong. Bring what you have found.
 RU: Вера твоя крепка. Принеси то, что нашёл.
 
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here monolith]
+EN: The path is open to you. Look at the map.
+RU: Путь тебе открыт. Взгляни на карту.
+
+EN: I serve here. Follow the sign.
+RU: Я несу службу здесь. Следуй за знаком.
+
+EN: The Monolith allows you to know this place.
+RU: Монолит дозволяет тебе узнать это место.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait monolith]
+EN: The Monolith sees your steps.
+RU: Монолит видит твои шаги.
+
+EN: I am waiting. Let nothing turn you from the path.
+RU: Я жду. Пусть ничто не собьёт тебя с пути.
+
+EN: So be it. Faith will protect you.
+RU: Да будет так. Вера защитит тебя.
+
 # PLAYER (your own faction): agrees to come.
 [me_ok monolith]
 EN: I will come. The Monolith leads me.
@@ -460,6 +680,28 @@ RU: Неси и даже не думай себе оставить.
 
 EN: Goods first. I've been fooled by promises before.
 RU: Сперва товар. Обещаниями меня уже кормили.
+
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here renegade]
+EN: Here. If you sell me out, I'll find you.
+RU: Вот. Сдашь меня - найду.
+
+EN: Sending it. I won't be sitting there long.
+RU: Скидываю. Долго я там сидеть не буду.
+
+EN: On your map now. Come from the front, so I can see you.
+RU: Теперь на карте. Подходи спереди, чтоб я тебя видел.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait renegade]
+EN: Well, we'll see. Keep your hands in sight.
+RU: Ну, посмотрим. Руки держи на виду.
+
+EN: Come, then. I'm watching the road.
+RU: Ну приходи. Я за дорогой слежу.
+
+EN: Hurry up, or I'll be gone.
+RU: Поживее, а то уйду.
 
 # PLAYER (your own faction): agrees to come.
 [me_ok renegade]
@@ -505,6 +747,28 @@ RU: Зона позволила тебе найти это. Теперь дон�
 EN: I am waiting. Do not let it fall into anyone else's hands.
 RU: Я жду. Не дай этому попасть в чужие руки.
 
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here greh]
+EN: The Zone will show you where I am. Look.
+RU: Зона покажет тебе, где я. Смотри.
+
+EN: The path is marked. Walk it without fear.
+RU: Путь отмечен. Иди по нему без страха.
+
+EN: I reveal my place to you. Others need not know it.
+RU: Открываю тебе своё место. Другим о нём знать незачем.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait greh]
+EN: Go. The Zone decides who arrives.
+RU: Иди. Зона решит, кто дойдёт.
+
+EN: I will wait as long as the Zone wills.
+RU: Я буду ждать, сколько велит Зона.
+
+EN: Good. Listen to the Zone on your way.
+RU: Хорошо. Слушай Зону по дороге.
+
 # PLAYER (your own faction): agrees to come.
 [me_ok greh]
 EN: The Zone will guide me to you.
@@ -548,6 +812,28 @@ RU: Подтверждаю. Передача только из рук в рук�
 
 EN: Good job. Payment after the package is inspected.
 RU: Хорошая работа. Оплата после осмотра груза.
+
+# NPC: you asked where to find him. Sends his location; the button "Check location" appears below.
+[npc_here isg]
+EN: Sending my coordinates now. Keep them classified.
+RU: Передаю координаты. Не разглашать.
+
+EN: Position uploaded to your map.
+RU: Позиция загружена на твою карту.
+
+EN: Transmitting location. Approach with caution.
+RU: Передаю местоположение. Приближайся осторожно.
+
+# NPC: you said you are coming. Says he waits.
+[npc_wait isg]
+EN: Copy. Standing by for your arrival.
+RU: Принял. Ожидаю прибытия.
+
+EN: Acknowledged. Stay off the main roads.
+RU: Подтверждаю. Держись подальше от больших дорог.
+
+EN: Roger. Maintain radio silence until then.
+RU: Понял. До встречи соблюдай радиомолчание.
 
 # PLAYER (your own faction): agrees to come.
 [me_ok isg]

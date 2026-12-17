@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.4
+
+Not tested in game.
+
+- Changing the game language while playing no longer leaves the old language in the Better Tasklist window, its map button, Contacts, Statistics, Relations and the RF receiver. No restart needed.
+- Better Tasklist: the leftover decoration above the scroll bar is gone.
+- Map tab: the map begins a little lower and no longer touches the filter buttons above it. Its bottom edge stays.
+- RF receiver: "Back to Launcher" is at the top right, where the Artefact Almanac has its "Back" button.
+- MCM, General: "Notification frame shape", cut corner (default, as before) or rectangle.
+- Better Taskboard: the "Cancel tasks" section is gone. Tasks are cancelled in Better Tasklist, Better Contacts or in person.
+- Contacts: the NPC now answers "Where do I find you?" (sends the location, then "Check location" opens the map centred on them) and "I'm coming". Three phrases each for every faction and traders, in both languages.
+
 ## 2.5.3
 
 Not tested in game.

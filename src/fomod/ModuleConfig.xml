@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.5.3 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.5.4 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
@@ -60,7 +60,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Taskboard" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Taskboard">
-            <description>A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, a choice of bounty targets and stashes, and a list for cancelling tasks. Fixes are included: long text stays inside its box, fetch tasks name the right item, cancel cards show details. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.</description>
+            <description>A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, and a choice of bounty targets and stashes. Tasks are cancelled in Better Tasklist, Better Contacts or in person. Fixes are included: long text stays inside its box, fetch tasks name the right item. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.</description>
             <image path="fomod\images\frames.jpg" />
             <conditionFlags><flag name="en_taskboard">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -471,7 +471,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Доска заданий" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Taskboard (доска заданий)">
-            <description>Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника, список для отмены заданий. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет, в списке отмены видны подробности. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.</description>
+            <description>Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника. Задания отменяются в Better Tasklist, Better Contacts или лично. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.</description>
             <image path="fomod\images\frames.jpg" />
             <conditionFlags><flag name="ru_taskboard">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>

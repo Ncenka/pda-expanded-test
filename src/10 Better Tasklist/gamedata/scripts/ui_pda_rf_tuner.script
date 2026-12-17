@@ -567,6 +567,7 @@ function mac_installed()
 	return getFS():exist("$game_scripts$", "mac_mcm.script") and mac_mcm and mac_mcm.add_app and true or false
 end
 
+-- Also after a language change: the window keeps the texts it was created with
 local function on_dart_pre_refresh()
 	SINGLETON = nil
 end
@@ -587,6 +588,7 @@ function on_game_start()
 	})
 
 	RegisterScriptCallback("actor_on_update", actor_on_update)
+	RegisterScriptCallback("on_localization_change", on_dart_pre_refresh)
 	RegisterScriptCallback("save_state", save_state)
 	RegisterScriptCallback("load_state", load_state)
 	-- DART rebuilds the PDA windows when its settings change

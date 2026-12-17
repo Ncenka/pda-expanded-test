@@ -160,7 +160,7 @@ T.test("every line the script can ask for exists in both languages", function()
 		local f = assert(io.open(os.getenv("LUA_TEST_SRC") .. "/../../11 Better Contacts/gamedata/configs/text/" .. lang .. "/ui_st_pdax_contacts_lines.xml", "rb"))
 		local text = f:read("*a")
 		f:close()
-		for kind, count in pairs({ npc_story = 3, npc_items = 3, me_ok = 3, me_where = 2 }) do
+		for kind, count in pairs({ npc_story = 3, npc_items = 3, npc_here = 3, npc_wait = 3, me_ok = 3, me_where = 2 }) do
 			for _, faction in ipairs({ "stalker", "trader", "dolg", "freedom", "csky", "ecolog", "killer", "army", "bandit", "monolith", "renegade", "greh", "isg" }) do
 				for n = 1, count do
 					local id = env.line_id(kind, faction, n)
@@ -226,17 +226,32 @@ T.test("finish not possible remotely: invitation by kind and factions, nothing h
 		local t = w.env.start("a", "finish", w.giver)
 		T.eq(w.log(t), "me st_ordered_task_query_finished|npc " .. kind .. ":bandit")
 		T.eq(t.replies[1].text, "me_ok:dolg")
-		T.eq(w.acts(t), "close,map")
-		T.eq(#w.calls, 0)
+		T.eq(w.acts(t), "coming,where")
 		w.env.choose(t, 2)
+		T.ok(not t.closed)
+		T.eq(t.log[3].text .. "|" .. t.log[4].text, "me_where:dolg|npc_here:bandit")
+		T.eq(w.acts(t), "map,close")
+		w.env.choose(t, 1)
 		T.ok(t.closed and t.show_map)
+		T.eq(#w.calls, 0)
 	end
+end)
+
+T.test("'I'm coming': the NPC answers before the conversation is closed", function()
+	local w = talk_setup({ a = { reason = "storyline" } })
+	local t = w.env.start("a", "finish", w.giver)
+	w.env.choose(t, 1)
+	T.ok(not t.closed)
+	T.eq(t.log[3].text .. "|" .. t.log[4].text, "me_ok:dolg|npc_wait:bandit")
+	T.eq(w.acts(t), "close")
+	w.env.choose(t, 1)
+	T.ok(t.closed and not t.show_map)
 end)
 
 T.test("an unknown giver can't be shown on the map", function()
 	local w = talk_setup({ a = { reason = "storyline" } })
 	w.giver.id = 0
-	T.eq(w.acts(w.env.start("a", "finish", w.giver)), "close")
+	T.eq(w.acts(w.env.start("a", "finish", w.giver)), "coming")
 end)
 
 T.test("cancel: nothing is cancelled before the player confirms", function()

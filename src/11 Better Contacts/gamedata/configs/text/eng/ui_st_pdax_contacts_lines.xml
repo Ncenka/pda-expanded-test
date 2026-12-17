@@ -25,6 +25,24 @@
 	<string id="st_pdax_ct_npc_items_stalker_3">
 		<text>Don't leave it in some stash, hand it to me yourself.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_stalker_1">
+		<text>Sure, sending you my location.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_stalker_2">
+		<text>Here's where I am.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_stalker_3">
+		<text>Marked it on your map.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_stalker_1">
+		<text>Good. I'll be waiting.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_stalker_2">
+		<text>All right. Don't get yourself killed on the way.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_stalker_3">
+		<text>Come on over.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_stalker_1">
 		<text>All right, I'll be there soon.</text>
 	</string>
@@ -58,6 +76,24 @@
 	<string id="st_pdax_ct_npc_items_trader_3">
 		<text>Excellent. Bring it whole, and don't sell it to anyone on the way.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_trader_1">
+		<text>I move about less than anyone here. Sending you the spot.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_trader_2">
+		<text>Here's my address.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_trader_3">
+		<text>Sending my location. Free of charge, for now.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_trader_1">
+		<text>I'm waiting. Time is money, remember that.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_trader_2">
+		<text>Good. I'm not closing just yet.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_trader_3">
+		<text>Come by. Maybe you will find something to buy, too.</text>
+	</string>
 	<string id="st_pdax_ct_npc_story_dolg_1">
 		<text>Not on an open channel. Report to me in person.</text>
 	</string>
@@ -75,6 +111,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_dolg_3">
 		<text>Good work. Bring it in, I'll check it and sign it off.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_dolg_1">
+		<text>Transmitting my position.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_dolg_2">
+		<text>Position marked on your map. Proceed.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_dolg_3">
+		<text>Sending my coordinates. Identify yourself to the sentries.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_dolg_1">
+		<text>Accepted. I'm expecting your report.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_dolg_2">
+		<text>Good. Move carefully and without delay.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_dolg_3">
+		<text>Understood. The sentries will be warned.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_dolg_1">
 		<text>Understood. I'll report in person.</text>
@@ -109,6 +163,24 @@
 	<string id="st_pdax_ct_npc_items_freedom_3">
 		<text>No teleports yet, sorry. You'll have to carry it.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_freedom_1">
+		<text>Catch the point, man. I'm right there.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_freedom_2">
+		<text>Sending you my spot. Just follow the music.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_freedom_3">
+		<text>Here you go, it's on your map. Don't show the Duty guys!</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_freedom_1">
+		<text>Cool, man, no rush. We have all day.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_freedom_2">
+		<text>Great! I'll save you a place by the fire.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_freedom_3">
+		<text>Waiting, man. Easy on the road.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_freedom_1">
 		<text>No problem, I'll drop by.</text>
 	</string>
@@ -141,6 +213,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_csky_3">
 		<text>I need the thing itself, not a message about it. I'm waiting for you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_csky_1">
+		<text>Sending you my location. Keep to the paths.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_csky_2">
+		<text>I've marked the place for you. Check for new anomalies on the way.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_csky_3">
+		<text>Here are my coordinates. The Zone is calm here for now.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_csky_1">
+		<text>Good. Take your time, the Zone doesn't like haste.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_csky_2">
+		<text>I'm waiting. May your path be a clear one.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_csky_3">
+		<text>All right. If the weather turns, wait it out.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_csky_1">
 		<text>All right, I'll find a safe path to you.</text>
@@ -175,6 +265,24 @@
 	<string id="st_pdax_ct_npc_items_ecolog_3">
 		<text>Wonderful. The payment is ready, only the material is missing.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_ecolog_1">
+		<text>Certainly. I am sending you my coordinates.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_ecolog_2">
+		<text>One moment... Done, the place is on your map.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_ecolog_3">
+		<text>Here is my position, accurate to a few metres.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_ecolog_1">
+		<text>Excellent. I look forward to seeing you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_ecolog_2">
+		<text>Very good. Please mind the radiation on the way.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_ecolog_3">
+		<text>Thank you, colleague. I will be here.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_ecolog_1">
 		<text>Agreed, I'll come to you.</text>
 	</string>
@@ -207,6 +315,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_killer_3">
 		<text>The client needs the item, not your word. Bring it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_killer_1">
+		<text>Sending the location. Delete it afterwards.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_killer_2">
+		<text>Coordinates sent. Come without company.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_killer_3">
+		<text>Meeting point is on your map. Don't linger.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_killer_1">
+		<text>Good. I will see you before you see me.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_killer_2">
+		<text>Accepted. But I won't wait forever.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_killer_3">
+		<text>Copy. Keep it quiet.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_killer_1">
 		<text>Copy. I'm on my way.</text>
@@ -241,6 +367,24 @@
 	<string id="st_pdax_ct_npc_items_army_3">
 		<text>Received. Bring the items and you'll get what you're owed.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_army_1">
+		<text>Transmitting coordinates. Write them down.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_army_2">
+		<text>My square is marked on your map.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_army_3">
+		<text>Sending my position. Keep your weapon lowered near the post.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_army_1">
+		<text>Roger. Waiting for you at the post.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_army_2">
+		<text>Good. Carry on.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_army_3">
+		<text>Received. No detours and no drinking on the way.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_army_1">
 		<text>Yes, sir. I'm coming.</text>
 	</string>
@@ -273,6 +417,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_bandit_3">
 		<text>Bring it yourself. And if something goes missing, I'll know.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_bandit_1">
+		<text>Here's the spot. Bring a tail and you're done.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_bandit_2">
+		<text>Dropped it on your map. And keep your mouth shut.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_bandit_3">
+		<text>There's my den, look. Don't get lost.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_bandit_1">
+		<text>Come on, move it, I'm not going to wait all day.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_bandit_2">
+		<text>Deal. The boys won't touch you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_bandit_3">
+		<text>Waiting. And don't you dare play me.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_bandit_1">
 		<text>Okay, don't fuss, I'm coming.</text>
@@ -307,6 +469,24 @@
 	<string id="st_pdax_ct_npc_items_monolith_3">
 		<text>Your faith is strong. Bring what you have found.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_monolith_1">
+		<text>The path is open to you. Look at the map.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_monolith_2">
+		<text>I serve here. Follow the sign.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_monolith_3">
+		<text>The Monolith allows you to know this place.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_monolith_1">
+		<text>The Monolith sees your steps.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_monolith_2">
+		<text>I am waiting. Let nothing turn you from the path.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_monolith_3">
+		<text>So be it. Faith will protect you.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_monolith_1">
 		<text>I will come. The Monolith leads me.</text>
 	</string>
@@ -339,6 +519,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_renegade_3">
 		<text>Goods first. I've been fooled by promises before.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_renegade_1">
+		<text>Here. If you sell me out, I'll find you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_renegade_2">
+		<text>Sending it. I won't be sitting there long.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_renegade_3">
+		<text>On your map now. Come from the front, so I can see you.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_renegade_1">
+		<text>Well, we'll see. Keep your hands in sight.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_renegade_2">
+		<text>Come, then. I'm watching the road.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_renegade_3">
+		<text>Hurry up, or I'll be gone.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_renegade_1">
 		<text>Fine, I'm coming. No ambush.</text>
@@ -373,6 +571,24 @@
 	<string id="st_pdax_ct_npc_items_greh_3">
 		<text>I am waiting. Do not let it fall into anyone else's hands.</text>
 	</string>
+	<string id="st_pdax_ct_npc_here_greh_1">
+		<text>The Zone will show you where I am. Look.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_greh_2">
+		<text>The path is marked. Walk it without fear.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_greh_3">
+		<text>I reveal my place to you. Others need not know it.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_greh_1">
+		<text>Go. The Zone decides who arrives.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_greh_2">
+		<text>I will wait as long as the Zone wills.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_greh_3">
+		<text>Good. Listen to the Zone on your way.</text>
+	</string>
 	<string id="st_pdax_ct_me_ok_greh_1">
 		<text>The Zone will guide me to you.</text>
 	</string>
@@ -405,6 +621,24 @@
 	</string>
 	<string id="st_pdax_ct_npc_items_isg_3">
 		<text>Good job. Payment after the package is inspected.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_isg_1">
+		<text>Sending my coordinates now. Keep them classified.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_isg_2">
+		<text>Position uploaded to your map.</text>
+	</string>
+	<string id="st_pdax_ct_npc_here_isg_3">
+		<text>Transmitting location. Approach with caution.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_isg_1">
+		<text>Copy. Standing by for your arrival.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_isg_2">
+		<text>Acknowledged. Stay off the main roads.</text>
+	</string>
+	<string id="st_pdax_ct_npc_wait_isg_3">
+		<text>Roger. Maintain radio silence until then.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_isg_1">
 		<text>Copy that. En route.</text>
