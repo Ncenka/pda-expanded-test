@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.4.0
+
+Not tested in game.
+
+- Installer: Better Tasklist and Better Contacts are two options now, both on by default, and each works without the other. Without Better Contacts the tasklist's "Turn in" and "Cancel" act at once; without Better Tasklist "Show on map" of the Contacts tab opens the game's own map. Their shared task rules, reward message and MCM page (now "Better Tasklist and Contacts") come with either.
+- PDA notification "Item received": shows the icon of that item over the dimmed game picture. Not for messages inside a dialog.
+- The sniper task picture is black and white and has no reticle painted in. With the "Kill target crosshair" option the reticle is drawn over it, as over kill targets, on taskboard cards, in PDA notifications and in the Better Tasklist, and follows the MCM switch and opacity. Not in the PDA message history.
+- Contacts: button captions were off centre and backgrounds had the wrong width ("Show on map", "Pin", "Remove", "Close", task buttons).
+
 ## 2.3.0
 
 Not tested in game.

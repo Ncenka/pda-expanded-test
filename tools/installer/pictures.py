@@ -1,7 +1,7 @@
 """Draws the installer's demonstration pictures into src/fomod/images: python tools/installer/pictures.py
 Layouts are redrawn from the mod's own XML and textures; stat_shot.png and ../taskboard_shot.png are game screenshots.
 Pictures with words are made once per installer language (_en / _ru)."""
-import os
+import os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -118,6 +118,49 @@ def tasklist(l, r):
     d.text((290, 486), r('Money 1230 + items 415', 'Деньги 1230 + предметы 415'), DIM, font(22))
     d.text((290, 520), r('Money received: 1650', 'Получены деньги: 1650'), TEXT, font(27, True))
     save(im, 'tasklist_' + l)
+
+
+def contacts(l, r):
+    im, d = canvas('Better Contacts')
+    filters = r(['All', 'With tasks 3', 'Traders and services', 'Nearby'], ['Все', 'С заданиями 3', 'Торговцы и услуги', 'Рядом'])
+    x = 30
+    for i, t in enumerate(filters):
+        w = d.textlength(t, font(17)) + 34
+        button(d, (x, 72, x + w, 104), t, i == 0, 17)
+        x += w + 8
+    panel(d, (30, 116, 330, 576))
+    people = r([('Fanat', 'Loners, Cordon', 'ready: 1'), ('Samurai', 'Loners, Truck Cemetery', 'tasks: 1'),
+                ('Barman', 'Barman, Rostok', 'tasks: 2'), ('Sgt. Pashkov', 'Duty, Rostok', '')],
+               [('Фанат', 'Одиночки, Кордон', 'готово: 1'), ('Самурай', 'Одиночки, Свалка', 'заданий: 1'),
+                ('Бармен', 'Бармен, Бар', 'заданий: 2'), ('Сержант Пашков', 'Долг, Бар', '')])
+    for i, (name, sub, mark) in enumerate(people):
+        y = 124 + i * 86
+        if i == 0:
+            d.rectangle((34, y - 4, 326, y + 78), (52, 60, 56))
+        im.paste(fit(face(i), 56, 72), (42, y))
+        d.text((110, y + 6), name, TEXT, font(19, True))
+        d.text((110, y + 38), sub, DIM, font(15))
+        d.text((318, y + 8), mark, GREEN if i == 0 else AMBER, font(15), anchor='ra')
+    panel(d, (345, 116, 970, 576))
+    im.paste(fit(face(0), 96, 124), (360, 128))
+    d.text((472, 132), people[0][0], TEXT, font(24, True))
+    d.text((472, 168), r('Loners   Rank: Experienced   Reputation: Good', 'Одиночки   Ранг: Опытный   Репутация: Хорошая'), DIM, font(16))
+    for j, t in enumerate(r(['Show on map', 'Pin'], ['Показать на карте', 'Закрепить'])):
+        button(d, (472 + j * 190, 206, 652 + j * 190, 240), t, False, 16)
+    d.line((345, 266, 970, 266), LINE, 2)
+    d.text((360, 280), r('Clear the Meadow', 'Очистить Поляну'), TEXT, font(20, True))
+    d.text((955, 282), r('Ready to turn in', 'Готово к сдаче'), GREEN, font(16), anchor='ra')
+    lines = r([('Fanat', 'So, is it done?'), ('You', 'Done. The Meadow is clear.'), ('Fanat', 'Good work. Here is your pay.')],
+              [('Фанат', 'Ну что, сделал?'), ('Вы', 'Сделал. Поляна чиста.'), ('Фанат', 'Молодец. Вот твоя награда.')])
+    for k, (who, t) in enumerate(lines):
+        y = 324 + k * 44
+        d.text((360, y), who + ':', AMBER if k != 1 else GREEN, font(18, True))
+        d.text((470, y), t, TEXT, font(18))
+    d.line((345, 470, 970, 470), LINE, 2)
+    for k, t in enumerate(r(['1.  Thanks. Bye.', '2.  Where are you now?'], ['1.  Спасибо. Бывай.', '2.  Где ты сейчас?'])):
+        panel(d, (360, 484 + k * 42, 955, 518 + k * 42), (58, 74, 66) if k == 0 else (44, 49, 51))
+        d.text((374, 501 + k * 42), t, TEXT, font(17), anchor='lm')
+    save(im, 'contacts_' + l)
 
 
 def statistic(l, r):
@@ -365,9 +408,11 @@ def living(l, r):
 
 
 if __name__ == '__main__':
-    language()
+    if len(sys.argv) < 2:
+        language()
     for lang in ('en', 'ru'):
         tr = (lambda en, ru: ru) if lang == 'ru' else (lambda en, ru: en)
-        for draw in (tasklist, statistic, relations, notes, sounds, pins, zoom, map_none, map_res, meadow, clouds, offline, npcfix, portraits, choice, milspec, tiers, resolution,
+        for draw in (tasklist, contacts, statistic, relations, notes, sounds, pins, zoom, map_none, map_res, meadow, clouds, offline, npcfix, portraits, choice, milspec, tiers, resolution,
                      living):
-            draw(lang, tr)
+            if len(sys.argv) < 2 or draw.__name__ in sys.argv[1:]:   # names of pictures to draw, all by default
+                draw(lang, tr)

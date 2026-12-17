@@ -315,10 +315,8 @@ P['ui_icons_forest_bridge_30']=lambda: finish(over(tone(crop(big('encyclopedia_a
 P['ui_icons_cordon22']=lambda: finish(tone(crop(big('encyclopedia_locations_cordon_image'),.42,.5,.95),1.7,1.25,.8,1.15,48,(13,17)),.35,.4)   # warm evening light
 face('Odin_vistrel',lambda: sky('great_swamp',.6,.2,.6)()*.8,part=(0,.3,.1,.3),k=.6,expo=.95,gam=1.05,sat=1.)   # the kill-quest target: hooded, mouth covered, seen through a scope
 @top(K+'Odin_vistrel')
-def _(i):   # the same reticle as on a real target's face (overlay of HD PDA Icons Overhaul), its default 60 % opacity
-    sys.path.append(os.path.join(ROOT,'mods/hd-pda-icons-overhaul/tools')); from scope import scope
-    r=np.array(scope((332,188)).resize((W,H),Image.BILINEAR)).astype(np.float32); m=r[...,3:]/255*.6
-    return (i*(1-m)+r[...,2::-1]*m).round().astype(np.uint8)
+def _(i):   # black and white like the kill targets on the taskboard (part 05); no reticle: the crosshair option (06) draws it over the picture in game, per MCM
+    g=cv2.cvtColor(i,cv2.COLOR_BGR2GRAY); return cv2.cvtColor(g,cv2.COLOR_GRAY2BGR)
 MAPS=dict(brush=2,ink=.3,smooth=0); ART={K+'Dolgi':dict(brush=3,ink=.25),K+'Odin_vistrel':dict(brush=3,ink=.2,pop=1.05),K+'Chuzhie_zaslugi':dict(brush=3,ink=.25),K+'Karti_mestnosti':MAPS,K+'Put_v_pripyat':MAPS,K+'Mesta_evakuatsii':MAPS,'ui_icons_bar_100rentgen18':MAPS,'ui_iconsTotal_defend_lager':MAPS}
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)

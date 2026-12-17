@@ -6,7 +6,7 @@ local function setup()
 	w.talk = function(id) w.partner = id and { id = function() return id end } or nil end
 	local class = { give_task = function(_, id, giver) w.calls[#w.calls + 1] = id .. ":" .. tostring(giver) w.task_info[id] = {} return "result" end }
 	w.class = class
-	w.script = T.load_script("../../10 Better Tasklist/gamedata/scripts/pdax_task_giver", {
+	w.script = T.load_script("../../12 Task Rules/gamedata/scripts/pdax_task_giver", {
 		db = { actor = { get_talking_npc = function() return w.partner end } },
 		alife_object = function(id) return w.objects[id] end,
 		task_manager = { CRandomTask = class, get_task_manager = function() return { task_info = w.task_info } end },

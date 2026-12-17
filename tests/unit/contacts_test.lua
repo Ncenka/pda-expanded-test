@@ -1,6 +1,6 @@
 local T = require("harness")
 
-local DIR = "../../10 Better Tasklist/gamedata/scripts/"
+local DIR = "../../11 Better Contacts/gamedata/scripts/"
 local HOUR, DAY = 3600, 24 * 3600
 
 -- A small world: people = { [id] = { name, section, alive, ... } }, tasks in progress, game seconds
@@ -157,7 +157,7 @@ end)
 T.test("every line the script can ask for exists in both languages", function()
 	local env = setup().env
 	for _, lang in ipairs({ "eng", "rus" }) do
-		local f = assert(io.open(os.getenv("LUA_TEST_SRC") .. "/../../10 Better Tasklist/gamedata/configs/text/" .. lang .. "/ui_st_pdax_contacts_lines.xml", "rb"))
+		local f = assert(io.open(os.getenv("LUA_TEST_SRC") .. "/../../11 Better Contacts/gamedata/configs/text/" .. lang .. "/ui_st_pdax_contacts_lines.xml", "rb"))
 		local text = f:read("*a")
 		f:close()
 		for kind, count in pairs({ npc_story = 3, npc_items = 3, me_ok = 3, me_where = 2 }) do

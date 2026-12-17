@@ -30,7 +30,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 
 ## Parts (`src/<folder>/gamedata`)
 
-00 Core (always; `hpio_mcm`: the MCM entry and its General page; `pdax_pda`: lower key and the Relations button), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
+00 Core (always; `hpio_mcm`: the MCM entry and its General page; `pdax_pda`: lower key and the Relations button), 01-09 pictures, 10 Better Tasklist, 11 Better Contacts, 12 Task Rules (shared by 10 and 11, installed with either), 20 Better Taskboard,
 30 Expanded PDA Statistic, 35 PDA Relations Redesign, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 65 Waypoint and Map Pins, 70-79 HD Map, 80-99 Fatal Error,
 100 Living Devices patch. Folder numbers are not the page order.
 
@@ -43,7 +43,10 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `lttz_ll_find_doctor`, `devushka_1_give`). `pdax_task_giver.script` wraps `task_manager.CRandomTask.give_task` and remembers the NPC in the open
   dialog (new tasks only, saved in `pdax_task_givers`), for display and the level / faction groups. Never write `task_giver_id` itself: `giver_dead`
   checks and rewards read it. Unknown giver: `ui_pdax_giver_unknown`, a painted render like the 01 pictures, not a flat symbol (Expand, 2026-12-16; `tools/make_unknown_giver.py`). **Fixed**, no MCM.
-- Contacts (2.2.0, in 10; Expand, 2026-12-17): `ui_pdax_contacts` (window, replaces `ui_pda_contacts_tab.get_ui`), `pdax_contacts` (people, save key
+- 10 and 11 are separate installer options, both on, each works alone (Expand, 2026-12-17; 2.4.0). 12 holds `pdax_tasks` (rules, map spots, `show_on_map`,
+  time texts), `pdax_task_giver`, the reward message and the MCM page. 10 checks for `pdax_contacts.script` (without it its buttons act at once);
+  `pdax_tasks.show_on_map` uses the tasklist's sub tab when `ui_pda_map_tasks.script` exists, else switches to the game's map tab.
+- Contacts (2.2.0, 11 since 2.4.0; Expand, 2026-12-17): `ui_pdax_contacts` (window, replaces `ui_pda_contacts_tab.get_ui`), `pdax_contacts` (people, save key
   `pdax_contacts`), `pdax_dialog` (conversation), `pdax_tasks` (task rules shared with the tasklist). Every remote finish and cancel goes through
   a conversation there, with the game's texts; storyline and blocked tasks, and item tasks with **MCM** `turn_in_item_tasks` off, get an invitation to come.
   The tasklist acts directly only in Warfare or with a PDA model without the tab. No cancel button for tasks that can't be cancelled.
@@ -56,33 +59,30 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `mod_game_pdax_map_zoom.ltx`; no runtime change of engine configs.
 - 35 (from `pda-relations-redesign`, 2.1.0): replaces `ui_pda_relations_tab.get_ui`, so `pdax_pda`'s caption removal
   only matters without it. Layout and colours **fixed**; no MCM. Marks: `tools/make_relations_marks.py`.
-- 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`; file names, MCM id and save keys are Catspaw's.
-  `tools/waypoints_strip.py <original gamedata>` regenerates all but `catsy_paw_mcm.script` and `ui_st_paw_lite.xml`.
-  Removed on purpose: HUD markers, hotkeys, cartography, ping, autotag. Related: 329 Fair Fast Travel, 413 Milspec PDA,
-  UI Rework (patches its windows), 287 Massive Text Overhaul. Reviews: `docs/reviews/`.
+- 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`, Catspaw's names; details: `docs/notes.md`, "Waypoint and Map Pins".
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
-- Lower key (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
-  through `level.press_action`, from a time event and after a log `flush`. 2.1.2 did it inside `on_before_key_press`; crash cause not proven
-  (no log, no dump). Expand (2026-12-16): F10 only reloads, F11 hides the HUD. With 2.1.5, R puts the PDA away instead of lowering it, although the log
-  says `PDA lowered=true` right after our key press. Cause open, no script found in the profile; 2.1.6 logs 2 s of PDA state and keys after the press (remove once solved).
+- Lower key (`pdax_pda.script`, presses the bound reload action; R puts the PDA away since 2.1.5, cause open): `docs/notes.md`, "Lower key".
 - Notes icon: `tools/make_notes_icon.py`.
+- Item notifications (00, `pdax_news_items`, 2.4.0, Expand 2026-12-17): wraps `news_manager.relocate_item` ("in" only, not while talking) and draws the
+  item's inventory icon over the dimmed game picture in `on_news_received` (the engine shows a news without delay synchronously). **Fixed**, no MCM.
+- 3t buttons: a Lua `SetWndSize` doesn't resize their background (engine), so buttons get XML nodes of their own size (`btn_<w>x<h>` in 11).
 - Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers, contacts and their conversations).
 
 ### Pictures (01-09)
 
 - 09 Scanline style: KVMA-like scanlines and saturation .65 baked into copies of the 01 and 02 sheets (`tools/scanlines.py`,
-  run again after either sheet changes). The sniper picture's reticle is the 06 overlay texture at 60 % (Expand, 2026-12-15).
+  run again after either sheet changes).
+- Sniper picture `ui_inGame2_Odin_vistrel` (Expand, 2026-12-17; 2.4.0): black and white, no reticle in the picture; 06 draws it (MCM `crosshair`,
+  `crosshair_opacity`) on taskboard cards, the tasklist and notifications. Notifications fade children by replacing their alpha, so they use
+  `qip_scope_<20..90>.dds` with the opacity baked in (`tools/scope.py`); found by its texture rect in the 01/09 sheet. Not in the message history (XML).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
   `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `portrait_scale` 1-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
 - **Fixed**: frame corner colours (`taskboard_icon_frames.script`).
-- 04 also frames the Contacts portraits (NPC frame) and Encyclopedia pictures (double line; achievement articles: notches at two
-  opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. The statistics tab of our `soc-style-pda` (leaderboard: NPC frame, achievements: notched ring) is framed too
-  (2026-12-16, wraps `socpda_stats_tab:InitControls/OnOpen`; not tested in game). The engine's own Statistics tab is built from XML: not framed. Message history: `modxml_zzz_hpio_log_frames.script`
-  adds the notification frame as `auto_static` children of the picture node (DXML; MCM `pda_frames`, applies after a load).
+- 04 also frames Contacts portraits, Encyclopedia pictures, our statistics tab and the message history (MCM `pda_frames`); details: `docs/notes.md`, "PDA frames".
 - 04 also frames the task cards of PDA My Tasks (`ui_pda_map_tasks`, wraps `pda_map_tasks_row:Fill`; MCM `frames`), and 03's idea applies there: a squad giver gets its first member's portrait (`offline_portraits`). Not tested in game (2026-12-16).
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
 - 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
@@ -108,6 +108,8 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
+- 2.4.0 (split, item icons, sniper reticle, Contacts buttons) is not tested in game. The MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)`
+  no longer holds Contacts and the task rules: it needs links for 11 and 12 too.
 - 2.2.0 (Contacts): all 9 scenarios of suite `pdaxct` passed on 2026-12-17 (`docs/history.md`). Open: checks by hand. 2.2.1 (restock time for service people only, stronger row highlight; Expand, 2026-12-17) is not tested in game.
 - 2.1.6 (compass, chimera, key log) and 2.1.5 (remembered givers, unknown-giver picture) is not tested in game.
 - Nothing of 2.0.0 to 2.1.0 is tested in game, the MO2 installer included. The lower key was checked in the engine source only.

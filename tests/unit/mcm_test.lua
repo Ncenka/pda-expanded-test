@@ -1,7 +1,7 @@
 local T = require("harness")
 
 local PARTS = {
-	pda_map_tasks_mcm = "10 Better Tasklist", pda_taskboard_mcm = "20 Better Taskboard",
+	pda_map_tasks_mcm = "12 Task Rules", pda_taskboard_mcm = "20 Better Taskboard",
 	taskboard_text_fit_mcm = "20 Better Taskboard", socpda_mcm = "30 Expanded PDA Statistic",
 	expand_pda_notes_mcm = "40 PDA Notes", pda_notif_sounds_mcm = "50 Expanded Notification Sounds",
 	catsy_paw_mcm = "65 Waypoint and Map Pins", mac_mcm = "80 FE PDA App Access",

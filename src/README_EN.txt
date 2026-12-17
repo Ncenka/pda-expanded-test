@@ -1,11 +1,11 @@
-PDA Expanded 2.3.0 by Expand
+PDA Expanded 2.4.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
 - Better Tasklist: your tasks on the PDA map tab, with filters, "Show on map", "Turn in" and "Abandon". A task turned in
   from the PDA pays money in place of reward items. The whole reward comes in one message, rounded up to 50.
-- Contacts tab (part of Better Tasklist): people who gave you tasks, people you talked to and people nearby. Tasks are turned
-  in and cancelled in a conversation there; "Turn in" and "Abandon" of the tasklist open it. Storyline tasks, and tasks
+- Better Contacts: a Contacts tab with the people who gave you tasks, people you talked to and people nearby. Tasks are turned
+  in and cancelled in a conversation there; "Turn in" and "Abandon" of the tasklist open it. Each of the two works without the other. Storyline tasks, and tasks
   that take items (option in MCM), are still turned in in person: the NPC asks you to come. Not in Warfare.
 - Better Taskboard: redesigned taskboard with task cards, portraits, frames and a list for cancelling tasks.
 - Expanded PDA Statistic: statistics like in Shadow of Chernobyl, deaths, read marks in the Encyclopedia.
@@ -20,6 +20,7 @@ One mod for the PDA. Pick the parts in the installer:
   up to twice as high), the Meadow level (GAMMA or Redux X Meadow) and clouds or no clouds, or keep your maps. Needs
   DirectX 10/11.
 - HD PDA pictures: icons, task pictures, quest items, larger message portraits, NPC portraits fix.
+- The PDA notification "Item received" shows the icon of that item.
 - Patches for Fatal Error 1.7.9.6, and a glow fix that needs the mod Living Devices v1.6.
 - With the 3D PDA raised to your face the R key lowers it so you can walk (key in MCM); the aim key raises it again.
 - The RF receiver app is in the app launcher of Fatal Error (Mod App Creator). Without a launcher the PDA has no RF
@@ -35,7 +36,7 @@ PDA Relations Redesign, Waypoint and Map Pins, Advanced map scale in the PDA, IL
 Say Yes on the Fatal Error page only if you use Fatal Error: without it the game will not work.
 
 SETTINGS (MCM)
-One entry, PDA Expanded, with a page for every installed part: General (key that lowers the PDA, map zoom, pictures, frames), Better Tasklist, Better Taskboard, Better Taskboard: text fit,
+One entry, PDA Expanded, with a page for every installed part: General (key that lowers the PDA, map zoom, pictures, frames), Better Tasklist and Contacts, Better Taskboard, Better Taskboard: text fit,
 Expanded PDA Statistic, PDA Notes, Expanded Notification Sounds, Personal Adjustable Waypoint. Settings of the replaced mods are kept.
 Map zoom works after a game restart. Your own sounds: gamedata/sounds/pda_notif_sounds/custom_1.ogg to custom_15.ogg.
 Do not paste text into PDA Notes with Ctrl+V.

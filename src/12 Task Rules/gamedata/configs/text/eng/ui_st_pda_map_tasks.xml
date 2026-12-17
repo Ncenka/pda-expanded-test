@@ -1,123 +1,123 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
 	<string id="st_pmap_show_in_list">
-		<text>Показать в списке заданий</text>
+		<text>Show in task list</text>
 	</string>
 	<string id="st_pmap_btn_map">
-		<text>Карта</text>
+		<text>Map</text>
 	</string>
 	<string id="st_pmap_active_task">
-		<text>Активное: %s</text>
+		<text>Active: %s</text>
 	</string>
 	<string id="st_pmap_no_active_task">
-		<text>Нет активного задания</text>
+		<text>No active task</text>
 	</string>
 	<string id="st_pmap_header">
-		<text>Взятые задания: %s</text>
+		<text>Tasks in progress: %s</text>
 	</string>
 	<string id="st_pmap_empty">
-		<text>Нет взятых заданий</text>
+		<text>No tasks taken</text>
 	</string>
 	<string id="st_pmap_storyline">
-		<text>[Сюжет]</text>
+		<text>[Story]</text>
 	</string>
 	<string id="st_pmap_set_active">
-		<text>Сделать активным</text>
+		<text>Set active</text>
 	</string>
 	<string id="st_pmap_active">
-		<text>Активное</text>
+		<text>Active</text>
 	</string>
 	<string id="st_pmap_giver_none">
-		<text>Заказчик неизвестен</text>
+		<text>Unknown giver</text>
 	</string>
 	<string id="st_pmap_giver_dead">
-		<text>Мёртв</text>
+		<text>Dead</text>
 	</string>
 	<string id="st_pmap_distance">
-		<text>%s м отсюда</text>
+		<text>%s m away</text>
 	</string>
 	<string id="st_pmap_taken">
-		<text>Взято</text>
+		<text>Taken</text>
 	</string>
 	<string id="st_pmap_time_dh">
-		<text>%s д %s ч назад</text>
+		<text>%sd %sh ago</text>
 	</string>
 	<string id="st_pmap_time_hm">
-		<text>%s ч %s мин назад</text>
+		<text>%sh %sm ago</text>
 	</string>
 	<string id="st_pmap_turn_in">
-		<text>Сдать задание</text>
+		<text>Turn in</text>
 	</string>
 	<string id="st_pmap_turning_in">
-		<text>Сдаётся</text>
+		<text>Turning in</text>
 	</string>
 	<string id="ui_mcm_menu_pda_map_tasks">
-		<text>Better Tasklist</text>
+		<text>Better Tasklist and Contacts</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_title">
-		<text>Better Tasklist: задания в КПК</text>
+		<text>Better Tasklist and Better Contacts</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_compensation_percent">
-		<text>Компенсация награды, %</text>
+		<text>Reward compensation, %</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_compensation_percent_desc">
-		<text>При сдаче задания из КПК предметы из награды не выдаются: этот процент от их базовой стоимости добавляется к денежной награде, а сумма округляется вверх до 50. Тайники и репутация выдаются как обычно. При 0 предметы не компенсируются.</text>
+		<text>When a task is turned in from the PDA, reward items are not given; this percent of their base cost is added to the money reward, and the total is rounded up to 50. Stashes and goodwill are given as usual. At 0 items are not compensated.</text>
 	</string>
 	<string id="st_pmap_show_map">
-		<text>Показать на карте</text>
+		<text>Show on map</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_debug_log">
-		<text>Подробный лог</text>
+		<text>Verbose log</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_debug_log_desc">
-		<text>Писать в лог игры подробные сообщения мода с префиксом [Better Tasklist]. Ошибки пишутся всегда.</text>
+		<text>Write detailed mod messages prefixed with [Better Tasklist] to the game log. Errors are always logged.</text>
 	</string>
 	<string id="st_pmap_cancel">
-		<text>Отказаться</text>
+		<text>Abandon</text>
 	</string>
 	<string id="st_pmap_cancel_confirm">
-		<text>Точно отказаться?</text>
+		<text>Really abandon?</text>
 	</string>
 	<string id="st_pmap_cancelling">
-		<text>Отказ</text>
+		<text>Abandoning</text>
 	</string>
 	<string id="st_pmap_group_by">
-		<text>Группировать по:</text>
+		<text>Group by:</text>
 	</string>
 	<string id="st_pmap_mode_type">
-		<text>Типу</text>
+		<text>Type</text>
 	</string>
 	<string id="st_pmap_mode_level">
-		<text>Локации</text>
+		<text>Level</text>
 	</string>
 	<string id="st_pmap_mode_faction">
-		<text>Фракции заказчика</text>
+		<text>Giver faction</text>
 	</string>
 	<string id="st_pmap_cat_all">
-		<text>Все задания</text>
+		<text>All tasks</text>
 	</string>
 	<string id="st_pmap_cat_unknown_level">
-		<text>Локация неизвестна</text>
+		<text>Unknown level</text>
 	</string>
 	<string id="st_pmap_cat_unknown_faction">
-		<text>Без фракции</text>
+		<text>No faction</text>
 	</string>
 	<string id="st_pmap_type_other">
-		<text>Прочее</text>
+		<text>Other</text>
 	</string>
 	<string id="st_pmap_filter_caption">
-		<text>Фильтр:</text>
+		<text>Filter:</text>
 	</string>
 	<string id="st_pmap_mode_ready">
-		<text>Готовые к сдаче</text>
+		<text>Ready to turn in</text>
 	</string>
 	<string id="st_pmap_empty_ready">
-		<text>Нет заданий, готовых к сдаче</text>
+		<text>No tasks ready to turn in</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_turn_in_item_tasks">
-		<text>Сдача заданий с передачей предметов</text>
+		<text>Turn in tasks with item handover</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_turn_in_item_tasks_desc">
-		<text>Разрешить сдавать из КПК задания, которые при сдаче забирают предметы из инвентаря: принести предмет, курьер, замеры, квестовые предметы. Если выключено, такие задания сдаются только лично.</text>
+		<text>Allow turning in from the PDA the tasks that take items from the inventory when completed: fetch, courier, measurements, quest items. When off, such tasks are turned in personally only.</text>
 	</string>
 </string_table>

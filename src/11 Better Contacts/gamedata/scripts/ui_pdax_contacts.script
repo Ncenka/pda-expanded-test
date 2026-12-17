@@ -1,4 +1,4 @@
--- PDA Expanded 2.3.0 by Expand: Contacts tab
+-- PDA Expanded 2.4.0 by Expand: Contacts tab
 -- Replaces ui_pda_contacts_tab.get_ui. Left: people (pdax_contacts.build_list), right: the selected person with the tasks
 -- taken from them, or the conversation about a task (pdax_dialog).
 
@@ -43,6 +43,12 @@ local function place(wnd, x, y, w, h)
 	return wnd
 end
 
+-- A 3t button's background keeps the size of its XML node (SetWndSize from Lua doesn't resize it), so each size has a
+-- node btn_<w>x<h> in pdax_contacts.xml
+local function button_at(parent, x, y, w, h)
+	return place(xml:Init3tButton(string.format("btn_%dx%d", w, h), parent), x, y)
+end
+
 local function text(parent, path, x, y, w, str, color)
 	local wnd = xml:InitTextWnd(path, parent)
 	place(wnd, x, y, w, wnd:GetHeight())
@@ -83,7 +89,7 @@ local function place_text(e)
 	elseif pdax_contacts.is_place_live(e) or not e.seen then
 		return game.translate_string(e.level)
 	end
-	return strformat(tr("seen"), game.translate_string(e.seen.level), ui_pda_map_tasks.format_seconds(pdax_contacts.seconds_since(e.seen.time)))
+	return strformat(tr("seen"), game.translate_string(e.seen.level), pdax_tasks.format_seconds(pdax_contacts.seconds_since(e.seen.time)))
 end
 
 local function join(a, b, sep)
@@ -127,12 +133,12 @@ function pdax_task_row:__init(task, locked) super()
 	local title = obj.current_title and game.translate_string(obj.current_title) or task.game_task:get_title() or task.id
 	text(self, "txt_big", 10, 8, 320, title, CLR.white)
 	text(self, "txt_r", TASK_W - 146, 9, 140, tr(task.ready and "state_ready" or "state_active"), task.ready and CLR.green or CLR.gold)
-	local taken = game.translate_string("st_pmap_taken") .. " " .. ui_pda_map_tasks.format_elapsed(obj.inited_time)
+	local taken = game.translate_string("st_pmap_taken") .. " " .. pdax_tasks.format_elapsed(obj.inited_time)
 	text(self, "txt_l", 10, 30, 320, join(task.storyline and game.translate_string("st_pmap_storyline") or "", taken, "   "), CLR.dim)
 
 	local x = 10
 	local function button(key, caption, w)
-		local b = place(xml:Init3tButton("btn", self), x, 56, w, 26)
+		local b = button_at(self, x, 56, w, 26)
 		b:TextControl():SetText(caption)
 		x = x + w + 6
 		self[key] = b
@@ -142,7 +148,7 @@ function pdax_task_row:__init(task, locked) super()
 	if task.ready then
 		button("btn_finish", game.translate_string("st_pmap_turn_in"), 110):Enable(not locked)
 	end
-	task.spot_id = ui_pda_map_tasks.get_task_spot(task)
+	task.spot_id = pdax_tasks.get_task_spot(task)
 	if task.spot_id and not task.ready then
 		button("btn_target", tr("show_target"), 110)
 	end
@@ -224,7 +230,7 @@ function pdax_contacts_tab:InitControls()
 	self.line1 = text(self, "txt_l", x, 159, 400)
 	self.line2 = text(self, "txt_l", x, 178, 400, "", CLR.dim)
 	local function head_button(dx, w, name, fn)
-		local b = place(xml:Init3tButton("btn", self), x + dx, 201, w, 24)
+		local b = button_at(self, x + dx, 201, w, 24)
 		self:Bind(b, name, fn)
 		return b
 	end
@@ -235,7 +241,7 @@ function pdax_contacts_tab:InitControls()
 	self.btn_remove:TextControl():SetText(tr("remove"))
 	hline(self, MAIN_X, 244, MAIN_R - MAIN_X)
 	self.caption = text(self, "txt_l", MAIN_X + 12, 254, 380, "", CLR.dim)
-	self.btn_close = place(xml:Init3tButton("btn", self), MAIN_R - 78, 251, 70, 24)
+	self.btn_close = button_at(self, MAIN_R - 78, 251, 70, 24)
 	self.btn_close:TextControl():SetText(tr("close"))
 	self:Bind(self.btn_close, "pdax_ct_close", function() self:OnCloseTalk() end)
 	hline(self, MAIN_X, 281, MAIN_R - MAIN_X)
@@ -497,7 +503,7 @@ local function show_person(e)
 		level.map_add_object_spot(e.id, MARKER, e.name)
 		marked_id = e.id
 	end
-	ui_pda_map_tasks.show_on_map(e.id)
+	pdax_tasks.show_on_map(e.id)
 end
 
 function pdax_contacts_tab:OnMap()
@@ -509,7 +515,7 @@ end
 function pdax_contacts_tab:OnTarget(i)
 	local task = self.entry and self.entry.tasks[i]
 	if task and task.spot_id then
-		ui_pda_map_tasks.show_on_map(task.spot_id)
+		pdax_tasks.show_on_map(task.spot_id)
 	end
 end
 

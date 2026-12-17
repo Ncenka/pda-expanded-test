@@ -1,0 +1,94 @@
+-- PDA Expanded 2.4.0 by Expand: the PDA notification "Item received" shows the item's own inventory icon.
+-- news_manager.relocate_item is wrapped: while it runs, the item's section is kept. The engine shows a news without delay
+-- at once, inside give_game_news, so on_news_received of that call sees it. The game's picture stays as a dimmed
+-- background and the item icon is drawn over it, fitted, as a direct child of the message so it fades with it.
+-- Dialog messages (give_talk_message2, while talking) are not PDA notifications and stay as they are. Fixed, no MCM;
+-- never per frame, no save data.
+
+local TAG = "[PDAX]"
+local DIM = 70         -- brightness of the game's picture behind the item (0-255)
+local PAD = .1         -- free margin around the item icon, part of the picture's size
+
+local pending = nil    -- section of the item whose news is being sent
+local patched, failed = false, false
+local xml
+
+local function log_once(fmt, ...)
+	if not failed then
+		failed = true
+		printf("!" .. TAG .. " " .. fmt, ...)
+	end
+end
+
+local function finish(...)
+	pending = nil
+	return ...
+end
+
+local function install()
+	if patched then
+		return
+	end
+	patched = true
+	local original = news_manager and news_manager.relocate_item
+	if type(original) ~= "function" then
+		log_once("news_manager.relocate_item not found, item notifications keep the game's picture")
+		return
+	end
+	news_manager.relocate_item = function(actor, kind, item, ...)
+		if kind == "in" and type(item) == "string" and db.actor and not db.actor:is_talking() then
+			pending = item
+		end
+		return finish(original(actor, kind, item, ...))
+	end
+end
+
+local function item_icon(message, icon, sec)
+	if not ini_sys:section_exist(sec) then
+		return
+	end
+	local w = (ini_sys:r_float_ex(sec, "inv_grid_width") or 0) * 50
+	local h = (ini_sys:r_float_ex(sec, "inv_grid_height") or 0) * 50
+	if w <= 0 or h <= 0 then
+		return
+	end
+	local x = (ini_sys:r_float_ex(sec, "inv_grid_x") or 0) * 50
+	local y = (ini_sys:r_float_ex(sec, "inv_grid_y") or 0) * 50
+
+	-- UI units are wider than screen pixels on a wide screen: keep the icon's own proportions
+	local kx = utils_xml and utils_xml.screen_ratio and utils_xml.screen_ratio() or 1
+	local bw, bh = icon:GetWidth(), icon:GetHeight()
+	local s = math.min(bw * (1 - 2 * PAD) / (w * kx), bh * (1 - 2 * PAD) / h)
+	local dw, dh = w * kx * s, h * s
+	local pos = icon:GetWndPos()
+
+	if not xml then
+		xml = CScriptXmlInit()
+		xml:ParseFile("pdax_news_item.xml")
+	end
+	local st = xml:InitStatic("item", message)
+	st:InitTexture(utils_xml.get_icons_texture(sec))
+	st:SetTextureRect(Frect():set(x, y, x + w, y + h))
+	st:SetStretchTexture(true)
+	st:SetWndPos(vector2():set(pos.x + (bw - dw) / 2, pos.y + (bh - dh) / 2))
+	st:SetWndSize(vector2():set(dw, dh))
+	-- only the alpha is replaced while the message fades, so the colour stays
+	icon:SetTextureColor(GetARGB(255, DIM, DIM, DIM))
+end
+
+local function on_news_received(message, time_text, caption_text, msg_text, icon)
+	local sec = pending
+	pending = nil
+	if not (sec and message and icon) then
+		return
+	end
+	local ok, err = pcall(item_icon, message, icon, sec)
+	if not ok then
+		log_once("item icon on a notification failed (%s): %s", sec, tostring(err))
+	end
+end
+
+function on_game_start()
+	install()
+	RegisterScriptCallback("on_news_received", on_news_received)
+end

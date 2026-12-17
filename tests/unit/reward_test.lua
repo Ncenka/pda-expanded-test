@@ -1,6 +1,6 @@
 local T = require("harness")
 
-local DIR = "../../10 Better Tasklist/gamedata/scripts/"
+local DIR = "../../12 Task Rules/gamedata/scripts/"
 
 local function setup()
 	local w = { money = 0, news = {} }

@@ -33,5 +33,19 @@ def scope(size=(166, 120), alpha=1.0, shadow=.58):
     top.putalpha(m.point(lambda v: round(v * alpha)))
     return Image.alpha_composite(under, top)
 
+# PDA notifications fade their children by replacing the texture alpha (engine, CUIColorAnimConrollerContainer), so the
+# script can't set the opacity there: copies with the opacity baked in, qip_scope_<percent>.dds, 20 to 90 in steps of 10
+# (100 is qip_scope.dds). zzz_quest_item_pictures_scope.script picks the nearest one.
+STEPS = range(20, 100, 10)
+
 if __name__ == '__main__':
-    scope().save(sys.argv[1] if len(sys.argv) > 1 else OUT)
+    if len(sys.argv) > 1:
+        scope().save(sys.argv[1])
+    else:
+        im = scope()
+        im.save(OUT)
+        for pct in STEPS:
+            v = im.copy()
+            v.putalpha(im.getchannel('A').point(lambda a: round(a * pct / 100)))
+            v.save(OUT.replace('.dds', '_%d.dds' % pct))
+

@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.3.0 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.4.0 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -83,60 +83,9 @@ local function get_target_info(target_id)
 	return str
 end
 
--- Map spot of the task: object id and spot type, nil if the task has no spot on the map.
--- Engine task getters are used when the engine exports them, otherwise the Lua task data.
-local function call_method(obj, name)
-	if not obj[name] then
-		return nil
-	end
-	local ok, v = pcall(obj[name], obj)
-	return ok and v or nil
-end
-
-function get_task_spot(task)
-	local t = task.game_task
-	local target_id = call_method(t, "get_map_object_id") or task.obj.current_target
-	local spot = call_method(t, "get_map_location") or task.obj.spot
-	target_id = tonumber(target_id)
-
-	if not (target_id and target_id ~= 65535 and spot and spot ~= "") then
-		return nil
-	end
-	if level.map_has_object_spot(target_id, spot) == 0 then
-		return nil
-	end
-	return target_id, spot
-end
-
--- Engine (xray-monolith, level_script.cpp):
---   level.map_pan_to(level_name, x, z, zoom_in)  -> CUIMapWnd::SetTargetMap(level_name, Fvector2(x, z), zoom_in)
---   level.map_pan_to_level(level_name, zoom_in)  -> CUIMapWnd::SetTargetMap(level_name, zoom_in), level center only
--- map_pan_to is the same call as the vanilla focus on a task (double click in the task list,
--- CUITaskWnd::TaskSetTargetMap): switches to the level map and moves it to the world x / z.
-
-function pan_map_to(target_id)
-	local se_obj = target_id and alife_object(target_id)
-	if not se_obj then
-		log("pan_map: target %s has no server object, map opened without focus", target_id)
-		return
-	end
-
-	local pos = se_obj.position
-	local lvl = alife():level_name(get_level_id(se_obj))
-	log("pan_map: target %s (%s) | level=%s current=%s | pos=%s", target_id, se_obj:name(), lvl, level.name(), pos)
-
-	if not level.map_pan_to then
-		log_error("pan_map: level.map_pan_to is not available in this engine")
-		return
-	end
-
-	local ok, err = pcall(level.map_pan_to, lvl, pos.x, pos.z, true)
-	if ok then
-		log("pan_map: level.map_pan_to(%s, %s, %s, true) called", lvl, pos.x, pos.z)
-	else
-		log_error("pan_map: level.map_pan_to failed: %s", err)
-	end
-end
+-- Map spots, map panning and time texts: pdax_tasks.script (shared with the Contacts tab); kept here under their old names
+get_task_spot, pan_map_to = pdax_tasks.get_task_spot, pdax_tasks.pan_map_to
+format_seconds, format_elapsed = pdax_tasks.format_seconds, pdax_tasks.format_elapsed
 
 -- Shows the selected sub tab: the PDA asks pda.set_active_subdialog again for eptTasks.
 -- Deferred to the next frame: this is called from a button callback of the window that the
@@ -170,23 +119,9 @@ local function show_subtab(new_subtab, on_done)
 	end)
 end
 
--- Opens the map centred on an object; used by the Contacts tab too
+-- Opens the map centred on an object; the Contacts tab calls it through pdax_tasks.show_on_map
 function show_on_map(target_id)
 	show_subtab("map", target_id and function() pan_map_to(target_id) end)
-end
-
-function format_seconds(sec)
-	local minutes = math.floor(sec / 60)
-	local hours = math.floor(minutes / 60)
-	local days = math.floor(hours / 24)
-	if days > 0 then
-		return string.format(tr("st_pmap_time_dh"), days, hours % 24)
-	end
-	return string.format(tr("st_pmap_time_hm"), hours, minutes % 60)
-end
-
-function format_elapsed(inited_time)
-	return inited_time and format_seconds(game.get_game_time():diffSec(inited_time)) or ""
 end
 
 ------------------------------------------------------------------------------------------------------------------
@@ -703,13 +638,22 @@ function pda_map_tasks_wnd:IsLocked()
 end
 
 -- Finishing and cancelling are a conversation with the task giver in the Contacts tab. Warfare shows its own tab there, so
--- in that mode the buttons act at once.
+-- in that mode the buttons act at once, and so they do without Better Contacts (a separate installer option).
+local contacts_installed = nil
+local function contacts_available()
+	if contacts_installed == nil then
+		contacts_installed = getFS():exist("$game_scripts$", "pdax_contacts.script") and getFS():exist("$game_scripts$", "ui_pdax_contacts.script") or false
+		log("Better Contacts installed: %s", contacts_installed)
+	end
+	return contacts_installed and pdax_contacts.available()
+end
+
 function pda_map_tasks_wnd:OnTurnIn(i)
 	local id = self.row_tasks[i]
 	if not id or self:IsLocked() then
 		return
 	end
-	if pdax_contacts.available() then
+	if contacts_available() then
 		pdax_contacts.open_task(id, "finish")
 		return
 	end
@@ -726,7 +670,7 @@ function pda_map_tasks_wnd:OnCancel(i)
 	if not id or self:IsLocked() then
 		return
 	end
-	if pdax_contacts.available() then
+	if contacts_available() then
 		pdax_contacts.open_task(id, "cancel")
 		return
 	end
@@ -1006,7 +950,7 @@ function pda_map_tasks_row:Fill(task)
 
 	-- Disabled while another task is processed and during the cooldown after it
 	-- In Contacts the giver answers for tasks that can't be turned in remotely too, so every ready task has the button
-	local show_turn_in = (task.can_turn_in or (pdax_contacts.available() and is_task_ready(task))) and not busy
+	local show_turn_in = (task.can_turn_in or (contacts_available() and is_task_ready(task))) and not busy
 	self.btn_turn_in:Show(show_turn_in)
 	if show_turn_in then
 		self.btn_turn_in:Enable(not task.locked)

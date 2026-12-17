@@ -71,7 +71,9 @@
 			<h r="170" g="170" b="170"/>
 		</text_color>
 	</row_hit>
-	<btn x="0" y="0" width="100" height="24" stretch="1">
+	<!-- Buttons get the size of their node: a Lua SetWndSize leaves a 3t button's background at the node size (engine,
+	     CUIWindow::SetWndSize_script is not virtual), so every size used by ui_pdax_contacts.script has its own node. -->
+	<btn_120x24 x="0" y="0" width="120" height="24" stretch="1">
 		<text align="c" vert_align="c" x="0" y="0" font="letterica16"></text>
 		<texture>ui_button_ordinary</texture>
 		<text_color>
@@ -80,7 +82,57 @@
 			<e r="200" g="200" b="200"/>
 			<h r="170" g="170" b="170"/>
 		</text_color>
-	</btn>
+	</btn_120x24>
+	<btn_80x24 x="0" y="0" width="80" height="24" stretch="1">
+		<text align="c" vert_align="c" x="0" y="0" font="letterica16"></text>
+		<texture>ui_button_ordinary</texture>
+		<text_color>
+			<t r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+			<e r="200" g="200" b="200"/>
+			<h r="170" g="170" b="170"/>
+		</text_color>
+	</btn_80x24>
+	<btn_76x24 x="0" y="0" width="76" height="24" stretch="1">
+		<text align="c" vert_align="c" x="0" y="0" font="letterica16"></text>
+		<texture>ui_button_ordinary</texture>
+		<text_color>
+			<t r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+			<e r="200" g="200" b="200"/>
+			<h r="170" g="170" b="170"/>
+		</text_color>
+	</btn_76x24>
+	<btn_70x24 x="0" y="0" width="70" height="24" stretch="1">
+		<text align="c" vert_align="c" x="0" y="0" font="letterica16"></text>
+		<texture>ui_button_ordinary</texture>
+		<text_color>
+			<t r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+			<e r="200" g="200" b="200"/>
+			<h r="170" g="170" b="170"/>
+		</text_color>
+	</btn_70x24>
+	<btn_110x26 x="0" y="0" width="110" height="26" stretch="1">
+		<text align="c" vert_align="c" x="0" y="0" font="letterica16"></text>
+		<texture>ui_button_ordinary</texture>
+		<text_color>
+			<t r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+			<e r="200" g="200" b="200"/>
+			<h r="170" g="170" b="170"/>
+		</text_color>
+	</btn_110x26>
+	<btn_100x26 x="0" y="0" width="100" height="26" stretch="1">
+		<text align="c" vert_align="c" x="0" y="0" font="letterica16"></text>
+		<texture>ui_button_ordinary</texture>
+		<text_color>
+			<t r="255" g="255" b="255"/>
+			<d r="110" g="110" b="110"/>
+			<e r="200" g="200" b="200"/>
+			<h r="170" g="170" b="170"/>
+		</text_color>
+	</btn_100x26>
 	<reply x="304" y="600" width="480" height="28" stretch="1">
 		<text align="l" vert_align="c" x="10" y="0" font="letterica16"></text>
 		<texture>ui_button_ordinary</texture>

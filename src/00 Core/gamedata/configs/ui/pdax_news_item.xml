@@ -1,0 +1,6 @@
+<w>
+	<!-- PDA notification item icon: pdax_news_items.script sets texture, rect, position and size -->
+	<item x="0" y="0" width="1" height="1" stretch="1">
+		<texture>ui\ui_icon_equipment</texture>
+	</item>
+</w>

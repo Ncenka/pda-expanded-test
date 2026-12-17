@@ -1,4 +1,4 @@
--- PDA Expanded 2.3.0 by Expand: taken tasks, turning them in and cancelling them from the PDA
+-- PDA Expanded 2.4.0 by Expand: taken tasks, turning them in and cancelling them from the PDA
 -- Shared by the task list of the map tab (ui_pda_map_tasks) and the Contacts tab (ui_pdax_contacts). Both only read the
 -- rules and call turn_in() / cancel(); rewards and their compensation are handled here.
 
@@ -405,6 +405,118 @@ function get_giver_info(giver_id)
 		str = str .. "\\n%c[255,200,60,60]" .. tr("st_pmap_giver_dead")
 	end
 	return str, icon
+end
+
+------------------------------------------------------------------------------------------------------------------
+--							MAP AND TIME (task list and Contacts tab)
+------------------------------------------------------------------------------------------------------------------
+-- Map spot of the task: object id and spot type, nil if the task has no spot on the map.
+-- Engine task getters are used when the engine exports them, otherwise the Lua task data.
+local function call_method(obj, name)
+	if not obj[name] then
+		return nil
+	end
+	local ok, v = pcall(obj[name], obj)
+	return ok and v or nil
+end
+
+function get_task_spot(task)
+	local t = task.game_task
+	local target_id = call_method(t, "get_map_object_id") or task.obj.current_target
+	local spot = call_method(t, "get_map_location") or task.obj.spot
+	target_id = tonumber(target_id)
+
+	if not (target_id and target_id ~= 65535 and spot and spot ~= "") then
+		return nil
+	end
+	if level.map_has_object_spot(target_id, spot) == 0 then
+		return nil
+	end
+	return target_id, spot
+end
+
+-- Engine (xray-monolith, level_script.cpp):
+--   level.map_pan_to(level_name, x, z, zoom_in)  -> CUIMapWnd::SetTargetMap(level_name, Fvector2(x, z), zoom_in)
+--   level.map_pan_to_level(level_name, zoom_in)  -> CUIMapWnd::SetTargetMap(level_name, zoom_in), level center only
+-- map_pan_to is the same call as the vanilla focus on a task (double click in the task list,
+-- CUITaskWnd::TaskSetTargetMap): switches to the level map and moves it to the world x / z.
+
+function pan_map_to(target_id)
+	local se_obj = target_id and alife_object(target_id)
+	if not se_obj then
+		log_debug("pan_map: target %s has no server object, map opened without focus", target_id)
+		return
+	end
+
+	local pos = se_obj.position
+	local lvl = alife():level_name(get_level_id(se_obj))
+	log_debug("pan_map: target %s (%s) | level=%s current=%s | pos=%s", target_id, se_obj:name(), lvl, level.name(), pos)
+
+	if not level.map_pan_to then
+		log_error("pan_map: level.map_pan_to is not available in this engine")
+		return
+	end
+
+	local ok, err = pcall(level.map_pan_to, lvl, pos.x, pos.z, true)
+	if ok then
+		log_debug("pan_map: level.map_pan_to(%s, %s, %s, true) called", lvl, pos.x, pos.z)
+	else
+		log_error("pan_map: level.map_pan_to failed: %s", err)
+	end
+end
+
+-- Opens the map tab centred on an object. With the task list (ui_pda_map_tasks) through its sub tab switch; without it
+-- the map tab is the game's own map window, so only the tab is switched. Deferred to the next frame: called from a button
+-- callback of a window the PDA hides while switching.
+local tasklist_checked, tasklist = false, nil
+local function get_tasklist()
+	if not tasklist_checked then
+		tasklist_checked = true
+		if getFS():exist("$game_scripts$", "ui_pda_map_tasks.script") and ui_pda_map_tasks and type(ui_pda_map_tasks.show_on_map) == "function" then
+			tasklist = ui_pda_map_tasks
+		end
+	end
+	return tasklist
+end
+
+function show_on_map(target_id)
+	local list = get_tasklist()
+	if list then
+		return list.show_on_map(target_id)
+	end
+	CreateTimeEvent("pdax_tasks", "show_on_map", 0, function()
+		local pda_menu = ActorMenu.get_pda_menu()
+		if not (pda_menu and pda_menu:IsShown()) then
+			return true
+		end
+		if pda_menu:GetActiveSection() ~= "eptTasks" then
+			local tab_control = pda_menu:GetTabControl()
+			if tab_control then
+				tab_control:SetActiveTab("eptTasks")
+			end
+		end
+		if target_id then
+			CreateTimeEvent("pdax_tasks", "show_on_map_pan", 0, function()
+				pan_map_to(target_id)
+				return true
+			end)
+		end
+		return true
+	end)
+end
+
+function format_seconds(sec)
+	local minutes = math.floor(sec / 60)
+	local hours = math.floor(minutes / 60)
+	local days = math.floor(hours / 24)
+	if days > 0 then
+		return string.format(tr("st_pmap_time_dh"), days, hours % 24)
+	end
+	return string.format(tr("st_pmap_time_hm"), hours, minutes % 60)
+end
+
+function format_elapsed(inited_time)
+	return inited_time and format_seconds(game.get_game_time():diffSec(inited_time)) or ""
 end
 
 ------------------------------------------------------------------------------------------------------------------

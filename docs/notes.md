@@ -57,3 +57,24 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
    Keep the denoiser off (Expand says the PC crashes are fixed, 2026-12-13).
 4. Marked pictures: `blender.exe --background --python tools/render_people.py -- <names>` (dict `S`, several per run), then `python tools/compose.py [id part]`; faction patches: `python tools/patches.py [id part]`; 2026-12-16 touch-ups: `python tools/marked2.py` (needs `render/masks/swiss_knife.png`).
 5. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets), then `python tools/scanlines.py`.
+
+## Lower key
+
+- Lower key (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
+  through `level.press_action`, from a time event and after a log `flush`. 2.1.2 did it inside `on_before_key_press`; crash cause not proven
+  (no log, no dump). Expand (2026-12-16): F10 only reloads, F11 hides the HUD. With 2.1.5, R puts the PDA away instead of lowering it, although the log
+  says `PDA lowered=true` right after our key press. Cause open, no script found in the profile; 2.1.6 logs 2 s of PDA state and keys after the press (remove once solved).
+
+## Waypoint and Map Pins
+
+- 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`; file names, MCM id and save keys are Catspaw's.
+  `tools/waypoints_strip.py <original gamedata>` regenerates all but `catsy_paw_mcm.script` and `ui_st_paw_lite.xml`.
+  Removed on purpose: HUD markers, hotkeys, cartography, ping, autotag. Related: 329 Fair Fast Travel, 413 Milspec PDA,
+  UI Rework (patches its windows), 287 Massive Text Overhaul. Reviews: `docs/reviews/`.
+
+## PDA frames
+
+- 04 also frames the Contacts portraits (NPC frame) and Encyclopedia pictures (double line; achievement articles: notches at two
+  opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. The statistics tab of our `soc-style-pda` (leaderboard: NPC frame, achievements: notched ring) is framed too
+  (2026-12-16, wraps `socpda_stats_tab:InitControls/OnOpen`; not tested in game). The engine's own Statistics tab is built from XML: not framed. Message history: `modxml_zzz_hpio_log_frames.script`
+  adds the notification frame as `auto_static` children of the picture node (DXML; MCM `pda_frames`, applies after a load).
