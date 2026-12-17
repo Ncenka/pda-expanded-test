@@ -1,8 +1,14 @@
 # Changelog
 
-## 2.5.4
+## 2.5.5
 
 Not tested in game.
+
+- "Item lost" notifications show the icon of the item you gave away, like "Item received".
+
+## 2.5.4
+
+Automated run of the Contacts and Tasklist scenarios passed (15 of 15); the other changes below are not tested in game.
 
 - Changing the game language while playing no longer leaves the old language in the Better Tasklist window, its map button, Contacts, Statistics, Relations and the RF receiver. No restart needed.
 - Better Tasklist: the leftover decoration above the scroll bar is gone.

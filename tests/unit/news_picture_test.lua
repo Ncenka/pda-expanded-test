@@ -29,4 +29,25 @@ T.test("nothing is changed where the engine doesn't crop, or without a texture r
 	T.eq(shown(0, 0, 41, 29), false)
 end)
 
+-- 2.5.5: a given-away item had only the game's "Item lost" picture
+T.test("received and given items get their icon, dialog messages don't", function()
+	local callback, asked, talking
+	local news = { relocate_item = function() callback({}, nil, nil, nil, {}) end }
+	T.load_script("../../00 Core/gamedata/scripts/pdax_news_items", {
+		news_manager = news,
+		db = { actor = { is_talking = function() return talking end } },
+		ini_sys = { section_exist = function(_, sec) asked = sec return false end },
+		RegisterScriptCallback = function(_, f) callback = f end,
+	}).on_game_start()
+	local function sent(kind)
+		asked = nil
+		news.relocate_item(nil, kind, "bread")
+		return asked
+	end
+	T.eq(sent("in"), "bread")
+	T.eq(sent("out"), "bread")
+	talking = true
+	T.eq(sent("out"), nil)
+end)
+
 return T.run()

@@ -70,7 +70,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - Active Task UI Enhancements: `ui_pda_map_tasks` moves its counter to 43, 101 while it is at that mod's default place (its MCM values). **Fixed**.
 - Text fit (20): options are `pda_taskboard/text_fit_*`; `moved_from` in `taskboard_text_fit_mcm` brings old values over.
 - Notes icon: `tools/make_notes_icon.py`.
-- Item notifications (00, `pdax_news_items`, 2.4.0, Expand 2026-12-17): wraps `news_manager.relocate_item` ("in" only, not while talking) and draws the
+- Item notifications (00, `pdax_news_items`, 2.4.0, Expand 2026-12-17): wraps `news_manager.relocate_item` ("in" and, since 2.5.5, "out"; not while talking) and draws the
   item's inventory icon over the dimmed game picture in `on_news_received` (the engine shows a news without delay synchronously). **Fixed**, no MCM.
 - 3t buttons: a Lua `SetWndSize` doesn't resize their background (engine), so buttons get XML nodes of their own size (`btn_<w>x<h>` in 11).
 - Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers, contacts and their conversations, header panels with the real DXML parser).
@@ -117,7 +117,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- 2.5.4: not tested in game (map gap, language switch, Back to Launcher, plain frame, taskboard without the cancel section, the new Contacts answers).
+- 2.5.4: all 15 `pdaxct` scenarios passed (2026-12-17), the new Contacts answers included. Not tested in game: map gap, language switch, Back to Launcher, plain frame, taskboard without the cancel section; looks by eye.
 - 2.5.0 to 2.5.3: nothing tested in game (unit tests only). Check: lower key (sender of the Escape in the log), tabs without the panel, counter place, MCM values after the move.
 - 2.4.0: all 15 `pdaxct` scenarios passed (2026-12-17, over two runs). Looks (icons, reticle, buttons) not checked by eye. The MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)`
   no longer holds Contacts and the task rules: it needs links for 11 and 12 too.

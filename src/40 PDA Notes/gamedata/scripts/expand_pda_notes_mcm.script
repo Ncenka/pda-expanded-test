@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.4 by Expand: PDA Notes, settings
+-- PDA Expanded 2.5.5 by Expand: PDA Notes, settings
 
 defaults = {
 	hotkey = DIK_keys.DIK_HOME,

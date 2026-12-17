@@ -4,6 +4,14 @@ The overhaul's own changelog is `CHANGELOG.md`.
 
 ## Test runs of PDA Expanded
 
+### 2.5.4, 2026-12-17, suite `pdaxct`, run 20261217-135800
+
+All 15 scenarios PASS (138 checks, no FAIL or SKIP). Installed 2.5.4 (parts 10, 11, 12 match `src`), profile
+`Claude Test`, save `claude_test`, Anomaly QUARK. No Lua error from this mod; the two distinct "File not found" errors
+come from `footstep_script` (Audio Expansion). `log-triage.ps1` lists 16 "FATAL blocks": inference, false matches on
+mod lines saying "Fatal Error". Not covered: language switch, Tasklist decoration, map gap, Back to Launcher, frame
+shape option, Taskboard section removal, the lower key; nothing checked by eye.
+
 ### 2.4.0, 2026-12-17, suite `pdaxct`, run 20261217-104411
 
 Rerun of the two FAILs below, after fixing the runner. Installed 2.4.0, profile `Claude Test`, save `claude_test`,

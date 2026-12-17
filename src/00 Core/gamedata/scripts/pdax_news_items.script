@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.4 by Expand: the PDA notification "Item received" shows the item's own inventory icon.
+-- PDA Expanded 2.5.5 by Expand: the PDA notifications "Item received" and "Item lost" show the item's own icon.
 -- news_manager.relocate_item is wrapped: while it runs, the item's section is kept. The engine shows a news without delay
 -- at once, inside give_game_news, so on_news_received of that call sees it. The game's picture stays as a dimmed
 -- background and the item icon is drawn over it, fitted, as a direct child of the message so it fades with it.
@@ -36,7 +36,7 @@ local function install()
 		return
 	end
 	news_manager.relocate_item = function(actor, kind, item, ...)
-		if kind == "in" and type(item) == "string" and db.actor and not db.actor:is_talking() then
+		if (kind == "in" or kind == "out") and type(item) == "string" and db.actor and not db.actor:is_talking() then
 			pending = item
 		end
 		return finish(original(actor, kind, item, ...))
