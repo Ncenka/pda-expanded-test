@@ -7,13 +7,13 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 
 - Page order: Language, Better Tasklist, Better Taskboard, Expanded PDA Statistic, PDA Relations Redesign, PDA Notes,
   Expanded Notification Sounds, Waypoint and Map Pins, Map Zoom, HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has a picture and text.
-- All authors gave permission for the merged parts (Expand, 2026-12-16), Catspaw (65) and DeadEnvoy (map ground, 70-73) included.
+- All authors gave permission for the merged parts (Expand, 2026-12-16), Catspaw (65) and DeadEnvoy (map ground, 70-79) included.
 - Reward: only tasks turned in from the PDA. **MCM** `pda_map_tasks/compensation_percent` (40); **fixed**: one message,
   round up to 50 (`better_tasklist_reward.script`). No money = no message, no rounding. Money paid later by a timer is separate.
 - Map zoom: **MCM** `hpio/map_zoom` 6-30 (27).
-- HD Map: ground detail of GAMMA's maps (358 DeadEnvoy), AI upscaled, colours and clouds of IL BetterMaps Grey (Expand disliked
-  IL's smeared ground). For default GAMMA, or with our Meadow map for Redux X Meadow. Global map in the installer: Sharp
-  8192x16384 (default) or Light 4096x8192, both BC1; level maps BC7 (DirectX 10/11).
+- HD Map (Expand, 2026-12-17): the maps of package HD-Map 0.2.4 (made outside this repo), copied by
+  `tools/hdmap/import_maps.py <package>`; never edit 70-79 by hand. Installer: none, default or upscaled resolution, Meadow of
+  GAMMA or Redux X Meadow, clouds or not. No "whole-Zone map of the Meadow mod" option: the mod ships none (Expand: skip).
 - A key lowers a raised 3D PDA (Expand, 2026-12-16): **MCM** `hpio/lower_pda_key` (R). Not the aim key (right click is used in the map)
   and not Esc or the PDA key (2.1.2, crash). Expand's setup: R belongs to AmmoCheck One Key, the game's reload is on F10, and
   AmmoCheck's `focuses_pda` didn't lower the PDA.
@@ -31,7 +31,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 ## Parts (`src/<folder>/gamedata`)
 
 00 Core (always; `hpio_mcm`: the MCM entry and its General page; `pdax_pda`: lower key and the Relations button), 01-09 pictures, 10 Better Tasklist, 20 Better Taskboard,
-30 Expanded PDA Statistic, 35 PDA Relations Redesign, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 65 Waypoint and Map Pins, 70-73 HD Map, 80-99 Fatal Error,
+30 Expanded PDA Statistic, 35 PDA Relations Redesign, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 65 Waypoint and Map Pins, 70-79 HD Map, 80-99 Fatal Error,
 100 Living Devices patch. Folder numbers are not the page order.
 
 - Installer: `tools/installer/make_fomod.py` writes `src/fomod/*.xml` (edit its table, never the XML) and must run again
@@ -66,9 +66,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   through `level.press_action`, from a time event and after a log `flush`. 2.1.2 did it inside `on_before_key_press`; crash cause not proven
   (no log, no dump). Expand (2026-12-16): F10 only reloads, F11 hides the HUD. With 2.1.5, R puts the PDA away instead of lowering it, although the log
   says `PDA lowered=true` right after our key press. Cause open, no script found in the profile; 2.1.6 logs 2 s of PDA state and keys after the press (remove once solved).
-- HD maps: `tools/hdmap/build_maps.py` (work files in `reports/hdmap`). No ageing of roads (Expand, 2026-12-16: the
-  abandoned look of 2.0.2-2.1.3 is dropped; `weather.py` is in git before 2.1.4). Uses the small video model on purpose:
-  realesrgan-x4plus smears the ground. Notes icon: `tools/make_notes_icon.py`.
+- Notes icon: `tools/make_notes_icon.py`.
 - Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers, contacts and their conversations).
 
 ### Pictures (01-09)

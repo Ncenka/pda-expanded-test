@@ -2,6 +2,7 @@
 Layouts are redrawn from the mod's own XML and textures; stat_shot.png and ../taskboard_shot.png are game screenshots.
 Pictures with words are made once per installer language (_en / _ru)."""
 import os
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 Image.MAX_IMAGE_PIXELS = None
@@ -172,7 +173,7 @@ def sounds(l, r):
     save(im, 'sounds_' + l)
 
 
-MAPS = SRC + '/70 HD Map/gamedata/textures/map/'
+MAPS = SRC + '/71 HD Map Sharp/gamedata/textures/map/'
 
 
 def zoom(l, r):
@@ -230,32 +231,45 @@ def pins(l, r):
     save(im, 'pins_' + l)
 
 
-def hdmap(l, r):
-    old = dds(OLD + 'map/map_l07_military.dds').convert('RGB')
-    new = dds(MAPS + 'map_l07_military.dds').convert('RGB')
+def ground(m, x=.34, y=.48, s=.14):
+    return m.crop((int(m.width * x), int(m.height * y), int(m.width * (x + s)), int(m.height * (y + s)))).convert('RGB')
 
-    def cut(m):
-        return m.crop((int(m.width * .34), int(m.height * .48), int(m.width * .48), int(m.height * .62)))
-    pair(r('HD Map for default GAMMA', 'HD Map для обычной GAMMA'), cut(old), cut(new),
-         r('GAMMA map', 'Карта GAMMA'), 'HD Map', 'hdmap_' + l)
-    red = dds(GAMMA + '/S.T.A.L.K.E.R. Anomaly Redux X Meadow update 1.6 PBR2/gamedata/textures/map/map_y04_pole.dds')
-    hd = dds(SRC + '/71 HD Map Redux X Meadow/gamedata/textures/map/map_y04_pole.dds')
 
-    def mid(m):
+def map_none(l, r):
+    im, d = canvas(r('Your maps stay', 'Карты не меняются'))
+    im.paste(fit(ground(dds(OLD + 'map/map_l07_military.dds')), 940, 450), (30, 116))
+    d.text((30, 76), r('GAMMA map', 'Карта GAMMA'), DIM, font(24, True))
+    save(im, 'map_none_' + l)
+
+
+def map_res(l, r):
+    def cut(folder):
+        return ground(Image.open(SRC + '/' + folder + '/gamedata/textures/map/map_l07_military.dds'), .39, .53, .05)
+    pair(r('HD maps, zoomed in', 'HD карты, приближение'), cut('72 HD Map Light Clouds'), cut('74 HD Map Sharp Clouds'),
+         r('Default resolution', 'Обычное разрешение'), r('Upscaled resolution', 'Увеличенное разрешение'), 'map_res_' + l)
+
+
+def meadow(l, r):
+    def mid(folder):
+        m = dds(SRC + '/' + folder + '/gamedata/textures/map/map_y04_pole.dds')
         base = Image.new('RGBA', m.size, (20, 20, 20, 255))
         base.alpha_composite(m)
-        return base.convert('RGB').crop((int(m.width * .56), int(m.height * .26), int(m.width * .68), int(m.height * .38)))
-    pair(r('HD Map: the Meadow from Redux X Meadow', 'HD Map: Поляна из Redux X Meadow'), mid(red), mid(hd),
-         r("The level mod's own map", 'Карта из мода локации'), 'HD Map', 'hdmap_meadow_' + l)
+        return ground(base, .48, .2, .24)
+    pair(r('Meadow (Pole) level', 'Локация «Поляна»'), mid('78 HD Map Sharp Meadow'), mid('79 HD Map Sharp Meadow Redux X'),
+         r('Default GAMMA', 'Обычная GAMMA'), 'Redux X Meadow', 'meadow_' + l)
 
 
-def global_map(l, r):
-    def cut(folder):
-        m = Image.open(SRC + '/' + folder + '/gamedata/textures/ui/ui_global_map.dds')
-        x, y, s = int(m.width * .445), int(m.height * .597), int(m.width * .03)
-        return m.crop((x, y, x + s, y + s)).convert('RGB')
-    pair(r('Global map, zoomed in', 'Общая карта, приближение'), cut('73 HD Map Light global map'), cut('72 HD Map Sharp global map'),
-         r('Light: 4096x8192, 16 MB', 'Лёгкая: 4096x8192, 16 МБ'), r('Sharp: 8192x16384, 64 MB', 'Чёткая: 8192x16384, 64 МБ'), 'global_map_' + l)
+def clouds(l, r):
+    def whole(folder):
+        return Image.open(SRC + '/' + folder + '/gamedata/textures/ui/ui_global_map.dds').convert('RGB')
+    a, b = whole('74 HD Map Sharp Clouds'), whole('75 HD Map Sharp Clear')
+    # the part of the Zone where the two differ most
+    diff = np.abs(np.asarray(a.resize((256, 512)), np.int16) - np.asarray(b.resize((256, 512)), np.int16)).sum(2).astype(float)
+    w, h = 80, 96
+    y, x = max(((y, x) for y in range(0, 512 - h, 8) for x in range(0, 256 - w, 8)), key=lambda p: diff[p[0]:p[0] + h, p[1]:p[1] + w].sum())
+    box = tuple(v * a.width // 256 for v in (x, y, x + w, y + h))
+    pair(r('Clouds on the maps', 'Облака на картах'), a.crop(box), b.crop(box),
+         r('With clouds', 'С облаками'), r('Without clouds', 'Без облаков'), 'clouds_' + l)
 
 
 def offline(l, r):
@@ -354,6 +368,6 @@ if __name__ == '__main__':
     language()
     for lang in ('en', 'ru'):
         tr = (lambda en, ru: ru) if lang == 'ru' else (lambda en, ru: en)
-        for draw in (tasklist, statistic, relations, notes, sounds, pins, zoom, hdmap, global_map, offline, npcfix, portraits, choice, milspec, tiers, resolution,
+        for draw in (tasklist, statistic, relations, notes, sounds, pins, zoom, map_none, map_res, meadow, clouds, offline, npcfix, portraits, choice, milspec, tiers, resolution,
                      living):
             draw(lang, tr)

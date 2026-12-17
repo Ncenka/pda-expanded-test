@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+
+Not tested in game.
+
+- HD Map: new maps (HD-Map 0.2.4). The installer offers: no map, default or upscaled resolution, Meadow of GAMMA or of Redux X Meadow, with or without clouds. They replace the maps of 2.2.x and the Sharp / Light choice of the global map.
+
 ## 2.2.1
 
 Not tested in game.

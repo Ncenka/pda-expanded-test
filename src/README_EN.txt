@@ -1,4 +1,4 @@
-PDA Expanded 2.2.1 by Expand
+PDA Expanded 2.3.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -16,8 +16,9 @@ One mod for the PDA. Pick the parts in the installer:
   Removed from the original: HUD markers, hotkeys, cartography mode, map ping and the autotag reticle. Fair Fast Travel
   cannot travel to new pins (quick pins already in your save still work).
 - Map Zoom: zoom the PDA map in closer, limit in MCM.
-- HD Map: grey maps in up to 4096 px, for default GAMMA or for Redux X Meadow, with GAMMA's ground detail. Needs
-  DirectX 10/11. The global map comes in two sizes: Sharp 8192x16384 (64 MB of video memory) or Light 4096x8192 (16 MB).
+- HD Map: improved maps of all levels and of the whole Zone. Pick the resolution (default: the game's own, or upscaled,
+  up to twice as high), the Meadow level (GAMMA or Redux X Meadow) and clouds or no clouds, or keep your maps. Needs
+  DirectX 10/11.
 - HD PDA pictures: icons, task pictures, quest items, larger message portraits, NPC portraits fix.
 - Patches for Fatal Error 1.7.9.6, and a glow fix that needs the mod Living Devices v1.6.
 - With the 3D PDA raised to your face the R key lowers it so you can walk (key in MCM); the aim key raises it again.

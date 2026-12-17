@@ -5,7 +5,7 @@ import os, cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = HERE + '/../../../reports/pda-hd/render/comp/ui_iconsTotal_storyline.png'
-MAP = HERE + '/../src/70 HD Map/gamedata/textures/map/map_marsh.dds'
+MAP = HERE + '/../src/71 HD Map Sharp/gamedata/textures/map/map_marsh.dds'
 N = 2400                      # plane, texels
 C, R = N / 2, 560.            # centre and radius of the dial
 NEEDLE = -62                  # degrees, as in the old picture: red end to the upper left

@@ -68,20 +68,29 @@ PAGES = [
             'Lets you zoom the PDA map in much closer. The limit is set in MCM, page PDA Expanded, from 6 (unmodded) to 30; 27 by default. A change works after a game restart. Replaces Advanced map scale in the PDA.',
             'Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.'),
           '60 Map Zoom')])]),
-    (('HD Map', 'HD Map: карта высокого качества'), {}, [('Choose your Meadow (Pole) level', 'Выберите вашу локацию «Поляна»', MAX1, [
-        o('map', REC, 'hdmap_{l}.jpg', ('HD Map for default GAMMA', 'HD Map для обычной GAMMA'), (
-            "PDA maps of all levels in up to 4096 px: the ground detail of GAMMA's own maps, AI upscaled, in the grey colours and with the clouds of IL BetterMaps Grey. For the usual GAMMA levels. Needs DirectX 10/11.",
-            'Карты всех локаций для КПК в разрешении до 4096 px: детали местности с карт самой GAMMA, увеличенные нейросетью, в серых цветах и с облаками IL BetterMaps Grey. Для обычных локаций GAMMA. Нужен DirectX 10/11.')),
-        o('map_redux', OPT, 'hdmap_meadow_{l}.jpg', ('HD Map for Redux X Meadow', 'HD Map для Redux X Meadow'), (
-            'The same maps, with the Meadow map made for "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.',
-            'Те же карты, но карта Поляны сделана для мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.'))]),
-        ('Global map (the whole Zone)', 'Общая карта (вся Зона)', ONE, [
-            o('sharp', REC, 'global_map_{l}.jpg', ('Sharp: 8192x16384', 'Чёткая: 8192x16384'), (
-                'The global map is the picture of the whole Zone you see when the PDA map is zoomed out or shows another level. Sharp has twice the resolution of the GAMMA map on each side and is a little sharper when you zoom in. Takes 64 MB of video memory. Installed only together with one of the HD Map choices above.',
-                'Общая карта - это картинка всей Зоны, которая видна, когда карта в КПК отдалена или показывает другую локацию. У чёткой разрешение вдвое выше по каждой стороне, чем у карты GAMMA, и при приближении она немного чётче. Занимает 64 МБ видеопамяти. Ставится только вместе с одним из вариантов HD Map выше.')),
-            o('light', OPT, 'global_map_{l}.jpg', ('Light: 4096x8192', 'Лёгкая: 4096x8192'), (
-                'The same picture in the resolution of the GAMMA map. Takes 16 MB of video memory: pick it if the game runs short of it. The level maps stay the same.',
-                'Та же картинка в разрешении карты GAMMA. Занимает 16 МБ видеопамяти: выбирайте, если игре её не хватает. Карты локаций остаются такими же.'))])]),
+    (('HD Map', 'HD Map: карта высокого качества'), {}, [
+        ('Maps', 'Карты', ONE, [
+            o('map_none', OPT, 'map_none_{l}.jpg', ('None: keep your maps', 'Не менять карты'), (
+                'No map is installed: the game keeps the maps it has. The two choices below do nothing.',
+                'Карты не ставятся: в игре остаются те, что есть. Два следующих выбора ничего не меняют.')),
+            o('map_light', OPT, 'map_res_{l}.jpg', ('HD maps, default resolution', 'HD карты, обычное разрешение'), (
+                "Improved PDA maps of all levels and of the whole Zone in the resolution of the game's maps: level maps up to 2048 px, the global map 4096x8192. Takes less video memory. Needs DirectX 10/11.",
+                'Улучшенные карты КПК всех локаций и всей Зоны в разрешении карт игры: локации до 2048 px, общая карта 4096x8192. Занимают меньше видеопамяти. Нужен DirectX 10/11.')),
+            o('map_sharp', REC, 'map_res_{l}.jpg', ('HD maps, upscaled resolution', 'HD карты, увеличенное разрешение'), (
+                'The same maps in up to twice the resolution on each side: level maps up to 4096 px, the global map 8192x16384. Sharper when you zoom in, takes about four times the video memory. Needs DirectX 10/11.',
+                'Те же карты в разрешении до двух раз выше по каждой стороне: локации до 4096 px, общая карта 8192x16384. Чётче при приближении, занимают примерно вчетверо больше видеопамяти. Нужен DirectX 10/11.'))]),
+        ('Meadow (Pole) level', 'Локация «Поляна»', ONE, [
+            o('meadow_default', REC, 'meadow_{l}.jpg', ('Default GAMMA Meadow', 'Поляна из обычной GAMMA'), (
+                'Pick this if you do not use the mod "S.T.A.L.K.E.R. Anomaly Redux X Meadow".',
+                'Выбирайте, если у вас нет мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow».')),
+            o('meadow_redux', OPT, 'meadow_{l}.jpg', ('Redux X Meadow', 'Redux X Meadow'), (
+                'The Meadow map made for the level of "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.',
+                'Карта Поляны для локации из мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.'))]),
+        ('Clouds', 'Облака', ONE, [
+            o('clouds', REC, 'clouds_{l}.jpg', ('With clouds', 'С облаками'), (
+                'Clouds lie over parts of the maps.', 'Части карт закрыты облаками.')),
+            o('clear', OPT, 'clouds_{l}.jpg', ('Without clouds', 'Без облаков'), (
+                'The maps show the whole ground.', 'На картах видна вся местность.'))])]),
     (('HD PDA pictures', 'HD картинки КПК'), {}, [
         ('Pictures', 'Картинки', ANY, [
             o('hd', REC, 'hd.jpg', ('HD icons and task pictures', 'HD иконки и картинки заданий'), (
@@ -149,9 +158,15 @@ ICONS = {('notier', 's1', 'r100'): ('81 FE 1x1 No Tier', '86 FE 1x1 Config'), ('
          ('notier', 's1', 'r50'): ('92 FE 1x1 No Tier Non-HD', '96 FE 1x1 Config Non-HD'), ('notier', 's2', 'r50'): ('93 FE 2x1 No Tier Non-HD', '97 FE 2x1 Config Non-HD'),
          ('tier', 's1', 'r50'): ('94 FE 1x1 With Tier Non-HD', '96 FE 1x1 Config Non-HD'), ('tier', 's2', 'r50'): ('95 FE 2x1 With Tier Non-HD', '97 FE 2x1 Config Non-HD')}
 
-# HD Map: (level maps, size of the global map) -> folders
-MAPS = {(m, g): levels + [(folder, 0)] for m, levels in (('map', [('70 HD Map', 0)]), ('map_redux', [('70 HD Map', 0), ('71 HD Map Redux X Meadow', 1)]))
-        for g, folder in (('sharp', '72 HD Map Sharp global map'), ('light', '73 HD Map Light global map'))}
+# HD Map: (resolution, Meadow level, clouds) -> folders; 'map_none' installs nothing
+def maps(res, meadow, sky):
+    r = 'HD Map ' + res
+    number = dict(Light=(70, 72, 73, 76, 77), Sharp=(71, 74, 75, 78, 79))[res]
+    return [('%d %s' % (number[0], r), 0), ('%d %s %s' % (number[1 if sky == 'Clouds' else 2], r, sky), 0),
+            ('%d %s Meadow%s' % (number[3 if meadow == 'default' else 4], r, '' if meadow == 'default' else ' Redux X'), 0)]
+
+MAPS = {('map_' + res.lower(), 'meadow_' + meadow, sky.lower()): maps(res, meadow, sky)
+        for res in ('Light', 'Sharp') for meadow in ('default', 'redux') for sky in ('Clouds', 'Clear')}
 
 out = []
 def w(depth, text): out.append('  ' * depth + text)
