@@ -1,4 +1,4 @@
--- PDA Expanded 2.4.0 by Expand: Contacts, the people behind the tab (the window is ui_pdax_contacts.script)
+-- PDA Expanded 2.5.0 by Expand: Contacts, the people behind the tab (the window is ui_pdax_contacts.script)
 -- People the player has talked to are remembered here; givers of taken tasks and people nearby are added when the list is built.
 
 local SAVE_KEY = "pdax_contacts"
@@ -165,12 +165,16 @@ function get_giver(task)
 	return se_obj and se_obj.id or UNKNOWN
 end
 
--- Not hostile people within the PDA's range, as on the game's own tab
+local function nearby_radius()
+	return ui_mcm and ui_mcm.get("pdax/pdax_contacts/nearby_radius") or pdax_contacts_mcm.NEARBY_RADIUS
+end
+
+-- Not hostile people within the radius, as on the game's own tab
 local function nearby_ids()
 	local list = {}
 	local actor = db.actor
 	local pos = actor:position()
-	local radius = (ini_sys:r_float_ex("device_pda", "radius") or 68) ^ 2
+	local radius = nearby_radius() ^ 2
 	local function add(id, check_relation)
 		local npc = id and level.object_by_id(id)
 		if npc and npc:alive() and pos:distance_to_sqr(npc:position()) <= radius

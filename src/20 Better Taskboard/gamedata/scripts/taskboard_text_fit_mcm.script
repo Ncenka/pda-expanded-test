@@ -1,23 +1,23 @@
--- MCM menu for Taskboard Redesign Text Fit by Expand
--- Defaults must match DEFAULTS in taskboard_text_fit.script (used when MCM is not installed).
-function mcm_page()
+-- MCM options of Better Taskboard's text fit, by Expand: the last section of the Better Taskboard page
+-- (pda_taskboard_mcm.script). Defaults must match DEFAULTS in taskboard_text_fit.script (used when MCM is not installed).
+-- Up to 2.4.0 they were a page of their own: moved_from tells hpio_mcm.script where the saved values are.
+function options()
 	local hdr_clr = {255, 200, 200, 200}
+	local function option(key, o)
+		o.id = "text_fit_" .. key
+		o.hint = "taskboard_text_fit_" .. key
+		o.moved_from = { "pdax/taskboard_text_fit/" .. key, "taskboard_text_fit/" .. key }
+		return o
+	end
 	return {
-		id = "taskboard_text_fit", sh = true, gr = {
-			{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_taskboard_text_fit_title", size = {512, 50}, spacing = 20 },
-			{ id = "credits", type = "desc", text = "ui_mcm_taskboard_text_fit_credits" },
-			{ id = "enabled", type = "check", val = 1, def = true },
-
-			{ id = "hdr_categories", type = "title", text = "ui_mcm_taskboard_text_fit_hdr_categories", align = "l", clr = hdr_clr },
-			{ id = "fit_categories", type = "check", val = 1, def = true },
-
-			{ id = "hdr_giver", type = "title", text = "ui_mcm_taskboard_text_fit_hdr_giver", align = "l", clr = hdr_clr },
-			{ id = "fit_giver", type = "check", val = 1, def = true },
-			{ id = "hide_faction_label", type = "check", val = 1, def = false },
-			{ id = "long_name", type = "list", val = 2, def = 1,
-				content = { {1, "shorten"}, {2, "hide_faction"} } },
-
-			{ id = "debug", type = "check", val = 1, def = false },
-		}
+		{ id = "divider_text_fit", type = "line" },
+		{ id = "text_fit_title", type = "title", text = "ui_mcm_taskboard_text_fit_title", align = "c", clr = hdr_clr },
+		{ id = "text_fit_credits", type = "desc", text = "ui_mcm_taskboard_text_fit_credits" },
+		option("enabled", { type = "check", val = 1, def = true }),
+		option("fit_categories", { type = "check", val = 1, def = true }),
+		option("fit_giver", { type = "check", val = 1, def = true }),
+		option("hide_faction_label", { type = "check", val = 1, def = false }),
+		option("long_name", { type = "list", val = 2, def = 1, content = { {1, "shorten"}, {2, "hide_faction"} } }),
+		option("debug", { type = "check", val = 1, def = false }),
 	}
 end

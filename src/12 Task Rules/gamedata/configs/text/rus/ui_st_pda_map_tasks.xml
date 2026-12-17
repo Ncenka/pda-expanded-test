@@ -52,10 +52,10 @@
 		<text>Сдаётся</text>
 	</string>
 	<string id="ui_mcm_menu_pda_map_tasks">
-		<text>Better Tasklist и Contacts</text>
+		<text>Better Tasklist</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_title">
-		<text>Better Tasklist и Better Contacts: задания в КПК</text>
+		<text>Better Tasklist: задания в КПК</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_compensation_percent">
 		<text>Компенсация награды, %</text>

@@ -1,4 +1,4 @@
--- PDA Expanded 2.4.0 by Expand: small changes to the PDA itself
+-- PDA Expanded 2.5.0 by Expand: small changes to the PDA itself
 -- 1. MCM pdax/hpio/lower_pda_key: lowers a raised 3D PDA. The game's own reload key does it without us; this key is for
 -- setups where a mod (AmmoCheck One Key) owns R and the game's reload action sits on another key.
 -- 2. Relations tab: the button that switches between words and numbers has no caption.
@@ -26,7 +26,8 @@ local function lower_key()
 end
 
 -- Diagnostics (2.1.6): on Expand's setup something puts the PDA away right after it was lowered. For 2 seconds after our key
--- press the log gets every change of the PDA's state and every key event.
+-- press the log gets every change of the PDA's state and every key event. The log of 2.4.0 showed an Escape press from inside
+-- our own one (same millisecond, 2026-12-17), sender unknown: see press_alone.
 local WATCH_MS = 2000
 local watch_until, watch_start, last_state = 0, 0, nil
 
@@ -66,6 +67,26 @@ local function watch_key(event)
 	end
 end
 
+-- Presses the key while the engine drops every other key sent from inside that press: something answers the reload key with
+-- an Escape, which puts the PDA away. Our key itself skips on_before_key_press, so nobody can take it as a reload.
+-- The engine looks level_input.on_key_press up by name at every key; it is back in place before this returns.
+local function press_alone(key)
+	local original = level_input.on_key_press
+	level_input.on_key_press = function(dik)
+		if dik == key then
+			return false
+		end
+		printf("%s dropped key %s sent during the PDA key\n%s", TAG, tostring(dik), debug.traceback())
+		return true
+	end
+	local ok, err = pcall(level.press_action, key)
+	level.release_action(key)
+	level_input.on_key_press = original
+	if not ok then
+		printf("! %s pressing key %s failed: %s", TAG, tostring(key), tostring(err))
+	end
+end
+
 -- Runs from a time event, never inside the key callback: 2.1.2 pressed the key there and the game crashed without a log
 local function lower()
 	local menu, key = raised_pda(), lower_key()
@@ -73,8 +94,7 @@ local function lower()
 		printf("%s lowering the PDA, key %s", TAG, tostring(key))
 		exec_console_cmd("flush") -- a crash in the next call would lose the line above
 		start_watch()
-		level.press_action(key)
-		level.release_action(key)
+		press_alone(key)
 		printf("%s PDA lowered=%s", TAG, tostring(not menu:IsEnabled()))
 	end
 	return true

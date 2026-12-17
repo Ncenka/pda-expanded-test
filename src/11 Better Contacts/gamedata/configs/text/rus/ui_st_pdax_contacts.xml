@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
-	<string id="st_pdax_ct_no_answer">
-		<text>(нет ответа)</text>
-	</string>
 	<string id="st_pdax_ct_unknown">
 		<text>Неизвестный</text>
 	</string>
@@ -92,5 +89,20 @@
 	</string>
 	<string id="st_pdax_ct_role_leader">
 		<text>Лидер</text>
+	</string>
+	<string id="ui_mcm_menu_pdax_contacts">
+		<text>Better Contacts</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_title">
+		<text>Better Contacts</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_nearby_radius">
+		<text>Радиус поиска, м</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_nearby_radius_desc">
+		<text>На каком расстоянии от вас ищутся люди для фильтра и пометки "Рядом". 68 м - дальность обычного КПК в игре. Находятся только те, кого игра загрузила вокруг вас, поэтому очень большой радиус может никого не добавить. Применяется при следующем обновлении списка.</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_about_tasks">
+		<text>Сдача заданий в разговоре (компенсация награды, задания с предметами) настраивается на странице Better Tasklist.</text>
 	</string>
 </string_table>

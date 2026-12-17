@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.4.0 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.5.0 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -344,9 +344,7 @@ end
 function pda_map_tasks_wnd:InitControls()
 	self:SetWndRect(Frect():set(0, 0, 1024, 768))
 
-	-- Top band and the filter row of the map tab, with the toggle button and the info line
-	xml:InitFrame("frame_top", self)
-	xml:InitStatic("line_devider", self)
+	-- The filter row of the map tab, with the toggle button and the info line
 	xml:InitStatic("center_background", self)
 	self.info = pda_map_tasks_info("tasks")
 	self:AttachChild(self.info)
@@ -1218,9 +1216,28 @@ local function create_overrides()
 
 end
 
+-- Active Task UI Enhancements: its task counter (its MCM switch "counter") is drawn over the tab buttons of this PDA. While it
+-- is still at that mod's own default place it moves to the free left end of our info line; a place set by the player stays.
+local ATUE_X, ATUE_Y = 43, 101
+local function place_atue_counter()
+	local fs = getFS()
+	if not (ui_mcm and fs:exist("$game_scripts$", "atue_counter.script") and fs:exist("$game_scripts$", "atue_journal.script")) then
+		return
+	end
+	local defaults = atue_journal.DEFAULTS
+	if not (atue_counter.set_pos and defaults and defaults.counter_x) then
+		return
+	end
+	if ui_mcm.get("atue/counter_x") == defaults.counter_x and ui_mcm.get("atue/counter_y") == defaults.counter_y then
+		atue_counter.set_pos(ATUE_X, ATUE_Y)
+		log("Active Task UI Enhancements: task counter moved to %s, %s", ATUE_X, ATUE_Y)
+	end
+end
+
 function on_game_start()
 	RegisterScriptCallback("on_game_load", create_overrides)
 	RegisterScriptCallback("actor_on_first_update", install_tab_hook)
+	RegisterScriptCallback("actor_on_first_update", place_atue_counter)
 	RegisterScriptCallback("actor_on_net_destroy", on_actor_destroy)
 	RegisterScriptCallback("map_spot_menu_add_property", on_spot_menu_add)
 	RegisterScriptCallback("map_spot_menu_property_clicked", on_spot_menu_clicked)

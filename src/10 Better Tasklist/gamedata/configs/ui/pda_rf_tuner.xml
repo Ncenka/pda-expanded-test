@@ -1,11 +1,7 @@
 <w>
 	<!-- PDA RF Tuner: the window of the launcher app (eptRfTuner). Coordinates are in the space of the
-	     PDA tab windows, the same as pda_radio.xml. frame_top (frame1 of pda_radio.xml) is the
-	     background of the tab buttons, the content goes below it, y 137..708:
+	     PDA tab windows, the same as pda_radio.xml. The content goes below the tab buttons, y 137..708:
 	     left x 28..462 - frequency and tuning, right x 468..792 - known frequencies -->
-	<frame_top x="28" y="41" width="764" height="90" stretch="1">
-		<texture>ui_inGame2_pda_buttons_background</texture>
-	</frame_top>
 
 	<!-- ================= LEFT: frequency and status ================= -->
 	<frame_info x="28" y="137" width="434" height="90" stretch="1">

@@ -52,10 +52,10 @@
 		<text>Turning in</text>
 	</string>
 	<string id="ui_mcm_menu_pda_map_tasks">
-		<text>Better Tasklist and Contacts</text>
+		<text>Better Tasklist</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_title">
-		<text>Better Tasklist and Better Contacts</text>
+		<text>Better Tasklist: tasks in the PDA</text>
 	</string>
 	<string id="ui_mcm_pda_map_tasks_compensation_percent">
 		<text>Reward compensation, %</text>

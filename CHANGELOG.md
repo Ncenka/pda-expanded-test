@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.5.0
+
+Not tested in game.
+
+- Key that lowers the 3D PDA: the log of 2.4.0 showed that some mod answers the PDA key with an Escape press, which put the PDA away. That Escape is now dropped; the log (`[PDAX]`) names its sender. To reproduce: bind a key in MCM (F6), raise the 3D PDA, press it.
+- Contacts: when you cancel a task, the NPC asks "You mean ...?" instead of saying only the task's name.
+- Contacts: the radius in which people nearby are found is an MCM option, 20-300 m (default 68, as before).
+- Contacts: a long name no longer runs over the task count in the list, or into the text of a conversation.
+- No dark panel behind the tab buttons any more (map, tasks, statistics, relations, encyclopedia, messages, radio, warfare).
+- Notification icons and Contacts portraits have a plain rectangular frame. Its cut corner was painted in the colour of the PDA's panels and showed as a dark triangle.
+- New "supporter of balance" picture (reputation messages): the whole pair of scales; the old one showed only the lower half.
+- MCM: Better Tasklist and Better Contacts have pages of their own; "text fit" is a section of the Better Taskboard page. Saved settings are kept.
+- Active Task UI Enhancements: its task counter is placed left of our info line on the map tab instead of over the tab buttons, unless you moved it yourself. Switch it on in that mod's MCM.
+- All phrases of the Contacts conversations are in one text file, `tools/contacts/phrases.txt`.
+
 ## 2.4.0
 
 Not tested in game.

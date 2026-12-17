@@ -1,4 +1,4 @@
--- PDA Expanded 2.4.0 by Expand: Better Taskboard, text fit
+-- PDA Expanded 2.5.0 by Expand: Better Taskboard, text fit
 -- Patch for "PDA Taskboard Redesign" (ui_pda_taskboard_tab.script): fits the category names of the left list and
 -- the task giver lines (name + faction) of the task cards into their boxes, so long text no longer runs over the
 -- task counter or out of the card.
@@ -10,7 +10,7 @@
 -- this patch reads).
 
 local TAG = "[TaskboardTextFit]"
-local MCM_ROOT = "pdax/taskboard_text_fit"
+local MCM_PREFIX = "pdax/pda_taskboard/text_fit_"
 
 local find, gsub, sub, gmatch = string.find, string.gsub, string.sub, string.gmatch
 local min, tostring, type, pcall = math.min, tostring, type, pcall
@@ -55,7 +55,7 @@ end
 
 local function load_settings()
 	for k, v in pairs(DEFAULTS) do
-		local val = ui_mcm and ui_mcm.get(MCM_ROOT .. "/" .. k)
+		local val = ui_mcm and ui_mcm.get(MCM_PREFIX .. k)
 		if val == nil then val = v end
 		cfg[k] = val
 	end

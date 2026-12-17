@@ -33,7 +33,7 @@ local function setup()
 		alife_storage_manager = { get_state = function() return { actor_contacts = w.old } end },
 		ranks = { get_obj_rank_name = function() return "novice" end },
 		db = { OnlineStalkers = {}, actor = { position = function() return {} end } },
-		ini_sys = { r_float_ex = function() return 68 end },
+		ui_mcm = { get = function(path) return path == "pdax/pdax_contacts/nearby_radius" and 68 or nil end },
 		pdax_task_giver = { get_giver_id = function(_, id) return id end },
 		pdax_tasks = {
 			log_debug = function() end,
@@ -179,7 +179,8 @@ local function talk_setup(rules)
 	local tasks = {}
 	for id, r in pairs(rules) do tasks[id] = { id = id, obj = {}, rule = r } end
 	w.env = T.load_script(DIR .. "pdax_dialog", {
-		game = { translate_string = function(s) return s end },
+		game = { translate_string = function(s) return s == "st_pdax_ct_which_task" and "You mean %s?" or s end },
+		strformat = string.format,
 		db = { actor = {} },
 		get_actor_true_community = function() return "dolg" end,
 		task_manager = { task_ini = { r_string_ex = function(_, id, key) return key == "title" and "title_" .. id or nil end } },
@@ -241,7 +242,7 @@ end)
 T.test("cancel: nothing is cancelled before the player confirms", function()
 	local w = talk_setup({ a = { cancel = true } })
 	local t = w.env.start("a", "cancel", w.giver)
-	T.eq(w.log(t), "me st_ordered_task_query_cancel|npc title_a")
+	T.eq(w.log(t), "me st_ordered_task_query_cancel|npc You mean title_a?")
 	T.eq(w.acts(t), "cancel,next,close")
 	T.eq(#w.calls, 0)
 	w.env.choose(t, 1)

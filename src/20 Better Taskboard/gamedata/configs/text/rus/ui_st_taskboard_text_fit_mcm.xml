@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- PDA Expanded 2.4.0 by Expand: Better Taskboard, text fit -->
+<!-- PDA Expanded 2.5.0 by Expand: Better Taskboard, text fit -->
 <string_table>
-	<string id="ui_mcm_menu_taskboard_text_fit">
-		<text>Better Taskboard: подгонка текста</text>
-	</string>
 	<string id="ui_mcm_taskboard_text_fit_title">
-		<text>Better Taskboard: подгонка текста</text>
+		<text>Подгонка текста</text>
 	</string>
 	<string id="ui_mcm_taskboard_text_fit_credits">
 		<text>Подгонка текста от Expand. Не даёт длинному тексту вылезать за свою рамку на вкладке доски заданий: названия категорий и строки заказчика под портретами. Изменения применяются, когда доска заново рисует списки (смените категорию или откройте вкладку заново).</text>
@@ -17,9 +14,6 @@
 		<text>Главный переключатель. Выкл. = доска показывает текст как раньше, даже если он вылезает за рамку.</text>
 	</string>
 
-	<string id="ui_mcm_taskboard_text_fit_hdr_categories">
-		<text>Список категорий</text>
-	</string>
 	<string id="ui_mcm_taskboard_text_fit_fit_categories">
 		<text>Подгонять названия категорий</text>
 	</string>
@@ -27,9 +21,6 @@
 		<text>Название категории, которое наезжает на счётчик заданий, получает шрифт поменьше, затем переносится на две строки и обрезается с "..." только если всё ещё не помещается.</text>
 	</string>
 
-	<string id="ui_mcm_taskboard_text_fit_hdr_giver">
-		<text>Заказчик под портретом</text>
-	</string>
 	<string id="ui_mcm_taskboard_text_fit_fit_giver">
 		<text>Подгонять текст заказчика</text>
 	</string>
@@ -48,10 +39,10 @@
 	<string id="ui_mcm_taskboard_text_fit_long_name_desc">
 		<text>Что делать, если имя и группировка всё равно не помещаются. Сократить имя: имя остаётся в одной строке и обрезается с "...". Скрыть группировку: строка группировки убирается, и полное имя может занять две строки.</text>
 	</string>
-	<string id="pdax_taskboard_text_fit_long_name_lst_shorten">
+	<string id="pdax_pda_taskboard_text_fit_long_name_lst_shorten">
 		<text>Сократить имя</text>
 	</string>
-	<string id="pdax_taskboard_text_fit_long_name_lst_hide_faction">
+	<string id="pdax_pda_taskboard_text_fit_long_name_lst_hide_faction">
 		<text>Скрыть группировку</text>
 	</string>
 

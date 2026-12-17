@@ -1,4 +1,4 @@
--- PDA Expanded 2.4.0 by Expand: MCM page and settings
+-- PDA Expanded 2.5.0 by Expand: MCM page and settings
 -- Installed with every choice. One MCM entry, "pdax", holds the pages of every installed part. A part's *_mcm.script
 -- builds its page in mcm_page() and has no on_mcm_load of its own.
 
@@ -58,12 +58,13 @@ end
 
 -- scripts with the pages of the other parts, in menu order
 local PAGES = {
-	"pda_map_tasks_mcm", "pda_taskboard_mcm", "taskboard_text_fit_mcm", "socpda_mcm", "expand_pda_notes_mcm",
+	"pda_map_tasks_mcm", "pdax_contacts_mcm", "pda_taskboard_mcm", "socpda_mcm", "expand_pda_notes_mcm",
 	"pda_notif_sounds_mcm", "catsy_paw_mcm", "mac_mcm",
 }
 
 -- Up to 2.1.2 every part had its own MCM entry: option path and string ids had no "pdax".
--- Strings keep those ids (hint); a value saved under the old path is copied once to the new one.
+-- Strings keep those ids (hint); a value saved under the old path is copied once to the new one. An option that moved to
+-- another page lists its former full paths in moved_from, newest first.
 local function adopt(group, old_path)
 	local config, copied = axr_main.config, false
 	for _, item in ipairs(group.gr) do
@@ -75,10 +76,13 @@ local function adopt(group, old_path)
 				item.hint = old:gsub("/", "_")
 			end
 			if item.val and config:r_value("mcm", "pdax/" .. old, item.val) == nil then
-				local value = config:r_value("mcm", old, item.val)
-				if value ~= nil then
-					config:w_value("mcm", "pdax/" .. old, value)
-					copied = true
+				for _, from in ipairs(item.moved_from or { old }) do
+					local value = config:r_value("mcm", from, item.val)
+					if value ~= nil then
+						config:w_value("mcm", "pdax/" .. old, value)
+						copied = true
+						break
+					end
 				end
 			end
 		end

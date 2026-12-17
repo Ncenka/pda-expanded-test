@@ -44,14 +44,14 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   dialog (new tasks only, saved in `pdax_task_givers`), for display and the level / faction groups. Never write `task_giver_id` itself: `giver_dead`
   checks and rewards read it. Unknown giver: `ui_pdax_giver_unknown`, a painted render like the 01 pictures, not a flat symbol (Expand, 2026-12-16; `tools/make_unknown_giver.py`). **Fixed**, no MCM.
 - 10 and 11 are separate installer options, both on, each works alone (Expand, 2026-12-17; 2.4.0). 12 holds `pdax_tasks` (rules, map spots, `show_on_map`,
-  time texts), `pdax_task_giver`, the reward message and the MCM page. 10 checks for `pdax_contacts.script` (without it its buttons act at once);
+  time texts), `pdax_task_giver`, the reward message and the Better Tasklist MCM page (also the rules for Contacts); 11 has its own page. 10 checks for `pdax_contacts.script` (without it its buttons act at once);
   `pdax_tasks.show_on_map` uses the tasklist's sub tab when `ui_pda_map_tasks.script` exists, else switches to the game's map tab.
 - Contacts (2.2.0, 11 since 2.4.0; Expand, 2026-12-17): `ui_pdax_contacts` (window, replaces `ui_pda_contacts_tab.get_ui`), `pdax_contacts` (people, save key
   `pdax_contacts`), `pdax_dialog` (conversation), `pdax_tasks` (task rules shared with the tasklist). Every remote finish and cancel goes through
   a conversation there, with the game's texts; storyline and blocked tasks, and item tasks with **MCM** `turn_in_item_tasks` off, get an invitation to come.
   The tasklist acts directly only in Warfare or with a PDA model without the tab. No cancel button for tasks that can't be cancelled.
-  **Fixed**: 7 days, range of `device_pda` (68 m), list update 5 s while open (its checkbox is kept in `axr_options.ltx`, `pdax_contacts/refresh`).
-  Faction lines: edit `tools/contacts/make_lines.py`, never the XML. Mockup: `reports/contacts-mockup` in the workspace. Suite: `pdaxct`.
+  **MCM** `pdax_contacts/nearby_radius` 20-300 m (68; Expand, 2026-12-17). **Fixed**: 7 days, list update 5 s while open (its checkbox is kept in `axr_options.ltx`, `pdax_contacts/refresh`).
+  All phrases: edit `tools/contacts/phrases.txt`, then run `make_lines.py`, never the XML (Expand rewrites them himself; a later version). Mockup: `reports/contacts-mockup` in the workspace. Suite: `pdaxct`.
 - Reward hook: `news_manager.relocate_money` is swapped during the task callback, payments stay untouched, because Yellow Stash
   Chance reads them through `dialogs.relocate_money`. It also wraps `xr_effects.pmap_compensate_*`: keep those names.
 - 20: the redesign's `pda_16.xml` is left out on purpose: identical to base GAMMA's (293 iTheon) and it would replace Fatal Error's.
@@ -62,12 +62,15 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`, Catspaw's names; details: `docs/notes.md`, "Waypoint and Map Pins".
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
-- Lower key (`pdax_pda.script`, presses the bound reload action; R puts the PDA away since 2.1.5, cause open): `docs/notes.md`, "Lower key".
+- Lower key (`pdax_pda.script`, presses the bound reload action; an unknown mod answers it with Escape, dropped since 2.5.0): `docs/notes.md`, "Lower key".
+- No panel behind the tab buttons (Expand, 2026-12-17; 2.5.0): `modxml_pdax_header` (00) moves the game's panels away, our own XMLs have none above y 87. **Fixed**.
+- Active Task UI Enhancements: `ui_pda_map_tasks` moves its counter to 43, 101 while it is at that mod's default place (its MCM values). **Fixed**.
+- Text fit (20): options are `pda_taskboard/text_fit_*`; `moved_from` in `taskboard_text_fit_mcm` brings old values over.
 - Notes icon: `tools/make_notes_icon.py`.
 - Item notifications (00, `pdax_news_items`, 2.4.0, Expand 2026-12-17): wraps `news_manager.relocate_item` ("in" only, not while talking) and draws the
   item's inventory icon over the dimmed game picture in `on_news_received` (the engine shows a news without delay synchronously). **Fixed**, no MCM.
 - 3t buttons: a Lua `SetWndSize` doesn't resize their background (engine), so buttons get XML nodes of their own size (`btn_<w>x<h>` in 11).
-- Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers, contacts and their conversations).
+- Tests: `tests/unit` (reward, map zoom, lower key, MCM tree, task givers, contacts and their conversations, header panels with the real DXML parser).
 
 ### Pictures (01-09)
 
@@ -81,7 +84,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
-- **Fixed**: frame corner colours (`taskboard_icon_frames.script`).
+- **Fixed**: frame corner colours (`taskboard_icon_frames.script`). Notifications and Contacts portraits: plain frame, no cut corner (it shows as a dark triangle off the PDA panel; Expand, 2026-12-17).
+- Scales (`ui_inGame2_PD_storonnik_ravnovesiya`): drawn by `tools/scales.py`, whole pair in view (Expand, 2026-12-17).
 - 04 also frames Contacts portraits, Encyclopedia pictures, our statistics tab and the message history (MCM `pda_frames`); details: `docs/notes.md`, "PDA frames".
 - 04 also frames the task cards of PDA My Tasks (`ui_pda_map_tasks`, wraps `pda_map_tasks_row:Fill`; MCM `frames`), and 03's idea applies there: a squad giver gets its first member's portrait (`offline_portraits`). Not tested in game (2026-12-16).
 - Script and texture names are the old mods', so a leftover old mod overrides files instead of hooking twice.
@@ -102,12 +106,14 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 ## Related installed mods
 
 - Yellow Stash Chance (ours): wraps `task_manager.task_callback`, `dialogs.relocate_money`.
+- active-task-ui-enhancements-v0.3.0: `atue_counter.set_pos`, `atue_journal.DEFAULTS`.
 - fatal-error-1796test: `mac_mcm.script`, `pda_16.xml`, its `pda.set_active_subdialog` hook.
 - 293 iTheon, 478 lizzardman, 463 Tasks QoL Pack: base GAMMA taskboard files replaced or patched by 20.
 - UI Rework G.A.M.M.A. Style: message layout that 07 scales. Living Devices v1.6: replaced by 100.
 
 ## Open items
 
+- 2.5.0: nothing tested in game (unit tests only). Check: lower key (sender of the Escape in the log), tabs without the panel, counter place, MCM values after the move.
 - 2.4.0: all 15 `pdaxct` scenarios passed (2026-12-17, over two runs). Looks (icons, reticle, buttons) not checked by eye. The MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)`
   no longer holds Contacts and the task rules: it needs links for 11 and 12 too.
 - 2.2.0 (Contacts): all 9 scenarios of suite `pdaxct` passed on 2026-12-17 (`docs/history.md`). Open: checks by hand. 2.2.1 (restock time for service people only, stronger row highlight; Expand, 2026-12-17) is not tested in game.

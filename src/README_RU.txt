@@ -1,4 +1,4 @@
-PDA Expanded 2.4.0 by Expand
+PDA Expanded 2.5.0 by Expand
 Для S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 и новее.
 
 Один мод для КПК. Нужные части выбираются в установщике:
@@ -36,7 +36,7 @@ PDA Relations Redesign, Waypoint and Map Pins, Advanced map scale in the PDA, IL
 На странице Fatal Error отвечайте «Да», только если он у вас установлен: без него игра не заработает.
 
 НАСТРОЙКИ (MCM)
-Один пункт PDA Expanded, в нём страница каждой установленной части: Общие (клавиша, которая опускает КПК, приближение карты, картинки, рамки), Better Tasklist и Contacts, Better Taskboard, Better Taskboard: подгонка текста,
+Один пункт PDA Expanded, в нём страница каждой установленной части: Общие (клавиша, которая опускает КПК, приближение карты, картинки, рамки), Better Tasklist, Better Contacts, Better Taskboard,
 Expanded PDA Statistic, Заметки КПК, Expanded Notification Sounds, Personal Adjustable Waypoint. Настройки заменённых модов сохраняются.
 Приближение карты действует после перезапуска игры.
 Свои звуки: gamedata/sounds/pda_notif_sounds/custom_1.ogg ... custom_15.ogg.

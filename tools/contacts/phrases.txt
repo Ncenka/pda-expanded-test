@@ -1,0 +1,576 @@
+﻿# Contacts: every phrase written for this mod (PDA Expanded). Edit the text after EN: and RU: and save (UTF-8).
+# Keep the [..] lines and the number of phrases: the game picks one of them at random. Lines starting with # are notes.
+# Then run: python tools/contacts/make_lines.py   (writes the game's XML files)
+
+
+# ==================== COMMON ====================
+
+# NPC, after you say the task was not completed: asks which task you mean. %s = the task's name.
+[which_task]
+EN: You mean "%s"?
+RU: Ты про «%s»?
+
+# The task giver is dead or gone.
+[no_answer]
+EN: (no answer)
+RU: (нет ответа)
+
+
+# ==================== Loners / Одиночки (also any faction not listed here / и все, кого нет в списке) ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story stalker]
+EN: Not over the PDA, brother. Drop by, we'll talk face to face.
+RU: Не по КПК, брат. Заходи, с глазу на глаз поговорим.
+
+EN: That's a long story for a message. Come over, sit by the fire.
+RU: Долгий разговор, не для сообщений. Приходи, посидим у костра.
+
+EN: Half the Zone reads these messages. Tell me in person.
+RU: Эти сообщения пол-Зоны читает. Расскажешь при встрече.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items stalker]
+EN: Good stuff, but I can't pull it out of the screen. Bring it over.
+RU: Дело хорошее, только из экрана я это не достану. Приноси.
+
+EN: Great! Bring it to me and we'll settle up, fair and square.
+RU: Отлично! Неси ко мне, рассчитаемся по-честному.
+
+EN: Don't leave it in some stash, hand it to me yourself.
+RU: Только по тайникам не прячь, отдай мне лично в руки.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok stalker]
+EN: All right, I'll be there soon.
+RU: Хорошо, скоро буду.
+
+EN: Got it, I'm on my way.
+RU: Понял, уже иду.
+
+EN: Fine, put the kettle on.
+RU: Ладно, ставь чайник.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where stalker]
+EN: Where do I find you?
+RU: Где тебя найти?
+
+EN: Remind me where you are?
+RU: Напомни, где ты сидишь?
+
+
+# ==================== Traders / Торговцы ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story trader]
+EN: Business like this isn't discussed over the PDA. Come and see me.
+RU: Такие дела по КПК не обсуждают. Загляни ко мне, поговорим лично.
+
+EN: Quiet! The network has ears. Come by and tell me everything.
+RU: Тихо ты! У сети тоже уши есть. Зайдёшь и всё расскажешь.
+
+EN: Serious talk needs a serious meeting. You know where my counter is.
+RU: Серьёзный разговор требует личной встречи. Где мой прилавок, ты знаешь.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items trader]
+EN: Goods on the counter first, money after. Bring it here.
+RU: Сначала товар на прилавок, потом деньги. Неси сюда.
+
+EN: I don't pay for pictures. Show me the goods in person.
+RU: За картинки я не плачу. Товар покажешь лично.
+
+EN: Excellent. Bring it whole, and don't sell it to anyone on the way!
+RU: Превосходно. Донеси в целости и никому по дороге не продай!
+
+
+# ==================== Duty / Долг ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story dolg]
+EN: Not on an open channel. Report to me in person.
+RU: Не по открытому каналу. Доложишь лично.
+
+EN: Duty has its order: reports are given face to face.
+RU: В «Долге» порядок простой: доклад только при личной встрече.
+
+EN: This is restricted information. Come to me, then speak.
+RU: Это информация для служебного пользования. Прибудешь, тогда и говори.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items dolg]
+EN: Received. Deliver it to me personally, no middlemen.
+RU: Принято. Доставь мне лично, без посредников.
+
+EN: Until I have it in my hands, the order is not complete.
+RU: Пока это не у меня в руках, приказ не выполнен.
+
+EN: Good work. Bring it in, I'll check it and sign it off.
+RU: Хорошая работа. Неси, проверю и закрою задачу.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok dolg]
+EN: Understood. I'll report in person.
+RU: Понял. Доложу лично.
+
+EN: Will do. I'm moving out.
+RU: Есть. Выдвигаюсь.
+
+EN: Accepted. Wait for me.
+RU: Принято. Ждите.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where dolg]
+EN: Give me your position.
+RU: Укажи своё расположение.
+
+EN: Where should I report?
+RU: Куда прибыть?
+
+
+# ==================== Freedom / Свобода ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story freedom]
+EN: Dude, not over the PDA! Come around, we'll chat properly.
+RU: Чувак, ну не по КПК же! Заваливайся, нормально потрещим.
+
+EN: Duty is surely listening in. Come over and tell me all about it.
+RU: Долговцы наверняка слушают. Приходи, всё расскажешь.
+
+EN: Messages kill the mood, man. Drop in, I'll put the kettle on.
+RU: Переписка весь кайф ломает. Заходи, чайник поставлю.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items freedom]
+EN: Awesome! Now just bring it here, it won't fly over by itself.
+RU: Офигенно! Теперь тащи сюда, само оно не прилетит.
+
+EN: Cool, man. Swing by with it and take your share.
+RU: Круто, чувак. Подваливай с этим добром и забирай свою долю.
+
+EN: No teleports yet, sorry. You'll have to carry it.
+RU: Телепорты пока не изобрели, извини. Придётся донести.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok freedom]
+EN: No problem, I'll drop by.
+RU: Без проблем, загляну.
+
+EN: Okay, man, I'm rolling.
+RU: Окей, чувак, качу к тебе.
+
+EN: Cool, see you soon.
+RU: Лады, скоро увидимся.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where freedom]
+EN: Where are you hanging out?
+RU: А ты где тусуешься?
+
+EN: Drop me a point on the map, man.
+RU: Кинь точку на карте, чувак.
+
+
+# ==================== Clear Sky / Чистое Небо ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story csky]
+EN: Let's not trust this to the network. Come to me, we'll talk.
+RU: Не будем доверять это сети. Приходи, поговорим.
+
+EN: The Zone changes every hour, and so does the news. I need to hear it from you.
+RU: Зона меняется каждый час. Мне нужно услышать всё от тебя самого.
+
+EN: This matters to all of Clear Sky. Tell me in person, please.
+RU: Это важно для всего «Чистого неба». Расскажи мне лично.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items csky]
+EN: Well done. Bring it carefully, we have to study it.
+RU: Молодец. Неси осторожно, нам это ещё изучать.
+
+EN: Good. Come by with it, and watch the anomalies on the way.
+RU: Хорошо. Приходи с находкой и смотри под ноги, кругом аномалии.
+
+EN: I need the thing itself, not a message about it. I'm waiting for you.
+RU: Мне нужна сама вещь, а не сообщение о ней. Жду тебя.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok csky]
+EN: All right, I'll find a safe path to you.
+RU: Хорошо, найду к тебе безопасную тропу.
+
+EN: Understood, I'm coming.
+RU: Понял, иду.
+
+EN: I'll be there if the Zone lets me.
+RU: Буду, если Зона пропустит.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where csky]
+EN: How do I get to you?
+RU: Как до тебя добраться?
+
+EN: Mark your place on the map.
+RU: Отметь место на карте.
+
+
+# ==================== Ecologists / Учёные ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story ecolog]
+EN: I'm afraid this requires a detailed talk. Please come to me.
+RU: Боюсь, здесь нужна обстоятельная беседа. Загляните ко мне.
+
+EN: Such results can't be put into a short message. I expect you in person.
+RU: Такие результаты не изложить в коротком сообщении. Жду вас лично.
+
+EN: This channel is not secure, colleague. Let us meet.
+RU: Канал не защищён, коллега. Давайте встретимся.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items ecolog]
+EN: Splendid! But things can't be sent over the network. Bring everything to me.
+RU: Отлично! Но по сети вещи не передать. Принесите всё ко мне.
+
+EN: Please deliver it in person. And don't shake it, I beg you.
+RU: Доставьте, пожалуйста, лично. И умоляю, не трясите.
+
+EN: Wonderful. The payment is ready, only the material is missing.
+RU: Замечательно. Оплата готова, не хватает только материала.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok ecolog]
+EN: Agreed, I'll come to you.
+RU: Договорились, я к вам подойду.
+
+EN: Of course. I'll be there shortly.
+RU: Разумеется. Скоро буду.
+
+EN: Reasonable. Expect me.
+RU: Разумно. Ждите.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where ecolog]
+EN: Could you give me your coordinates?
+RU: Не подскажете ваши координаты?
+
+EN: Where exactly are you?
+RU: Где именно вы находитесь?
+
+
+# ==================== Mercenaries / Наёмники ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story killer]
+EN: No details on the air. Meet me.
+RU: Никаких подробностей в эфире. Встретимся лично.
+
+EN: Contracts are closed face to face. You know the rules.
+RU: Контракты закрывают при встрече. Правила ты знаешь.
+
+EN: Delete this message. Come to me and we'll talk.
+RU: Сотри это сообщение. Придёшь, тогда поговорим.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items killer]
+EN: The goods in hand, then the payment. No exceptions.
+RU: Товар из рук в руки, потом оплата. Без исключений.
+
+EN: Deliver it. No tail, no noise.
+RU: Доставь. Без хвоста и без шума.
+
+EN: The client needs the item, not your word. Bring it.
+RU: Заказчику нужна вещь, а не твоё слово. Неси.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok killer]
+EN: Copy. I'm on my way.
+RU: Принял. Выхожу.
+
+EN: Fine. Be alone.
+RU: Хорошо. Будь один.
+
+EN: Understood. Out.
+RU: Ясно. Конец связи.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where killer]
+EN: Meeting point?
+RU: Место встречи?
+
+EN: Coordinates.
+RU: Координаты.
+
+
+# ==================== Military / Военные ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story army]
+EN: This isn't for an open frequency! Report in person.
+RU: Не для открытой частоты! Доложить лично.
+
+EN: Cut the chatter on the air. Come here and report properly.
+RU: Отставить болтовню в эфире. Прибыть и доложить как положено.
+
+EN: Headquarters logs every message. Better come yourself.
+RU: Штаб пишет каждое сообщение. Лучше приходи сам.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items army]
+EN: Hand it over in person, against a signature. Just kidding about the signature.
+RU: Сдать лично, под роспись. Насчёт росписи шучу.
+
+EN: Deliver it to my post. And no questions at the checkpoint.
+RU: Доставить ко мне на пост. И на КПП не болтать.
+
+EN: Received. Bring the items and you'll get what you're owed.
+RU: Принял. Неси имущество, получишь, что причитается.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok army]
+EN: Yes, sir. I'm coming.
+RU: Так точно. Иду.
+
+EN: Roger, moving out.
+RU: Вас понял, выдвигаюсь.
+
+EN: Understood. I'll be there.
+RU: Есть. Скоро буду.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where army]
+EN: Give me your square.
+RU: Назови свой квадрат.
+
+EN: Where are you stationed?
+RU: Где ты дислоцируешься?
+
+
+# ==================== Bandits / Бандиты ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story bandit]
+EN: You nuts, writing about that? Come over, we'll have a word.
+RU: Ты чё, такое в КПК писать? Подваливай, перетрём.
+
+EN: Matters like this are settled eye to eye, got it?
+RU: Такие темы глаза в глаза решают, усёк?
+
+EN: Don't flap your tongue on the network. Come and spill it.
+RU: Не свети базар в сети. Придёшь и выложишь.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items bandit]
+EN: Sweet. Now drag the loot here, and no tricks.
+RU: Ништяк. Тащи хабар сюда, и без фокусов.
+
+EN: No swag, no cash. Bring it, then we'll talk.
+RU: Нет хабара, нет бабла. Принесёшь, тогда и побазарим.
+
+EN: Bring it yourself. And if something goes missing, I'll know.
+RU: Сам принеси. И если чего не хватит, я узнаю.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok bandit]
+EN: Okay, don't fuss, I'm coming.
+RU: Лады, не кипишуй, иду.
+
+EN: Got you. I'll roll up soon.
+RU: Понял, скоро подкачу.
+
+EN: Deal. Have the cash ready.
+RU: Замётано. Бабки готовь.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where bandit]
+EN: So where's your den?
+RU: А хата твоя где?
+
+EN: Where do I roll up to?
+RU: Куда подгребать-то?
+
+
+# ==================== Monolith / Монолит ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story monolith]
+EN: The voice of the Monolith is not heard through a screen. Come.
+RU: Глас Монолита не звучит через экран. Приди.
+
+EN: Stand before me, brother, and speak.
+RU: Предстань предо мной, брат, и говори.
+
+EN: These words are not for the ears of the faithless. Come in person.
+RU: Эти слова не для ушей неверных. Приди сам.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items monolith]
+EN: The offering must be brought by your own hands.
+RU: Подношение должно быть принесено твоими руками.
+
+EN: The Monolith awaits its due. Deliver it.
+RU: Монолит ждёт своего. Доставь.
+
+EN: Your faith is strong. Bring what you have found.
+RU: Вера твоя крепка. Принеси то, что нашёл.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok monolith]
+EN: I will come. The Monolith leads me.
+RU: Я приду. Монолит ведёт меня.
+
+EN: So it shall be.
+RU: Да будет так.
+
+EN: I hear and I go.
+RU: Слышу и иду.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where monolith]
+EN: Show me the way.
+RU: Укажи мне путь.
+
+EN: Where do you serve?
+RU: Где ты несёшь службу?
+
+
+# ==================== Renegades / Ренегаты ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story renegade]
+EN: Shut it, we could be heard. Come over, then talk.
+RU: Пасть закрой, нас слушать могут. Придёшь, тогда и говори.
+
+EN: I don't trust that toy of yours. Show your face.
+RU: Не верю я этой игрушке. Покажись сам.
+
+EN: Who knows who's writing from your PDA? Come yourself.
+RU: Почём я знаю, кто там с твоего КПК пишет? Приходи сам.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items renegade]
+EN: You have it? Prove it. Bring it here.
+RU: У тебя? Докажи. Тащи сюда.
+
+EN: Bring it, and don't even think of keeping it.
+RU: Неси и даже не думай себе оставить.
+
+EN: Goods first. I've been fooled by promises before.
+RU: Сперва товар. Обещаниями меня уже кормили.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok renegade]
+EN: Fine, I'm coming. No ambush.
+RU: Ладно, иду. Только без засад.
+
+EN: Damn it. All right, wait.
+RU: Вот же чёрт. Ладно, жди.
+
+EN: I'll come. Be ready to pay.
+RU: Приду. Готовься платить.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where renegade]
+EN: And where's your hole?
+RU: И где твоя нора?
+
+EN: Where are you hiding?
+RU: Где ты прячешься?
+
+
+# ==================== Sin / Грех ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story greh]
+EN: The Zone hears all, but I must hear it from you. Come.
+RU: Зона слышит всё, но я должен услышать это от тебя. Приди.
+
+EN: Such things are not trusted to a machine. Find me.
+RU: Такое не доверяют машине. Найди меня.
+
+EN: Walk the path to me, and then we will speak.
+RU: Пройди путь ко мне, тогда и поговорим.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items greh]
+EN: The gift of the Zone is passed from hand to hand. Bring it.
+RU: Дар Зоны передают из рук в руки. Принеси.
+
+EN: The Zone let you find it. Now carry it to me.
+RU: Зона позволила тебе найти это. Теперь донеси до меня.
+
+EN: I am waiting. Do not let it fall into the hands of sinners.
+RU: Я жду. Не дай этому попасть в чужие руки.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok greh]
+EN: The Zone will guide me to you.
+RU: Зона приведёт меня к тебе.
+
+EN: I will walk this path.
+RU: Я пройду этот путь.
+
+EN: Wait for me.
+RU: Жди меня.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where greh]
+EN: Where does the path lead?
+RU: Куда ведёт путь?
+
+EN: Where shall I look for you?
+RU: Где мне искать тебя?
+
+
+# ==================== UNISG / ООН ====================
+
+# NPC: storyline task, or one that can only be finished in person. Invites you to come.
+[npc_story isg]
+EN: Negative, this channel isn't cleared. Debrief in person.
+RU: Отказ, канал не защищён. Доклад при личной встрече.
+
+EN: Keep radio discipline. Come in for a debriefing.
+RU: Соблюдай радиомолчание. Жду на разбор задания.
+
+EN: Classified. We will discuss it on site.
+RU: Информация закрытая. Обсудим на месте.
+
+# NPC: the task needs items handed over. Asks you to bring them.
+[npc_items isg]
+EN: Copy. Bring the package to me, intact.
+RU: Принял. Доставь груз мне, в целости.
+
+EN: Confirmed. Hand delivery only.
+RU: Подтверждаю. Передача только из рук в руки.
+
+EN: Good job. Payment after the package is inspected.
+RU: Хорошая работа. Оплата после осмотра груза.
+
+# PLAYER (your own faction): agrees to come.
+[me_ok isg]
+EN: Copy that. En route.
+RU: Принял. В пути.
+
+EN: Affirmative, I'm moving.
+RU: Подтверждаю, выдвигаюсь.
+
+EN: Understood. Out.
+RU: Понял. Конец связи.
+
+# PLAYER (your own faction): asks where the NPC is (shows him on the map).
+[me_where isg]
+EN: Send me your coordinates.
+RU: Передай координаты.
+
+EN: What is your position?
+RU: Твоя позиция?
+
+
+# ==================== NOT MINE: the game's own phrases the conversation also uses ====================
+# For information only, nothing here is read. They are shared with the ordinary face-to-face dialogues.
+# Player: Я выполнил задание. / Мне не удалось выполнить задание. / Благодарю. / Извини, не смог выполнить поручение.
+# Player: Да, у меня другие проблемы нарисовались. / Нет, всё ещё в процессе выполнения. / Ладно, забудь.
+# NPC, task finished or cancelled: the task's own text, or the game's common one (e.g. "Мужик, ну и разочаровал же ты меня, эх.")

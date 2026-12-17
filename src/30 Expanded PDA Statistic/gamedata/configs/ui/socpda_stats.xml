@@ -4,36 +4,36 @@
 	<main_wnd x="0" y="0" width="1024" height="768"/>
 
 	<!-- upper table: 4 x 4 equal cells (179 x 35), every cell framed; positions in socpda_stats_tab.script -->
-	<background x="28" y="41" width="764" height="202" stretch="1">
+	<background x="28" y="87" width="764" height="156" stretch="1">
 		<texture>ui_inGame2_pda_buttons_background</texture>
-		<auto_frameline x="25" y="60" width="715" height="1" vertical="0">
+		<auto_frameline x="25" y="14" width="715" height="1" vertical="0">
 			<texture>ui_inGame2_pda_line_horizontal</texture>
 		</auto_frameline>
-		<auto_frameline x="25" y="95" width="715" height="1" vertical="0">
+		<auto_frameline x="25" y="49" width="715" height="1" vertical="0">
 			<texture>ui_inGame2_pda_line_horizontal</texture>
 		</auto_frameline>
-		<auto_frameline x="25" y="130" width="715" height="1" vertical="0">
+		<auto_frameline x="25" y="84" width="715" height="1" vertical="0">
 			<texture>ui_inGame2_pda_line_horizontal</texture>
 		</auto_frameline>
-		<auto_frameline x="25" y="165" width="715" height="1" vertical="0">
+		<auto_frameline x="25" y="119" width="715" height="1" vertical="0">
 			<texture>ui_inGame2_pda_line_horizontal</texture>
 		</auto_frameline>
-		<auto_frameline x="25" y="200" width="715" height="1" vertical="0">
+		<auto_frameline x="25" y="154" width="715" height="1" vertical="0">
 			<texture>ui_inGame2_pda_line_horizontal</texture>
 		</auto_frameline>
-		<auto_frameline x="25" y="60" width="1" height="140" vertical="1">
+		<auto_frameline x="25" y="14" width="1" height="140" vertical="1">
 			<texture>ui_inGame2_pda_line_vertical</texture>
 		</auto_frameline>
-		<auto_frameline x="204" y="60" width="1" height="140" vertical="1">
+		<auto_frameline x="204" y="14" width="1" height="140" vertical="1">
 			<texture>ui_inGame2_pda_line_vertical</texture>
 		</auto_frameline>
-		<auto_frameline x="383" y="60" width="1" height="140" vertical="1">
+		<auto_frameline x="383" y="14" width="1" height="140" vertical="1">
 			<texture>ui_inGame2_pda_line_vertical</texture>
 		</auto_frameline>
-		<auto_frameline x="562" y="60" width="1" height="140" vertical="1">
+		<auto_frameline x="562" y="14" width="1" height="140" vertical="1">
 			<texture>ui_inGame2_pda_line_vertical</texture>
 		</auto_frameline>
-		<auto_frameline x="740" y="60" width="1" height="140" vertical="1">
+		<auto_frameline x="740" y="14" width="1" height="140" vertical="1">
 			<texture>ui_inGame2_pda_line_vertical</texture>
 		</auto_frameline>
 	</background>

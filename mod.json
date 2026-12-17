@@ -1,6 +1,6 @@
 {
   "name": "PDA Expanded",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "zip": "PDA_Expanded_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",
@@ -9,6 +9,8 @@
     "src/fomod/ModuleConfig.xml",
     "src/00 Core/gamedata/scripts/hpio_mcm.script",
     "src/00 Core/gamedata/scripts/pdax_pda.script",
+    "src/00 Core/gamedata/scripts/modxml_pdax_header.script",
+    "src/11 Better Contacts/gamedata/scripts/pdax_contacts_mcm.script",
     "src/00 Core/gamedata/scripts/pdax_news_items.script",
     "src/02 Quest item pictures/gamedata/scripts/zzz_quest_item_pictures.script",
     "src/03 Offline portraits fix/gamedata/scripts/trop_offline_portraits.script",

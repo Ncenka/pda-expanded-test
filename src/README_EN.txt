@@ -1,4 +1,4 @@
-PDA Expanded 2.4.0 by Expand
+PDA Expanded 2.5.0 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -36,7 +36,7 @@ PDA Relations Redesign, Waypoint and Map Pins, Advanced map scale in the PDA, IL
 Say Yes on the Fatal Error page only if you use Fatal Error: without it the game will not work.
 
 SETTINGS (MCM)
-One entry, PDA Expanded, with a page for every installed part: General (key that lowers the PDA, map zoom, pictures, frames), Better Tasklist and Contacts, Better Taskboard, Better Taskboard: text fit,
+One entry, PDA Expanded, with a page for every installed part: General (key that lowers the PDA, map zoom, pictures, frames), Better Tasklist, Better Contacts, Better Taskboard,
 Expanded PDA Statistic, PDA Notes, Expanded Notification Sounds, Personal Adjustable Waypoint. Settings of the replaced mods are kept.
 Map zoom works after a game restart. Your own sounds: gamedata/sounds/pda_notif_sounds/custom_1.ogg to custom_15.ogg.
 Do not paste text into PDA Notes with Ctrl+V.

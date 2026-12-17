@@ -340,9 +340,6 @@ end
 function pda_rf_tuner_wnd:InitControls()
 	self:SetWndRect(Frect():set(0, 0, 1024, 768))
 
-	-- Background of the tab buttons, as frame1 of the vanilla Radio tab
-	xml:InitFrame("frame_top", self)
-
 	-- Left: current frequency and receiver status
 	xml:InitFrame("frame_info", self)
 	xml:InitTextWnd("title", self)

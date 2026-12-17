@@ -1,5 +1,5 @@
 <w>
-	<frame x="28" y="41" width="764" height="490" stretch="1">
+	<frame x="28" y="87" width="764" height="444" stretch="1">
 		<texture>ui_inGame2_pda_buttons_background</texture>
 	</frame>
 	<detail_frame x="28" y="537" width="380" height="171" stretch="1">

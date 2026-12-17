@@ -42,5 +42,12 @@ op = {
 }
 
 function mcm_page()
-    return op
+	local page = { id = op.id, sh = op.sh, gr = {} }
+	for _, item in ipairs(op.gr) do
+		page.gr[#page.gr + 1] = item
+	end
+	for _, item in ipairs(taskboard_text_fit_mcm.options()) do
+		page.gr[#page.gr + 1] = item
+	end
+	return page
 end

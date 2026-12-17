@@ -2,16 +2,7 @@
 	<!-- Coordinates are in the space of the PDA tab windows, the same as pda_tasks.xml:
 	     the tasks window replaces the native map window (CUITaskWnd) and copies its top band -->
 
-	<!-- ================= TOP BAND (copy of the map tab) ================= -->
-	<frame_top x="28" y="41" width="764" height="90" stretch="1">
-		<texture>ui_inGame2_pda_buttons_background</texture>
-	</frame_top>
-
-	<line_devider x="34" y="90" width="753" height="3">
-		<auto_static x="0" y="0" width="753" height="3" stretch="1">
-			<texture>ui_inGame2_pda_map_devider_line</texture>
-		</auto_static>
-	</line_devider>
+	<!-- ================= TOP BAND (as on the map tab, which has no frame there: modxml_pdax_header.script) ================= -->
 
 	<!-- Filter row of the map tab, without the frame of the native second task list button -->
 	<center_background x="28" y="124" width="764" height="30">

@@ -1,0 +1,57 @@
+-- PDA Expanded 2.5.0 by Expand: no panel behind the tab buttons
+-- The game's PDA tabs draw an opaque panel over the top of the screen (y 41..131), under the tab buttons. The launcher and
+-- Contacts have none. The engine creates these nodes and asserts when one is missing, so they are moved out of the screen;
+-- a panel that also holds content (Ranking, Relations) begins below the buttons instead. Other mods' copies of the files
+-- are handled too, as long as the panel is where the game has it.
+
+local TAG = "[PDAX]"
+local CONTENT_Y = 87		-- PDA units: just below the tab buttons
+local BAND_BOTTOM = 135		-- a panel that ends above this holds nothing but the buttons
+
+local PANELS = {
+	pda_tasks = "background", pda_logs = "background", pda_ranking = "background", pda_relations = "frame",
+	pda_encyclopedia = "frame1", pda_radio = "frame1", pda_warfare = "frame1",
+}
+
+local function remove_panel(xml_obj, name)
+	for _, el in ipairs(xml_obj:query(name)) do
+		local attr = xml_obj:getElementAttr(el) or {}
+		local y, w, h = tonumber(attr.y), tonumber(attr.width), tonumber(attr.height)
+		-- other nodes of the same name are small parts of hints and rows
+		if y and w and h and w > 700 and y < CONTENT_Y then
+			if y + h <= BAND_BOTTOM then
+				xml_obj:setElementAttr(el, { x = -5000, y = -5000 })
+			else
+				local cut = CONTENT_Y - y
+				xml_obj:setElementAttr(el, { y = CONTENT_Y, height = h - cut })
+				for _, line in ipairs(xml_obj:query("auto_frameline", el)) do
+					local line_y = tonumber((xml_obj:getElementAttr(line) or {}).y)
+					if line_y then
+						xml_obj:setElementAttr(line, { y = line_y - cut })
+					end
+				end
+			end
+		end
+	end
+end
+
+function on_xml_read()
+	RegisterScriptCallback("on_xml_read", function(xml_file_name, xml_obj)
+		local file = xml_file_name:lower():match("^ui\\(pda_%a+)_?1?6?%.xml$")
+		local panel = file and PANELS[file]
+		if not panel then
+			return
+		end
+		local ok, err = pcall(function()
+			remove_panel(xml_obj, panel)
+			if file == "pda_tasks" then
+				for _, el in ipairs(xml_obj:query("line_devider")) do
+					xml_obj:setElementAttr(el, { x = -5000, y = -5000 })
+				end
+			end
+		end)
+		if not ok then
+			printf("! %s %s: the panel behind the tab buttons stays: %s", TAG, xml_file_name, tostring(err))
+		end
+	end)
+end

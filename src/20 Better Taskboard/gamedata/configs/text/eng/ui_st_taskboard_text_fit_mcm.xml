@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- PDA Expanded 2.4.0 by Expand: Better Taskboard, text fit -->
+<!-- PDA Expanded 2.5.0 by Expand: Better Taskboard, text fit -->
 <string_table>
-	<string id="ui_mcm_menu_taskboard_text_fit">
-		<text>Better Taskboard: text fit</text>
-	</string>
 	<string id="ui_mcm_taskboard_text_fit_title">
-		<text>Better Taskboard: text fit</text>
+		<text>Text fit</text>
 	</string>
 	<string id="ui_mcm_taskboard_text_fit_credits">
 		<text>Text fit by Expand. Keeps long text inside its box on the Taskboard tab: category names and the task giver lines under the portraits. Changes apply the next time the taskboard draws its lists (switch category or reopen the tab).</text>
@@ -17,9 +14,6 @@
 		<text>Master switch. Off = the taskboard shows its text exactly as before, even when it runs out of its box.</text>
 	</string>
 
-	<string id="ui_mcm_taskboard_text_fit_hdr_categories">
-		<text>Category list</text>
-	</string>
 	<string id="ui_mcm_taskboard_text_fit_fit_categories">
 		<text>Fit category names</text>
 	</string>
@@ -27,9 +21,6 @@
 		<text>A category name that runs into the task counter gets a smaller font, then two lines, and is cut with "..." only if it still does not fit.</text>
 	</string>
 
-	<string id="ui_mcm_taskboard_text_fit_hdr_giver">
-		<text>Task giver under the portrait</text>
-	</string>
 	<string id="ui_mcm_taskboard_text_fit_fit_giver">
 		<text>Fit task giver text</text>
 	</string>
@@ -48,10 +39,10 @@
 	<string id="ui_mcm_taskboard_text_fit_long_name_desc">
 		<text>What to do when the name and faction still do not fit. Shorten the name: the name stays on one line and is cut with "...". Hide the faction: the faction line is left out so the full name can use two lines.</text>
 	</string>
-	<string id="pdax_taskboard_text_fit_long_name_lst_shorten">
+	<string id="pdax_pda_taskboard_text_fit_long_name_lst_shorten">
 		<text>Shorten the name</text>
 	</string>
-	<string id="pdax_taskboard_text_fit_long_name_lst_hide_faction">
+	<string id="pdax_pda_taskboard_text_fit_long_name_lst_hide_faction">
 		<text>Hide the faction</text>
 	</string>
 

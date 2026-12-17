@@ -1,4 +1,4 @@
--- PDA Expanded 2.4.0 by Expand: Contacts, the conversation about a task
+-- PDA Expanded 2.5.0 by Expand: Contacts, the conversation about a task
 -- A copy of the game's own finish and cancel dialogues (dialog_manager.dm_init_dynamic_task_completed_dialog and
 -- ..._cancel_dialog), which need the NPC to be near. Same texts, and the task is finished or cancelled at the same line.
 -- Tasks that can't be finished remotely get an invitation to come in person instead.
@@ -83,7 +83,8 @@ local function offer_cancel(talk)
 		return
 	end
 	talk.task_id = task.id
-	say(talk, false, cancel_title(task))
+	-- The game's own dialogue says only the task's name here, which reads like a bug
+	say(talk, false, strformat(tr("st_pdax_ct_which_task"), cancel_title(task)))
 	local excuse = task_manager.task_ini:r_string_ex(task.id, "abandoned_reason")
 	reply(talk, tr(excuse or "st_task_default_excuse_cancel_job"), "cancel")
 	reply(talk, tr("st_ordered_task_query_cancel_next_job"), "next")

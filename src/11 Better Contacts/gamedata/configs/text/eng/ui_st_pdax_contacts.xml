@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
 <string_table>
-	<string id="st_pdax_ct_no_answer">
-		<text>(no answer)</text>
-	</string>
 	<string id="st_pdax_ct_unknown">
 		<text>Unknown contact</text>
 	</string>
@@ -92,5 +89,20 @@
 	</string>
 	<string id="st_pdax_ct_role_leader">
 		<text>Leader</text>
+	</string>
+	<string id="ui_mcm_menu_pdax_contacts">
+		<text>Better Contacts</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_title">
+		<text>Better Contacts</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_nearby_radius">
+		<text>Nearby radius, m</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_nearby_radius_desc">
+		<text>How far from you people are found for the "Nearby" filter and mark. 68 m is the range of the game's own PDA. Only people the game has loaded around you can be found, so a very large radius may add nobody. Applies at the next list update.</text>
+	</string>
+	<string id="ui_mcm_pdax_contacts_about_tasks">
+		<text>Turning in tasks from a conversation (reward compensation, item tasks) is set on the Better Tasklist page.</text>
 	</string>
 </string_table>

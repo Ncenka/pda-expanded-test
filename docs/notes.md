@@ -63,7 +63,10 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
 - Lower key (`pdax_pda.script`): Lua can't unzoom the PDA, so it presses the bound kWPN_RELOAD (or kWPN_FUNC with `g_simple_pda` off)
   through `level.press_action`, from a time event and after a log `flush`. 2.1.2 did it inside `on_before_key_press`; crash cause not proven
   (no log, no dump). Expand (2026-12-16): F10 only reloads, F11 hides the HUD. With 2.1.5, R puts the PDA away instead of lowering it, although the log
-  says `PDA lowered=true` right after our key press. Cause open, no script found in the profile; 2.1.6 logs 2 s of PDA state and keys after the press (remove once solved).
+  says `PDA lowered=true` right after our key press. 2.1.6 logs 2 s of PDA state and keys after the press (remove once solved).
+  Log of 2.4.0 (2026-12-17): Escape is pressed from inside our F10 press, before any other handler sees F10; sender not found in the profile
+  (no press of Escape or kQUIT in the enabled scripts but MCM's `open_to`). 2.5.0 (`press_alone`): `level_input.on_key_press` is swapped for the
+  duration of our press, so F10 skips `on_before_key_press` and any other key is dropped and logged with a traceback.
 
 ## Waypoint and Map Pins
 

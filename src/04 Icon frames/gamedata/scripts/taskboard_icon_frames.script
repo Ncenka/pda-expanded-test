@@ -1,10 +1,10 @@
--- PDA Expanded 2.4.0 by Expand: icon frames
+-- PDA Expanded 2.5.0 by Expand: icon frames
 -- Draws a thin frame with a bevelled bottom-right corner around the giver portrait and the task picture of every
--- task card of "PDA Taskboard Redesign", and around the icon of every HUD PDA notification
+-- task card of "PDA Taskboard Redesign", and a plain rectangular one around the icon of every HUD PDA notification
 -- (callback on_news_received). The taskboard part wraps pda_taskboard_tab:DrawTaskList and
 -- task_list_element:RefreshCard; it does nothing with other taskboard versions, the notification part works without it.
--- The PDA part frames the portraits of the Contacts tab (wraps pda_contacts_tab:Reset; the frame statics are children of
--- each portrait) and the picture of an Encyclopedia article (wraps pda_encyclopedia_tab:SelectArticle): a double line
+-- The PDA part frames the portraits of the Contacts tab, plain too (wraps pda_contacts_tab:Reset; the frame statics are
+-- children of each portrait) and the picture of an Encyclopedia article (wraps pda_encyclopedia_tab:SelectArticle): a double line
 -- for ordinary pictures, notches at two opposite corners for achievement articles. The Statistics tab of our soc-style-pda (leaderboard, achievements) is framed too; message history
 -- is framed through its XML template by modxml_zzz_hpio_log_frames.script.
 -- Runs only when the task list is rebuilt, a task variant is switched, a notification appears, the contacts are
@@ -18,7 +18,7 @@ local type, pcall, tostring = type, pcall, tostring
 local PAD = 1                        -- overlay overhang around the icon (UI units), as in the frame textures
 local CARD_COLOR = { 47, 49, 51 }    -- colour of a task card as seen in game: hides the picture's cut corner
 local BLOCKED_COLOR = { 64, 30, 32 } -- the same for a blocked (red) card
-local PANEL_COLOR = { 30, 32, 33 }   -- dark PDA panel behind contacts and articles, and cut corner of a notification icon
+local PANEL_COLOR = { 30, 32, 33 }   -- dark PDA panel behind articles
 local LINE = 1                       -- line width of the PDA frames (UI units), as in tools/make_pda_frames.py
 local BX, BY = 7, 10                 -- bevel size of the PDA frames, as in tools/make_pda_frames.py
 
@@ -45,6 +45,17 @@ local function add_frame(parent, icon, kind, pad, corner_color, line_color)
 	local w, h = icon:GetWidth() + 2 * pad, icon:GetHeight() + 2 * pad
 	add_static(parent, "ui\\tbif_" .. kind .. "_corner", corner_color, x, y, w, h)
 	add_static(parent, "ui\\tbif_" .. kind .. "_line", line_color, x, y, w, h)
+end
+
+-- Plain frame, no cut corner: that one is painted in the background's colour, which is known only on the PDA's panels. Over
+-- the game picture and a highlighted row it shows as a dark triangle.
+local function add_rect(parent, x, y, w, h, line)
+	local px = "ui\\hpio_px"
+	return {
+		add_static(parent, px, line, x, y, w, LINE), add_static(parent, px, line, x, y + h - LINE, w, LINE),
+		add_static(parent, px, line, x, y + LINE, LINE, h - 2 * LINE),
+		add_static(parent, px, line, x + w - LINE, y + LINE, LINE, h - 2 * LINE),
+	}
 end
 
 -- Cuts the black outline of the game's 83x47 pictures off so it doesn't show inside the frame. The taskboard sets a
@@ -108,22 +119,16 @@ local function frame_contacts(tab)
 	if type(info) ~= "table" then return end
 	local on = pda_frames_on()
 	load_xml()
-	local corner, line = color(PANEL_COLOR), line_color()
+	local line = line_color()
 	for _, c in ipairs(info) do
 		local icon = c.icon_field
 		if icon then
 			if on and not c.hpio_frame then
-				local w, h = icon:GetWidth(), icon:GetHeight()
-				c.hpio_frame = {
-					add_static(icon, "ui\\tbif_npc_corner", corner, 0, 0, w, h),
-					add_static(icon, "ui\\tbif_npc_line", line, 0, 0, w, h),
-				}
+				c.hpio_frame = add_rect(icon, 0, 0, icon:GetWidth(), icon:GetHeight(), line)
 			end
-			local f = c.hpio_frame
-			if f then
-				f[1]:Show(on)
-				f[2]:Show(on)
-				f[2]:SetTextureColor(line)
+			for _, s in ipairs(c.hpio_frame or {}) do
+				s:Show(on)
+				s:SetTextureColor(line)
 			end
 		end
 	end
@@ -327,7 +332,8 @@ local function on_news_received(message, time_text, caption_text, msg_text, icon
 	if not (message and icon and hpio_mcm and hpio_mcm.get("notify_frames")) then return end
 	local ok, err = pcall(function()
 		load_xml()
-		add_frame(message, icon, "news", 0, color(PANEL_COLOR), line_color())
+		local pos = icon:GetWndPos()
+		add_rect(message, pos.x, pos.y, icon:GetWidth(), icon:GetHeight(), line_color())
 	end)
 	if not ok and not failed then
 		failed = true
