@@ -11,16 +11,16 @@
 		<text>Not over the PDA, brother. Drop by, we'll talk face to face.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_stalker_2">
-		<text>That's a long story for a message. Come over, sit by the fire.</text>
+		<text>That's a long talk, not one for messages. Come over, we'll talk in person.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_stalker_3">
 		<text>Half the Zone reads these messages. Tell me in person.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_stalker_1">
-		<text>Good stuff, but I can't pull it out of the screen. Bring it over.</text>
+		<text>Nice, but I can't pull it out of the screen. Bring it over.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_stalker_2">
-		<text>Great! Bring it to me and we'll settle up, fair and square.</text>
+		<text>Great! Bring it to me and we'll settle up.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_stalker_3">
 		<text>Don't leave it in some stash, hand it to me yourself.</text>
@@ -32,31 +32,31 @@
 		<text>Got it, I'm on my way.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_stalker_3">
-		<text>Fine, put the kettle on.</text>
+		<text>Fine, I'm coming.</text>
 	</string>
 	<string id="st_pdax_ct_me_where_stalker_1">
 		<text>Where do I find you?</text>
 	</string>
 	<string id="st_pdax_ct_me_where_stalker_2">
-		<text>Remind me where you are?</text>
+		<text>Remind me, where are you now?</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_trader_1">
 		<text>Business like this isn't discussed over the PDA. Come and see me.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_trader_2">
-		<text>Quiet! The network has ears. Come by and tell me everything.</text>
+		<text>The network has ears. Come by and tell me everything.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_trader_3">
-		<text>Serious talk needs a serious meeting. You know where my counter is.</text>
+		<text>Serious talk calls for a meeting in person. You know where to find me.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_trader_1">
-		<text>Goods on the counter first, money after. Bring it here.</text>
+		<text>Goods first, money after. Bring it here.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_trader_2">
 		<text>I don't pay for pictures. Show me the goods in person.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_trader_3">
-		<text>Excellent. Bring it whole, and don't sell it to anyone on the way!</text>
+		<text>Excellent. Bring it whole, and don't sell it to anyone on the way.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_dolg_1">
 		<text>Not on an open channel. Report to me in person.</text>
@@ -98,7 +98,7 @@
 		<text>Duty is surely listening in. Come over and tell me all about it.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_freedom_3">
-		<text>Messages kill the mood, man. Drop in, I'll put the kettle on.</text>
+		<text>Messages kill the mood, man. Drop in, I'll get the bong ready.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_freedom_1">
 		<text>Awesome! Now just bring it here, it won't fly over by itself.</text>
@@ -128,7 +128,7 @@
 		<text>Let's not trust this to the network. Come to me, we'll talk.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_csky_2">
-		<text>The Zone changes every hour, and so does the news. I need to hear it from you.</text>
+		<text>The Zone changes every hour. I need to hear it all from you.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_csky_3">
 		<text>This matters to all of Clear Sky. Tell me in person, please.</text>
@@ -224,7 +224,7 @@
 		<text>Coordinates.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_army_1">
-		<text>This isn't for an open frequency! Report in person.</text>
+		<text>This isn't for an open frequency. Report in person.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_army_2">
 		<text>Cut the chatter on the air. Come here and report properly.</text>
@@ -236,7 +236,7 @@
 		<text>Hand it over in person, against a signature. Just kidding about the signature.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_army_2">
-		<text>Deliver it to my post. And no questions at the checkpoint.</text>
+		<text>Deliver it to my post. And no chatter at the checkpoint.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_army_3">
 		<text>Received. Bring the items and you'll get what you're owed.</text>
@@ -371,7 +371,7 @@
 		<text>The Zone let you find it. Now carry it to me.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_greh_3">
-		<text>I am waiting. Do not let it fall into the hands of sinners.</text>
+		<text>I am waiting. Do not let it fall into anyone else's hands.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_greh_1">
 		<text>The Zone will guide me to you.</text>
@@ -389,7 +389,7 @@
 		<text>Where shall I look for you?</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_isg_1">
-		<text>Negative, this channel isn't cleared. Debrief in person.</text>
+		<text>Negative, this channel isn't secure. Debrief in person.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_isg_2">
 		<text>Keep radio discipline. Come in for a debriefing.</text>

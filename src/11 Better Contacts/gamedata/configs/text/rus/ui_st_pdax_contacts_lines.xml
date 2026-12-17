@@ -11,16 +11,16 @@
 		<text>Не по КПК, брат. Заходи, с глазу на глаз поговорим.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_stalker_2">
-		<text>Долгий разговор, не для сообщений. Приходи, посидим у костра.</text>
+		<text>Долгий разговор, не для сообщений. Приходи, лично поговорим.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_stalker_3">
-		<text>Эти сообщения пол-Зоны читает. Расскажешь при встрече.</text>
+		<text>Эти сообщения половина Зоны читает. Расскажешь при встрече.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_stalker_1">
-		<text>Дело хорошее, только из экрана я это не достану. Приноси.</text>
+		<text>Здорово, только из экрана я это не достану. Приноси.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_stalker_2">
-		<text>Отлично! Неси ко мне, рассчитаемся по-честному.</text>
+		<text>Отлично! Неси ко мне, рассчитаемся.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_stalker_3">
 		<text>Только по тайникам не прячь, отдай мне лично в руки.</text>
@@ -32,31 +32,31 @@
 		<text>Понял, уже иду.</text>
 	</string>
 	<string id="st_pdax_ct_me_ok_stalker_3">
-		<text>Ладно, ставь чайник.</text>
+		<text>Ладно, иду.</text>
 	</string>
 	<string id="st_pdax_ct_me_where_stalker_1">
 		<text>Где тебя найти?</text>
 	</string>
 	<string id="st_pdax_ct_me_where_stalker_2">
-		<text>Напомни, где ты сидишь?</text>
+		<text>Напомни, где ты сейчас?</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_trader_1">
 		<text>Такие дела по КПК не обсуждают. Загляни ко мне, поговорим лично.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_trader_2">
-		<text>Тихо ты! У сети тоже уши есть. Зайдёшь и всё расскажешь.</text>
+		<text>У сети уши есть. Зайдёшь и всё расскажешь.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_trader_3">
-		<text>Серьёзный разговор требует личной встречи. Где мой прилавок, ты знаешь.</text>
+		<text>Серьёзный разговор требует личной встречи. Где меня найти, ты знаешь.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_trader_1">
-		<text>Сначала товар на прилавок, потом деньги. Неси сюда.</text>
+		<text>Сначала товар, потом деньги. Неси сюда.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_trader_2">
 		<text>За картинки я не плачу. Товар покажешь лично.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_trader_3">
-		<text>Превосходно. Донеси в целости и никому по дороге не продай!</text>
+		<text>Превосходно. Донеси в целости и никому по дороге не продай.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_dolg_1">
 		<text>Не по открытому каналу. Доложишь лично.</text>
@@ -98,7 +98,7 @@
 		<text>Долговцы наверняка слушают. Приходи, всё расскажешь.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_freedom_3">
-		<text>Переписка весь кайф ломает. Заходи, чайник поставлю.</text>
+		<text>Переписка весь кайф ломает. Заходи, бульбик поставлю.</text>
 	</string>
 	<string id="st_pdax_ct_npc_items_freedom_1">
 		<text>Офигенно! Теперь тащи сюда, само оно не прилетит.</text>
@@ -224,7 +224,7 @@
 		<text>Координаты.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_army_1">
-		<text>Не для открытой частоты! Доложить лично.</text>
+		<text>Не для открытой частоты. Доложить лично.</text>
 	</string>
 	<string id="st_pdax_ct_npc_story_army_2">
 		<text>Отставить болтовню в эфире. Прибыть и доложить как положено.</text>

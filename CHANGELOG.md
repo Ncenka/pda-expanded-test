@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.2
+
+Not tested in game.
+
+- Contacts: phrases rewritten by Expand (Russian), the English ones follow them.
+
 ## 2.5.1
 
 Not tested in game.

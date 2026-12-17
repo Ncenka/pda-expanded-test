@@ -23,19 +23,19 @@ RU: (нет ответа)
 EN: Not over the PDA, brother. Drop by, we'll talk face to face.
 RU: Не по КПК, брат. Заходи, с глазу на глаз поговорим.
 
-EN: That's a long story for a message. Come over, sit by the fire.
-RU: Долгий разговор, не для сообщений. Приходи, посидим у костра.
+EN: That's a long talk, not one for messages. Come over, we'll talk in person.
+RU: Долгий разговор, не для сообщений. Приходи, лично поговорим.
 
 EN: Half the Zone reads these messages. Tell me in person.
-RU: Эти сообщения пол-Зоны читает. Расскажешь при встрече.
+RU: Эти сообщения половина Зоны читает. Расскажешь при встрече.
 
 # NPC: the task needs items handed over. Asks you to bring them.
 [npc_items stalker]
-EN: Good stuff, but I can't pull it out of the screen. Bring it over.
-RU: Дело хорошее, только из экрана я это не достану. Приноси.
+EN: Nice, but I can't pull it out of the screen. Bring it over.
+RU: Здорово, только из экрана я это не достану. Приноси.
 
-EN: Great! Bring it to me and we'll settle up, fair and square.
-RU: Отлично! Неси ко мне, рассчитаемся по-честному.
+EN: Great! Bring it to me and we'll settle up.
+RU: Отлично! Неси ко мне, рассчитаемся.
 
 EN: Don't leave it in some stash, hand it to me yourself.
 RU: Только по тайникам не прячь, отдай мне лично в руки.
@@ -48,16 +48,16 @@ RU: Хорошо, скоро буду.
 EN: Got it, I'm on my way.
 RU: Понял, уже иду.
 
-EN: Fine, put the kettle on.
-RU: Ладно, ставь чайник.
+EN: Fine, I'm coming.
+RU: Ладно, иду.
 
 # PLAYER (your own faction): asks where the NPC is (shows him on the map).
 [me_where stalker]
 EN: Where do I find you?
 RU: Где тебя найти?
 
-EN: Remind me where you are?
-RU: Напомни, где ты сидишь?
+EN: Remind me, where are you now?
+RU: Напомни, где ты сейчас?
 
 
 # ==================== Traders / Торговцы ====================
@@ -67,22 +67,22 @@ RU: Напомни, где ты сидишь?
 EN: Business like this isn't discussed over the PDA. Come and see me.
 RU: Такие дела по КПК не обсуждают. Загляни ко мне, поговорим лично.
 
-EN: Quiet! The network has ears. Come by and tell me everything.
-RU: Тихо ты! У сети тоже уши есть. Зайдёшь и всё расскажешь.
+EN: The network has ears. Come by and tell me everything.
+RU: У сети уши есть. Зайдёшь и всё расскажешь.
 
-EN: Serious talk needs a serious meeting. You know where my counter is.
-RU: Серьёзный разговор требует личной встречи. Где мой прилавок, ты знаешь.
+EN: Serious talk calls for a meeting in person. You know where to find me.
+RU: Серьёзный разговор требует личной встречи. Где меня найти, ты знаешь.
 
 # NPC: the task needs items handed over. Asks you to bring them.
 [npc_items trader]
-EN: Goods on the counter first, money after. Bring it here.
-RU: Сначала товар на прилавок, потом деньги. Неси сюда.
+EN: Goods first, money after. Bring it here.
+RU: Сначала товар, потом деньги. Неси сюда.
 
 EN: I don't pay for pictures. Show me the goods in person.
 RU: За картинки я не плачу. Товар покажешь лично.
 
-EN: Excellent. Bring it whole, and don't sell it to anyone on the way!
-RU: Превосходно. Донеси в целости и никому по дороге не продай!
+EN: Excellent. Bring it whole, and don't sell it to anyone on the way.
+RU: Превосходно. Донеси в целости и никому по дороге не продай.
 
 
 # ==================== Duty / Долг ====================
@@ -139,8 +139,8 @@ RU: Чувак, ну не по КПК же! Заваливайся, нормал
 EN: Duty is surely listening in. Come over and tell me all about it.
 RU: Долговцы наверняка слушают. Приходи, всё расскажешь.
 
-EN: Messages kill the mood, man. Drop in, I'll put the kettle on.
-RU: Переписка весь кайф ломает. Заходи, чайник поставлю.
+EN: Messages kill the mood, man. Drop in, I'll get the bong ready.
+RU: Переписка весь кайф ломает. Заходи, бульбик поставлю.
 
 # NPC: the task needs items handed over. Asks you to bring them.
 [npc_items freedom]
@@ -180,7 +180,7 @@ RU: Кинь точку на карте, чувак.
 EN: Let's not trust this to the network. Come to me, we'll talk.
 RU: Не будем доверять это сети. Приходи, поговорим.
 
-EN: The Zone changes every hour, and so does the news. I need to hear it from you.
+EN: The Zone changes every hour. I need to hear it all from you.
 RU: Зона меняется каждый час. Мне нужно услышать всё от тебя самого.
 
 EN: This matters to all of Clear Sky. Tell me in person, please.
@@ -309,8 +309,8 @@ RU: Координаты.
 
 # NPC: storyline task, or one that can only be finished in person. Invites you to come.
 [npc_story army]
-EN: This isn't for an open frequency! Report in person.
-RU: Не для открытой частоты! Доложить лично.
+EN: This isn't for an open frequency. Report in person.
+RU: Не для открытой частоты. Доложить лично.
 
 EN: Cut the chatter on the air. Come here and report properly.
 RU: Отставить болтовню в эфире. Прибыть и доложить как положено.
@@ -323,7 +323,7 @@ RU: Штаб пишет каждое сообщение. Лучше приход
 EN: Hand it over in person, against a signature. Just kidding about the signature.
 RU: Сдать лично, под роспись. Насчёт росписи шучу.
 
-EN: Deliver it to my post. And no questions at the checkpoint.
+EN: Deliver it to my post. And no chatter at the checkpoint.
 RU: Доставить ко мне на пост. И на КПП не болтать.
 
 EN: Received. Bring the items and you'll get what you're owed.
@@ -502,7 +502,7 @@ RU: Дар Зоны передают из рук в руки. Принеси.
 EN: The Zone let you find it. Now carry it to me.
 RU: Зона позволила тебе найти это. Теперь донеси до меня.
 
-EN: I am waiting. Do not let it fall into the hands of sinners.
+EN: I am waiting. Do not let it fall into anyone else's hands.
 RU: Я жду. Не дай этому попасть в чужие руки.
 
 # PLAYER (your own faction): agrees to come.
@@ -529,7 +529,7 @@ RU: Где мне искать тебя?
 
 # NPC: storyline task, or one that can only be finished in person. Invites you to come.
 [npc_story isg]
-EN: Negative, this channel isn't cleared. Debrief in person.
+EN: Negative, this channel isn't secure. Debrief in person.
 RU: Отказ, канал не защищён. Доклад при личной встрече.
 
 EN: Keep radio discipline. Come in for a debriefing.

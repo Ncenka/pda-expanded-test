@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.1 by Expand: offline portraits fix
+-- PDA Expanded 2.5.2 by Expand: offline portraits fix
 -- PDA Taskboard Redesign reads a quest giver's portrait only from the online object
 -- (level.object_by_id); for offline givers it draws ui_noise. Fill it from the A-Life object.
 -- Taken assassination tasks (cancel list) also show the chosen target instead of the task picture.
