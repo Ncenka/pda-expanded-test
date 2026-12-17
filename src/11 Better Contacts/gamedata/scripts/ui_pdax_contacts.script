@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.5 by Expand: Contacts tab
+-- PDA Expanded 2.5.6 by Expand: Contacts tab
 -- Replaces ui_pda_contacts_tab.get_ui. Left: people (pdax_contacts.build_list), right: the selected person with the tasks
 -- taken from them, or the conversation about a task (pdax_dialog).
 
@@ -13,7 +13,7 @@ local REOPEN_GUARD = 500		-- ms, the PDA may ask for the same tab twice while sw
 
 local FILTERS = { "all", "tasks", "service", "nearby" }
 local MAX_REPLIES = 3
-local MARKER = "ui_pda2_quest_npc_location"
+local MARKER = "pdax_contact_location"		-- our own spot type: modxml_pdax_contacts_spot.script
 
 local CLR = {
 	white = GetARGB(255, 225, 226, 222),

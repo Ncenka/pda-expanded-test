@@ -63,7 +63,11 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`, Catspaw's names; details: `docs/notes.md`, "Waypoint and Map Pins".
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
-- Lower key (`pdax_pda.script`, presses the bound reload action; an unknown mod answers it with Escape, dropped since 2.5.0): `docs/notes.md`, "Lower key".
+- Lower key (`pdax_pda.script`, presses the bound reload action; keys other mods send during that press are dropped since 2.5.0): `docs/notes.md`, "Lower key".
+  The Escape came from MCM Keybind Overview v0.9.18 (shortcut F10 = Expand's reload key; its MCM `open_to` presses Escape), log of 2026-12-17.
+  The diagnostics are gone since 2.5.6; one log line per dropped key stays.
+- Contacts map marker: spot type `pdax_contact_location` of our own (2.5.6, `modxml_pdax_contacts_spot`, VIP picture), never the game's VIP type.
+- Better Tasklist hides the cancel list of the standalone "Custom iTheon's PDA Taskboard Gamma" (not in GAMMA) only without our part 20.
 - No panel behind the tab buttons (Expand, 2026-12-17; 2.5.0): `modxml_pdax_header` (00) moves the game's panels away, our own XMLs have none above y 87. **Fixed**.
 - Map top (2.5.4): the same script starts the map at y 156 in place of 149 and shortens it, bottom unchanged. **Fixed**. The vertical scroll bar's length is the engine's (`scroll_bar.xml`), so it ends 7 units lower.
 - Language change while playing (2.5.4): our cached windows are dropped on `on_localization_change` and built again. The game's own Encyclopedia caches its window too and keeps the old texts until a save is loaded; not ours.
@@ -83,7 +87,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `crosshair_opacity`) on taskboard cards, the tasklist and notifications. Notifications fade children by replacing their alpha, so they use
   `qip_scope_<20..90>.dds` with the opacity baked in (`tools/scope.py`); found by its texture rect in the 01/09 sheet. Not in the message history (XML).
 - **MCM** `hpio/` (Expand, 2026-12-14: every option except the HD pictures): switches `quest_pictures`,
-  `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `notify_frame_style` "bevel" / "plain" (bevel; Expand, 2026-12-17, 2.5.4), `portrait_scale` 1-3 (2),
+  `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `notify_frame_style` "bevel" / "plain" (bevel; Expand, 2026-12-17, 2.5.4), `portrait_scale` 0.5-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
 - Painted HD pictures only; the Clean style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
@@ -118,7 +122,8 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 ## Open items
 
 - 2.5.4: all 15 `pdaxct` scenarios passed (2026-12-17), the new Contacts answers included. Not tested in game: map gap, language switch, Back to Launcher, plain frame, taskboard without the cancel section; looks by eye.
-- 2.5.0 to 2.5.3: nothing tested in game (unit tests only). Check: lower key (sender of the Escape in the log), tabs without the panel, counter place, MCM values after the move.
+- 2.5.6: not tested in game. Check: Contacts "Show on map" marker, lower key still works.
+- 2.5.0 to 2.5.3: lower key works in Expand's game (2026-12-17). Not tested: tabs without the panel, counter place, MCM values after the move.
 - 2.4.0: all 15 `pdaxct` scenarios passed (2026-12-17, over two runs). Looks (icons, reticle, buttons) not checked by eye. The MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)`
   no longer holds Contacts and the task rules: it needs links for 11 and 12 too.
 - 2.2.0 (Contacts): all 9 scenarios of suite `pdaxct` passed on 2026-12-17 (`docs/history.md`). Open: checks by hand. 2.2.1 (restock time for service people only, stronger row highlight; Expand, 2026-12-17) is not tested in game.

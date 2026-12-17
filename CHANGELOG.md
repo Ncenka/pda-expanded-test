@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.6
+
+Not tested in game.
+
+- Contacts: the "Show on map" marker has a map spot of its own. Before, it used the game's VIP spot and could remove a story character's VIP marker or be removed by it.
+- Lower PDA key: the diagnostic log lines are gone. The cause of the Escape is known: MCM Keybind Overview's shortcut was on the same key as the game's reload (F10). PDA Expanded keeps blocking it; move that shortcut to a free key if F10 is your reload.
+- Better Tasklist: no false error line and no extra work in the taskboard when our Better Taskboard is installed next to the standalone Custom iTheon's PDA Taskboard Gamma.
+- Errors raised inside a task's reward effects now show the line that failed in the log.
+
 ## 2.5.5
 
 Not tested in game.

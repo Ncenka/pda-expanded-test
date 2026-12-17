@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.5 by Expand: taken tasks, turning them in and cancelling them from the PDA
+-- PDA Expanded 2.5.6 by Expand: taken tasks, turning them in and cancelling them from the PDA
 -- Shared by the task list of the map tab (ui_pda_map_tasks) and the Contacts tab (ui_pdax_contacts). Both only read the
 -- rules and call turn_in() / cancel(); rewards and their compensation are handled here.
 
@@ -646,11 +646,12 @@ local function install()
 				end
 			end
 		end
+		-- The error raised again below carries the traceback of the failing line (collect adds its own)
 		local ok, err
 		if remote and state == task.completed then
 			ok, err = pcall(better_tasklist_reward.collect, run)
 		else
-			ok, err = pcall(run)
+			ok, err = xpcall(run, debug.traceback)
 		end
 		if original_on_complete then
 			rtask.on_complete = original_on_complete

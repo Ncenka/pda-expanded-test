@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.5.5 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.5.6 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -1127,6 +1127,11 @@ local function hide_taskboard_cancel_list()
 	local fs = getFS()
 	if not (fs:exist("$game_scripts$", "z_taskboard_data.script") and fs:exist("$game_scripts$", "ui_pda_taskboard_tab.script")) then
 		log("taskboard: Custom iTheons PDA Taskboard Gamma not installed")
+		return
+	end
+	-- Our Better Taskboard (part 20) replaces that tab and has no cancel section since 2.5.4
+	if fs:exist("$game_scripts$", "pda_taskboard_cards.script") then
+		log("taskboard: Better Taskboard installed, its tab has no cancel list")
 		return
 	end
 

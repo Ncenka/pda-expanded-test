@@ -67,6 +67,9 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
   Log of 2.4.0 (2026-12-17): Escape is pressed from inside our F10 press, before any other handler sees F10; sender not found in the profile
   (no press of Escape or kQUIT in the enabled scripts but MCM's `open_to`). 2.5.0 (`press_alone`): `level_input.on_key_press` is swapped for the
   duration of our press, so F10 skips `on_before_key_press` and any other key is dropped and logged with a traceback.
+  Log of 2.5.4 (2026-12-17): the Escape comes from MCM Keybind Overview v0.9.18 (`kb_overview_mcm.script:3443`): its shortcut is F10, it
+  sees our F10 in `on_key_press` (the PDA is not in `_GUIs`) and calls `ui_mcm.open_to`, which presses kQUIT. 2.5.6 removed the 2 s watch
+  and the traceback; one log line per dropped key stays.
 
 ## Waypoint and Map Pins
 
