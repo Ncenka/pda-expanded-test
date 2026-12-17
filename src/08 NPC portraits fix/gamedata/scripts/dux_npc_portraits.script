@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.2 by Expand: NPC portraits fix
+-- PDA Expanded 2.5.3 by Expand: NPC portraits fix
 -- NPC profiles that use a faction emblem as their portrait (ui_inGame3_ico_*, Dux's Innemurable Characters Kit)
 -- get the closest existing portrait of the same faction instead.
 --

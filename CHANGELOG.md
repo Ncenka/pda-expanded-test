@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.3
+
+Not tested in game.
+
+- Notification icons have their bevelled bottom-right corner back, as before 2.5.0. Contacts portraits keep the plain frame.
+
 ## 2.5.2
 
 Not tested in game.

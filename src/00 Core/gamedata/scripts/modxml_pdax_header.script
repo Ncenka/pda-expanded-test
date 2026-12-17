@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.2 by Expand: no panel behind the tab buttons
+-- PDA Expanded 2.5.3 by Expand: no panel behind the tab buttons
 -- The game's PDA tabs draw an opaque panel over the top of the screen (y 41..131), under the tab buttons. The launcher and
 -- Contacts have none. The engine creates these nodes and asserts when one is missing, so they are moved out of the screen;
 -- a panel that also holds content (Ranking, Relations) begins below the buttons instead. Other mods' copies of the files

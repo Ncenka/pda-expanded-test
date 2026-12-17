@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.2 by Expand: kill target crosshair: a scope reticle over the face of a kill target on the cards of
+-- PDA Expanded 2.5.3 by Expand: kill target crosshair: a scope reticle over the face of a kill target on the cards of
 -- "PDA Taskboard Redesign", and over the sniper task picture (ui_inGame2_Odin_vistrel, drawn without a reticle by
 -- tools/compose.py) on those cards, in PDA notifications and in the task list of Better Tasklist.
 -- The reticle's aim point is the middle of the picture (tools/scope.py). MCM: hpio/crosshair (on), hpio/crosshair_opacity.
