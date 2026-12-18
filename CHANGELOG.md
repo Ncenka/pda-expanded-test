@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.5.9
+
+Not tested in game.
+
+- Quest item pictures: five more items asked for by fetch quests have a picture: PDA (common and uncommon, the PDA picture of the rare one), Leatherman, guitar and harmonica. They are the game's own models, so the harmonica is as dark as in the game.
+
+## 2.5.8
+
+Not tested in game.
+
+- Quest item pictures: the corpse quests ("Recover <trader>'s Shipment") show the picture of the item the quest put on the corpse, in the taskboard and the quest messages. Before, they kept the quest's own picture (the compass). An item without a picture of ours keeps the quest's own picture.
+
 ## 2.5.7
 
 Not tested in game.

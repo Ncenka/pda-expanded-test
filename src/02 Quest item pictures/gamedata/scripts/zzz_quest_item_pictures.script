@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.7 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
+-- PDA Expanded 2.5.9 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
 -- Pictures: textures ids "qip_<item section>" or "qip_hunt_<species>", listed in configs\items\settings\qip_pictures.ltx.
 -- Items not listed there keep the quest's own picture.
 
@@ -84,11 +84,38 @@ local function squad_species(task_id)
 	end
 end
 
+-- Corpse quests ("Recover <trader>'s Shipment", tasks_recover_item_on_corpse): the item is picked and spawned by the quest,
+-- its id is in the quest's saved table, which only save_state hands out. The item's section is kept with the actor:
+-- the item is gone once the quest is over.
+local function corpse_item(task_id)
+	if task_manager.task_ini:r_string_ex(task_id, "status_functor") ~= "recover_item_on_corpse_status_functor" then
+		return
+	end
+	local key = task_id .. "_qip_item"
+	local saved = load_var(db.actor, key)
+	if saved then
+		return saved
+	end
+	local module = tasks_recover_item_on_corpse
+	if not (module and module.save_state) then
+		return
+	end
+	local data = {}
+	module.save_state(data)
+	local tdata = type(data.tasks_rioc) == "table" and data.tasks_rioc[task_id]
+	local obj = type(tdata) == "table" and tdata.item_id and alife_object(tdata.item_id)
+	local section = obj and obj:section_name()
+	if section then
+		save_var(db.actor, key, section)
+		return section
+	end
+end
+
 local function picture(task_id)
 	if not (db.actor and task_id and hpio_mcm and hpio_mcm.get("quest_pictures")) then
 		return
 	end
-	local pic = texture(load_var(db.actor, task_id .. "_fetch"))
+	local pic = texture(load_var(db.actor, task_id .. "_fetch")) or texture(corpse_item(task_id))
 	if pic then
 		return pic
 	end

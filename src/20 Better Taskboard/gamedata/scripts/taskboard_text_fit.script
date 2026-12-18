@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.7 by Expand: Better Taskboard, text fit
+-- PDA Expanded 2.5.9 by Expand: Better Taskboard, text fit
 -- Patch for "PDA Taskboard Redesign" (ui_pda_taskboard_tab.script): fits the category names of the left list and
 -- the task giver lines (name + faction) of the task cards into their boxes, so long text no longer runs over the
 -- task counter or out of the card.

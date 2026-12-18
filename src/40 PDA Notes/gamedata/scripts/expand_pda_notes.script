@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.7 by Expand: PDA Notes, note storage and the ImGui notes window
+-- PDA Expanded 2.5.9 by Expand: PDA Notes, note storage and the ImGui notes window
 --
 -- Lua cannot close the engine's ImGui overlay (modded exes MT-TEST_2026.11.27), so the
 -- hotkey only opens the window and the player closes it with Esc.

@@ -347,5 +347,10 @@
 		<texture id="qip_welding_goggles" x="3842" y="2130" width="252" height="143" />
 		<texture id="qip_hide_lurker" x="2" y="2282" width="252" height="143" />
 		<texture id="qip_hide_psysucker" x="258" y="2282" width="252" height="143" />
+		<texture id="qip_leatherman_tool" x="514" y="2278" width="252" height="143" />
+		<texture id="qip_guitar_a" x="770" y="2278" width="252" height="143" />
+		<texture id="qip_harmonica_a" x="1026" y="2278" width="252" height="143" />
+		<texture id="qip_itm_pda_common" x="258" y="1370" width="252" height="143" />
+		<texture id="qip_itm_pda_uncommon" x="258" y="1370" width="252" height="143" />
 	</file>
 </w>

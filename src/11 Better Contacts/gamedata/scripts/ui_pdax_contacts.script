@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.7 by Expand: Contacts tab
+-- PDA Expanded 2.5.9 by Expand: Contacts tab
 -- Replaces ui_pda_contacts_tab.get_ui. Left: people (pdax_contacts.build_list), right: the selected person with the tasks
 -- taken from them, or the conversation about a task (pdax_dialog).
 

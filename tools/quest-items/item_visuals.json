@@ -226,5 +226,10 @@
  "vodka_quality": "dynamics\\drink\\drink_vodka",
  "water_drink": "dynamics\\devices\\dev_drink_stalker\\dev_drink_water",
  "welding_goggles": "dynamics\\equipments\\trade\\goggles",
- "yadylin": "dynamics\\devices\\dev_drink_stalker\\dev_drink_water"
+ "yadylin": "dynamics\\devices\\dev_drink_stalker\\dev_drink_water",
+ "leatherman_tool": "dynamics\\workshop_room\\awr_leatherman",
+ "guitar_a": "dynamics\\devices\\dev_guitar\\dev_guitar",
+ "harmonica_a": "dynamics\\devices\\dev_harmonica\\dev_harmonica",
+ "device_torch_nv_1": "dynamics\\devices\\dev_torch_light\\dev_torch_light",
+ "device_torch_nv_2": "dynamics\\devices\\dev_torch_light\\dev_torch_light"
 }
