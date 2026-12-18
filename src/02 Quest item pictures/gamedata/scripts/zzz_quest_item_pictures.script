@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.0 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
+-- PDA Expanded 2.7.1 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
 -- Pictures: textures ids "qip_<item section>" or "qip_hunt_<species>", listed in configs\items\settings\qip_pictures.ltx.
 -- Items not listed there keep the quest's own picture.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.1
+
+Not tested in game.
+
+- Installer: every option has one game screenshot; the extra "more pictures" entries of 2.7.0 are removed (a FOMOD option can show one picture only).
+
 ## 2.7.0
 
 Not tested in game.

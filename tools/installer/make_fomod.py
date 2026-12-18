@@ -12,14 +12,11 @@ ANY, ONE, MAX1, ALL = 'SelectAny', 'SelectExactlyOne', 'SelectAtMostOne', 'Selec
 REC, OPT, REQ = 'Recommended', 'Optional', 'Required'
 
 # option: key, default, picture, (en name, ru name), (en text, ru text), [(folder, priority)]
-def o(key, default, picture, name, text, *folders, extra=()):
-    return dict(key=key, default=default, picture=picture, name=name, text=text, extra=extra,
+def o(key, default, picture, name, text, *folders):
+    return dict(key=key, default=default, picture=picture, name=name, text=text,
                 folders=[f if isinstance(f, tuple) else (f, 0) for f in folders])
 
-# A plugin has one picture only, so more pictures of an option are shown as preview-only entries in a group under it:
-# (picture, (en name, ru name), (en caption, ru caption)); they set no flag and install nothing.
-def x(picture, name, caption):
-    return dict(picture=picture, name=name, caption=caption)
+# A FOMOD plugin has one picture only (MO2 shows no more), so each option has exactly one.
 
 # page: (en, ru), condition flags, [(group en, group ru, type, [options])]
 PAGES = [
@@ -27,20 +24,11 @@ PAGES = [
         o('tasklist', REC, 'shot_tasklist_a.jpg', ('Better Tasklist', 'Better Tasklist (список заданий)'), (
             'Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. With Better Contacts the Turn in and Cancel buttons open the conversation with the giver there; without it they act at once. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.',
             'Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. С Better Contacts кнопки «Сдать» и «Отменить» открывают там разговор с заказчиком, без него срабатывают сразу. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.'),
-          '10 Better Tasklist', '12 Task Rules',
-          extra=[x('shot_tasklist_b.jpg', ('Better Tasklist: task list', 'Better Tasklist: список заданий'),
-                   ('The list scrolled down: portrait of the giver, task picture, place, time and buttons.',
-                    'Список прокручен вниз: портрет заказчика, картинка задания, место, время и кнопки.'))]),
+          '10 Better Tasklist', '12 Task Rules'),
         o('contacts', REC, 'shot_contacts_list.jpg', ('Better Contacts', 'Better Contacts (контакты)'), (
             'A new Contacts tab: the people who gave you tasks, people you talked to and people nearby, with role, place, reputation and restock time, "Show on map" and pins. Tasks are turned in and cancelled there in a conversation with the NPC, with the lines of the talk in person; storyline tasks ask you to come in person. A task turned in from the PDA pays money in place of reward items, as in Better Tasklist. Works with or without Better Tasklist.',
             'Новая вкладка «Контакты»: те, кто дал вам задания, с кем вы говорили и кто рядом, с ролью, местом, репутацией и временем обновления товара, кнопкой «Показать на карте» и закреплением. Задания сдаются и отменяются там в разговоре с персонажем, его словами, как при личной встрече; по сюжетным заданиям вас просят прийти лично. При сдаче из КПК вместо предметов выплачиваются деньги, как в Better Tasklist. Работает с Better Tasklist и без него.'),
-          '11 Better Contacts', '12 Task Rules',
-          extra=[x('shot_contacts_reward.jpg', ('Better Contacts: turning in a task', 'Better Contacts: сдача задания'),
-                   ('A task turned in from the PDA in a conversation: the giver thanks you and pays the reward.',
-                    'Задание сдано из КПК в разговоре: заказчик благодарит и выплачивает награду.')),
-                 x('shot_contacts_talk.jpg', ('Better Contacts: conversation', 'Better Contacts: разговор'),
-                   ('Cancelling a task: the giver answers and you choose what to say.',
-                    'Отмена задания: заказчик отвечает, а вы выбираете реплику.'))])])]),
+          '11 Better Contacts', '12 Task Rules')])]),
     (('Better Taskboard', 'Better Taskboard'), {}, [
         ('Taskboard', 'Доска заданий', ANY, [
             o('taskboard', REC, 'frames.jpg', ('Better Taskboard', 'Better Taskboard (доска заданий)'), (
@@ -53,11 +41,7 @@ PAGES = [
                 'На карточках вместо серого шума показывается портрет далёкого заказчика, а во взятых заказах на убийство показана цель.'), '03 Offline portraits fix'),
             o('frames', REC, 'shot_contacts_list.jpg', ('Icon frames', 'Рамки для картинок'), (
                 'A thin frame with a cut corner around portraits and pictures on task cards, PDA notifications, the Contacts tab and the Encyclopedia.',
-                'Тонкая рамка со срезанным углом вокруг портретов и картинок на карточках заданий, в уведомлениях КПК, на вкладке «Контакты» и в справочнике.'), '04 Icon frames',
-                extra=[x('shot_tasklist_b.jpg', ('Icon frames: task cards', 'Рамки: карточки заданий'),
-                         ('Frames around the portraits and pictures on task cards.', 'Рамки вокруг портретов и картинок на карточках заданий.')),
-                       x('shot_hud_messages.jpg', ('Icon frames: notifications', 'Рамки: уведомления'),
-                         ('Frames around the pictures of PDA notifications on the HUD.', 'Рамки вокруг картинок уведомлений КПК на экране.'))]),
+                'Тонкая рамка со срезанным углом вокруг портретов и картинок на карточках заданий, в уведомлениях КПК, на вкладке «Контакты» и в справочнике.'), '04 Icon frames'),
             o('crosshair', REC, 'crosshair.jpg', ('Kill target crosshair', 'Прицел на цели'), (
                 'A sniper crosshair over the face of a kill target. Needs Better Taskboard.',
                 'Прицельная сетка на лице цели в заказах на убийство. Нужен Better Taskboard.'), '06 Kill target crosshair')])]),
@@ -65,27 +49,17 @@ PAGES = [
         o('statistic', REC, 'shot_stat_main.jpg', ('Expanded PDA Statistic', 'Expanded PDA Statistic (статистика)'), (
             'A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Replaces SoC style PDA statistic window; its saved data is kept.',
             'Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Заменяет SoC style PDA statistic window, накопленные данные сохраняются.'),
-          '30 Expanded PDA Statistic',
-          extra=[x('shot_stat_money.jpg', ('Expanded PDA Statistic: money', 'Expanded PDA Statistic: деньги'),
-                   ('Details of a counter: money earned, spent and found.', 'Подробности счётчика: заработанные, потраченные и найденные деньги.')),
-                 x('shot_stat_kills.jpg', ('Expanded PDA Statistic: killed people', 'Expanded PDA Statistic: убитые люди'),
-                   ('Details of a counter: kills by faction and by weapon.', 'Подробности счётчика: убийства по группировкам и по оружию.')),
-                 x('shot_stat_time.jpg', ('Expanded PDA Statistic: time in the Zone', 'Expanded PDA Statistic: время в Зоне'),
-                   ('Details of a counter: time spent on each location.', 'Подробности счётчика: время на каждой локации.'))])])]),
+          '30 Expanded PDA Statistic')])]),
     (('PDA Relations Redesign', 'PDA Relations Redesign: отношения'), {}, [('PDA Relations Redesign', 'PDA Relations Redesign', ANY, [
         o('relations', REC, 'shot_relations_a.jpg', ('PDA Relations Redesign', 'PDA Relations Redesign (отношения)'), (
             'A clearer Relations tab: your row with the attitude of the factions to you, faction patches, symbols or numbers, details on hover and your companions.',
             'Понятная вкладка отношений: ваша строка с отношением группировок к вам, нашивки, значки или числа, подробности при наведении и спутники.'),
-          '35 PDA Relations Redesign',
-          extra=[x('shot_relations_b.jpg', ('PDA Relations Redesign: table', 'PDA Relations Redesign: таблица'),
-                   ('The same tab: the attitude of every faction to every other, and your reputation.', 'Та же вкладка: отношения всех группировок друг к другу и ваша репутация.'))])])]),
+          '35 PDA Relations Redesign')])]),
     (('PDA Notes', 'PDA Notes: заметки'), {}, [('PDA Notes', 'PDA Notes', ANY, [
         o('notes', REC, 'shot_notes_window.jpg', ('PDA Notes', 'PDA Notes (заметки)'), (
             'Write your own notes in sections. The window opens with the Home key (change it in MCM); the notes can also be read in the PDA Encyclopedia. Notes are stored in the save game.',
             'Пишите свои заметки и раскладывайте их по разделам. Окно открывается клавишей Home (меняется в MCM), прочитать заметки можно и в справочнике КПК. Заметки хранятся в сохранении.'),
-          '40 PDA Notes',
-          extra=[x('shot_notes_launcher.jpg', ('PDA Notes: launcher', 'PDA Notes: меню приложений'),
-                   ('The Notes icon in the PDA launcher.', 'Значок «Заметки» в меню приложений КПК.'))])])]),
+          '40 PDA Notes')])]),
     (('Expanded Notification Sounds', 'Expanded Notification Sounds'), {}, [('Expanded Notification Sounds', 'Expanded Notification Sounds', ANY, [
         o('sounds', REC, 'sounds_{l}.jpg', ('Expanded Notification Sounds', 'Expanded Notification Sounds (звуки)'), (
             'Choose the sound and volume of every type of PDA notification in MCM, or mute it. 11 new sounds and 15 slots for your own. Nothing changes until you pick a sound.',
@@ -100,9 +74,7 @@ PAGES = [
         o('zoom', REC, 'shot_zoom_out.jpg', ('Map Zoom', 'Map Zoom (приближение карты)'), (
             'Lets you zoom the PDA map in much closer. The limit is set in MCM, page PDA Expanded, from 6 (unmodded) to 30; 27 by default. A change works after a game restart. Replaces Advanced map scale in the PDA.',
             'Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.'),
-          '60 Map Zoom',
-          extra=[x('shot_zoom_in.jpg', ('Map Zoom: zoomed in', 'Map Zoom: приближение'),
-                   ('The same place zoomed in close. The first picture shows it zoomed out.', 'То же место вблизи. На первой картинке оно показано издали.'))])])]),
+          '60 Map Zoom')])]),
     (('HD Map', 'HD Map: карта высокого качества'), {}, [
         ('Maps', 'Карты', ONE, [
             o('map_none', OPT, 'map_none_{l}.jpg', ('None: keep your maps', 'Не менять карты'), (
@@ -182,12 +154,9 @@ PAGES = [
                 'Only for Fatal Error\'s "New PDA 3D Models" in GAMMA. The Advantech P37B screen is no longer cut off when zoomed in. The picture shows it before the fix.',
                 'Только для варианта «New PDA 3D Models» в Fatal Error с GAMMA. Экран Advantech P37B больше не обрезается при приближении. На картинке вид до исправления.'), '88 FE Advantech Zoom Fix')])]),
     (('Living Devices', 'Living Devices'), {}, [('Patch for Living Devices v1.6 by Erandis', 'Патч для Living Devices v1.6 от Erandis', ANY, [
-        o('living', OPT, 'shot_living_before.jpg', ('Living Devices patch', 'Патч для Living Devices'), (
+        o('living', OPT, 'shot_living_after.jpg', ('Living Devices patch', 'Патч для Living Devices'), (
             'Requires the mod Living Devices v1.6 by Erandis. The patch only corrects the glow of that mod: the PDA screen no longer lights what is behind it, and broken or switched-off devices do not glow. Without Living Devices it does nothing useful. Keep PDA Expanded below Living Devices in MO2.',
-            'Нужен мод Living Devices v1.6 от Erandis. Патч лишь исправляет свечение из этого мода: экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. Без Living Devices он ничего полезного не делает. В MO2 поставьте PDA Expanded ниже Living Devices.'), '100 FE Living Devices Patch',
-          extra=[x('shot_living_after.jpg', ('Living Devices patch: after', 'Патч для Living Devices: после'),
-                   ('With the patch only the screen glows. The first picture shows the PDA lighting the wall behind it.',
-                    'С патчем светится только экран. На первой картинке КПК освещает стену за ним.'))])])]),
+            'Нужен мод Living Devices v1.6 от Erandis. Патч лишь исправляет свечение из этого мода: экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. Без Living Devices он ничего полезного не делает. В MO2 поставьте PDA Expanded ниже Living Devices.'), '100 FE Living Devices Patch')])]),
 ]
 
 # icon folders depend on three choices: (badges, size, resolution) -> picture folder, config folder
@@ -225,15 +194,6 @@ def option(lang, opt, flag):
     w(6, '<typeDescriptor><type name="%s" /></typeDescriptor>' % opt['default'])
     w(5, '</plugin>')
 
-def preview(i, e):
-    assert os.path.exists(os.path.join(ROOT, 'src', 'fomod', 'images', e['picture'])), e['picture']
-    note = ('Preview only: ticking this changes nothing. ', 'Только для просмотра: галочка ничего не меняет. ')[i]
-    w(5, '<plugin name=%s>' % quoteattr(e['name'][i]))
-    w(6, '<description>%s</description>' % escape(note + e['caption'][i]))
-    w(6, '<image path="fomod\\images\\%s" />' % e['picture'])
-    w(6, '<typeDescriptor><type name="%s" /></typeDescriptor>' % OPT)
-    w(5, '</plugin>')
-
 def step(name, conditions, groups):
     w(2, '<installStep name=%s>' % quoteattr(name))
     if conditions:
@@ -248,13 +208,6 @@ def step(name, conditions, groups):
         for args in options:
             option(*args)
         w(4, '</plugins></group>')
-        for lang, opt, _ in options:
-            if opt['extra']:
-                i = 0 if lang == 'en' else 1
-                w(4, '<group name=%s type="%s"><plugins order="Explicit">' % (quoteattr(opt['name'][i] + (': more pictures' if i == 0 else ': ещё картинки')), ANY))
-                for e in opt['extra']:
-                    preview(i, e)
-                w(4, '</plugins></group>')
     w(3, '</optionalFileGroups>')
     w(2, '</installStep>')
 
