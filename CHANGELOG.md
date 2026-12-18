@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.3
+
+Not tested in game.
+
+- Better Tasklist: with Immersive Tasks (0.1.1 or newer) installed, a task's card also shows what you know about the target or the place: name, faction, map and, in Hardcore, when it was last seen.
+
 ## 2.6.2
 
 Not tested in game.

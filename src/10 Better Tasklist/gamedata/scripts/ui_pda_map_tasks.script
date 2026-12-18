@@ -1,6 +1,6 @@
 --[[
 ==============================================
--- PDA Expanded 2.6.2 by Expand: Better Tasklist (based on PDA My Tasks2)
+-- PDA Expanded 2.6.3 by Expand: Better Tasklist (based on PDA My Tasks2)
 --
 -- The PDA map tab (eptTasks) gets two sub tabs, "Tasks" and "Map", switched by a button in place
 -- of the native "Missions list" button.
@@ -917,8 +917,13 @@ function pda_map_tasks_row:Fill(task)
 	end
 	self.meta:SetText(meta)
 
-	-- Description
-	self.descr:SetText(obj.current_descr and tr(obj.current_descr) or "")
+	-- Description, with the search information of Immersive Tasks (optional mod) below it
+	local descr = obj.current_descr and tr(obj.current_descr) or ""
+	local info = imt_core and imt_core.task_info and imt_core.task_info(task.id)
+	if info then
+		descr = (descr ~= "" and (descr .. "\\n \\n") or "") .. info
+	end
+	self.descr:SetText(descr)
 
 	-- Active state
 	self.btn_active:Show(not task.active)

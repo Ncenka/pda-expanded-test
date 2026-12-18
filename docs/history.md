@@ -4,6 +4,8 @@ The overhaul's own changelog is `CHANGELOG.md`.
 
 ## Open in-game checks (moved from CLAUDE.md, 2026-12-18)
 
+- 2.6.3 (search information of Immersive Tasks): not tested in game. Check: the list with one bounty in each difficulty and one
+  location task; the text matches the map marker's hint, also after a load; without Immersive Tasks nothing changes.
 - 2.6.2 (compass, taskboard): not tested in game. Check: the PDA taskboard shows the worn field compass for "Recover Sidorovich's
   Shipment" before it is taken, the case after; storyline tasks in Better Tasklist show the same compass.
 - 2.6.1 (quest item pictures): not tested in game. Check: take "Recover Sidorovich's shipment", Petrenko's and Sakharov's

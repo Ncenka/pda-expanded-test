@@ -105,6 +105,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Related installed mods
 
+- Immersive Tasks (ours, optional): 10 shows `imt_core.task_info(task_id)` below the task's description.
 - Yellow Stash Chance (ours): wraps `task_manager.task_callback`, `dialogs.relocate_money`.
 - active-task-ui-enhancements-v0.3.0: `atue_counter.set_pos`, `atue_journal.DEFAULTS`.
 - fatal-error-1796test: `mac_mcm.script`, `pda_16.xml`, its `pda.set_active_subdialog` hook.
@@ -114,7 +115,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 ## Open items
 
 - In game: only suite `pdaxct` (all 15 scenarios PASS on 2.5.4) and the lower key (works in Expand's game) are tested.
-  Everything else from 2.0.0 to 2.6.2 is not, the MO2 installer included; what to check per version:
+  Everything else from 2.0.0 to 2.6.3 is not, the MO2 installer included; what to check per version:
   `docs/history.md`, "Open in-game checks".
 - Quest pictures: all fetch and corpse quest items are done (2.6.1, accepted by Expand). Other task types (multifetch, delivery, fate, stash, scanner): audit not done.
 - Review 2026-12-17 (`docs/reviews/2026-12-17-2.5.6.md`): findings 4 and 7 open.
