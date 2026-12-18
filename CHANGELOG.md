@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.0
+
+Not tested in game.
+
+- Expanded PDA Statistic: PDAs are counted when you pick them up (once per item), not when you hand them to a trader, so PDAs you take apart count too. The list shows them by type (common, uncommon, rare); the old by-faction delivery counts stay in a separate section of saves that have them.
+- Expanded PDA Statistic, Money: new line "Other bonuses" for money other mods or the game pay to you outside trading, task rewards, finds and PDA hacking (for example mods that buy items for money).
+
 ## 2.5.11
 
 Not tested in game.

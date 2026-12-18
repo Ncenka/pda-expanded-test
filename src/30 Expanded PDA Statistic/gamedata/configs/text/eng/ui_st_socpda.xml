@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- PDA Expanded 2.5.11 by Expand: Expanded PDA Statistic -->
+<!-- PDA Expanded 2.6.0 by Expand: Expanded PDA Statistic -->
 <string_table>
 	<string id="ui_mcm_menu_socpda">
 		<text>Expanded PDA Statistic</text>
@@ -188,7 +188,7 @@
 		<text>No giver</text>
 	</string>
 	<string id="st_socpda_detail_pda">
-		<text>PDAs delivered by faction</text>
+		<text>PDAs picked up</text>
 	</string>
 	<string id="st_socpda_detail_box">
 		<text>Boxes smashed by location</text>
@@ -336,6 +336,30 @@
 	</string>
 	<string id="st_socpda_money_max_found">
 		<text>Biggest find</text>
+	</string>
+	<string id="st_socpda_stat_pda">
+		<text>PDAs picked up</text>
+	</string>
+	<string id="st_socpda_pda_common">
+		<text>Common PDAs</text>
+	</string>
+	<string id="st_socpda_pda_uncommon">
+		<text>Uncommon PDAs</text>
+	</string>
+	<string id="st_socpda_pda_rare">
+		<text>Rare PDAs</text>
+	</string>
+	<string id="st_socpda_pda_other">
+		<text>Other PDAs</text>
+	</string>
+	<string id="st_socpda_sec_pda_old">
+		<text>Delivered to traders (older versions)</text>
+	</string>
+	<string id="st_socpda_sec_other">
+		<text>Other</text>
+	</string>
+	<string id="st_socpda_money_other">
+		<text>Other bonuses (other mods, rewards)</text>
 	</string>
 	<string id="st_socpda_no_data">
 		<text>Nothing counted yet.</text>

@@ -16,7 +16,7 @@ exec(open(HERE+'/wear.py').read())
 exec(open(HERE+'/fixes.py').read())
 exec(open(HERE+'/review.py').read())
 exec(open(HERE+'/models.py').read())
-REMADE.update({f.__name__:f for f in (guitar_a,harmonica_a,hand_watch,device_torch_nv_1,device_torch_nv_2)})
+REMADE.update({f.__name__:f for f in (hand_watch,device_torch_nv_1,device_torch_nv_2)})
 def sharpen(objs):
     """The 4x Real-ESRGAN copies of the textures (upscale_af.py). No subdivision: it melts cases and boxes."""
     for m in {s.material for o in objs for s in o.material_slots}:
@@ -35,7 +35,7 @@ STAND={'beer':12,'bottle_metal':-18,'drug_booster':16,'energy_drink':-14,'water_
 ROT={n:(-90,0,a) for n,a in (('gun_oil',-52),('gun_oil_ru',55),('glue_a',-60),('glue_e',52),('tobacco',-30),('hand_rolling_tobacco',28),
     ('batteries_dead',62))}
 ROT.update({n:(0,0,a) for n,a in STAND.items()})
-ROT.update({'device_torch_nv_1':(0,0,-50),'device_torch_nv_2':(0,0,-42),'medkit_army':(0,0,180),'medkit_scientic':(0,0,180),'mirror':(-90,0,35),
+ROT.update({'hand_watch':(0,0,-35),'device_torch_nv_1':(0,0,-32),'device_torch_nv_2':(0,0,28),'medkit_army':(0,0,180),'medkit_scientic':(0,0,180),'mirror':(-90,0,35),
     'ball_hammer':(0,0,180),'device_flashlight':(0,0,180),'welding_goggles':(0,0,180)})
 # long thin things: laid across the picture (degrees from level) and filling more of it, or they are too small to read
 ACROSS={'guitar_a':22,'o_cleaning':18,'cleaning_kit_p':24,'cleaning_kit_s':-22,'ramrod_tool':20,'fieldcooker':-12,'morphine':28,'salicidic_acid':28}
@@ -44,7 +44,7 @@ def across(k,deg):
     a=math.radians(deg)-math.atan2(x[1],x[0]); a=(a+math.pi/2)%math.pi-math.pi/2
     for o in k: o.data.transform(Matrix.Rotation(a,4,'Z')); o.data.update()
 # share of the frame the item fills where it differs from its kind (Expand: these larger, those smaller)
-FILL={'hand_watch':.95,'guitar_a':.88,'tea':.97,'mineral_water':.97,'antibio_chlor':.6,'antirad':.62,'cigar':.63,'drug_antidot':.6,'jar':.62,'joint':.62}
+FILL={'hand_watch':.95,'device_torch_nv_1':.92,'guitar_a':.88,'tea':.97,'mineral_water':.97,'antibio_chlor':.6,'antirad':.62,'cigar':.63,'drug_antidot':.6,'jar':.62,'joint':.62}
 SIZE={'mutant_part_lurker_tail':1.9,'mutant_part_fracture_hand':1.9,'mutant_part_cat_claw':1.0}   # in the bag; default 1.45
 # which sets suit which things; neighbours cycle through them
 SETS={'medicine':('table','tiles','cabinet','canvas','greentile','steel','redtiles','oldwood'),
@@ -107,6 +107,7 @@ def smooth(k,angle=40):
 def plain(n):
     kind,i=place(n); k,u=sized(n,ROT.get(n,(0,0,0)),1.5)
     if n not in REMADE: sharpen(k); B.tint(k,(1,1,1),0,1.35)
+    if n=='harmonica_a': harmonica_skin(k)
     if n=='device_flashlight': torch(k,u)
     if n.startswith('upgr_o_'): smooth(k)
     if n in ('jgut','gun_oil_ru','gun_oil_ru_d'): smooth(k,62)
@@ -154,7 +155,7 @@ for n in names:
     out=f"{WORK}/out/{'' if n.startswith('o_') else 'i_'}{n}{'_mask' if mask else ''}.png"
     try:
         s=B.reset(); s.cycles.transparent_max_bounces=32
-        (part if n.startswith('mutant_part_') or n=='marijuana' else hide if n.startswith('hide_') else plain)(n)
+        (guitar_scene if n=='guitar_a' else part if n.startswith('mutant_part_') or n=='marijuana' else hide if n.startswith('hide_') else plain)(n)
         if mask:
             s.cycles.samples=8; s.cycles.max_bounces=0; s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'
             s.camera.data.dof.use_dof=False

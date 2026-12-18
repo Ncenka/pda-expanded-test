@@ -1,5 +1,5 @@
 --[[
-	PDA Expanded 2.5.11 by Expand: Expanded PDA Statistic
+	PDA Expanded 2.6.0 by Expand: Expanded PDA Statistic
 	Shadow of Chernobyl PDA features for Anomaly / G.A.M.M.A.:
 	- death counter of the player (survives save loading),
 	- detailed kill statistics (mutants by kind, people by faction and rank),
@@ -95,13 +95,17 @@ local installed_now = false -- this session created the data for an existing pla
 --   money: sold, bought (trade totals), task (task rewards), max_sell, max_buy (biggest single trade),
 --   found_body / found_box (money found on bodies / everywhere else: boxes, stashes, the ground; found_stash: only
 --   in saves from 1.0.3 and older, shown together with found_box), max_found (biggest find),
---   hacked (money extracted by hacking PDAs, PDA Hacking mod)
+--   hacked (money extracted by hacking PDAs, PDA Hacking mod),
+--   other (money paid to the actor by dialogs.relocate_money / relocate_money_to_actor outside every counted
+--   source above: other mods' item buyers, quest rewards)
+--   pdap: NPC PDAs picked up per type (common, uncommon, rare), counted once per item (pdaid: tostring(id) = 1);
+--   pda (older versions): PDAs delivered to a trader per faction, no longer counted
 --   Immersive mode (counted always, shown when the mode is on): imon / iwmon: confirmed mutant kills per kind /
 --   weapon, inpc: confirmed people kills per "faction|rank|r" (r = 1 once the body was searched, the rank is known
 --   then), iwnpc: per weapon, unconf: mon / npc = kills not confirmed (yet)
 --   Revival System (optional mod): revc / revs / revl: revivals per cause / savior name ("#none" = nobody) /
 --   level the player was carried to; base_rev = revivals before they were recorded (nil = not known yet)
-local COUNTERS = { "mon", "npc", "task", "lvl", "wmon", "wnpc", "pda", "box", "stash", "art", "dress",
+local COUNTERS = { "mon", "npc", "task", "lvl", "wmon", "wnpc", "pda", "pdap", "pdaid", "box", "stash", "art", "dress",
 	"heli", "wnd", "surr", "ltime", "emis", "psi", "money", "imon", "inpc", "iwmon", "iwnpc", "unconf",
 	"revc", "revs", "revl" }
 -- "before install" values: what the game's own statistic counted before we tracked the counter
@@ -385,6 +389,19 @@ end
 ------------------------------------------------------------------------------------------------------------------
 local task_money0 = nil
 local fetch_session = 0
+-- > 0 while a payment is measured by another counter (late fetch reward, PDA hacking): "other" skips it
+local money_busy = 0
+
+local function busy_done(ok, ...)
+	if money_busy > 0 then money_busy = money_busy - 1 end
+	if not ok then error((...), 0) end
+	return ...
+end
+
+local function while_busy(f, ...)
+	money_busy = money_busy + 1
+	return busy_done(pcall(f, ...))
+end
 
 local function trade_done(m0, ...)
 	local actor = db.actor
@@ -436,7 +453,7 @@ local function patch_fetch_reward()
 					end
 					return ...
 				end
-				return finish(callback(...))
+				return finish(while_busy(callback, ...))
 			end
 			return schedule(event_id, action_id, delay, measure_reward, ...)
 		end
@@ -501,7 +518,7 @@ local function patch_pda_hack()
 		if not (session and actor and list and type(remaining) == "number") then return orig(self, ...) end
 		local command = list:GetSelectedItem()
 		if not (command and command.name == "Extract") then return orig(self, ...) end
-		return finish_extract(self, remaining, session, actor, actor:money(), orig(self, ...))
+		return finish_extract(self, remaining, session, actor, actor:money(), while_busy(orig, self, ...))
 	end
 	hack_patched = true
 end
@@ -584,6 +601,21 @@ local function finish_item_take(session, actor, before, artefact_id, section, ..
 	return ...
 end
 
+-- NPC PDAs (loot of dead stalkers): counted when picked up, once per item
+local function pda_kind(section)
+	local list = item_device and item_device.device_npc_pda
+	if type(section) ~= "string" or type(list) ~= "table" or not list[section] then return nil end
+	return section:match("^itm_pda_(%l+)$") or "other"
+end
+
+local function count_pda(session, id, kind)
+	local key = tostring(id)
+	if session.pdaid[key] then return end
+	session.pdaid[key] = 1
+	inc(session.pdap, kind)
+	dbg("PDA picked up %s", kind)
+end
+
 local pickup_patched = false
 local function patch_item_take()
 	if pickup_patched then return end
@@ -599,6 +631,8 @@ local function patch_item_take()
 		local session, actor = data, db.actor
 		if not (session and actor and item) then return original(self, item, ...) end
 		local id = item:id()
+		local pkind = pda_kind(item:section())
+		if pkind then count_pda(session, id, pkind) end
 		local ground_section = ground_items[id]
 		if ground_section then
 			ground_items[id] = nil
@@ -619,6 +653,54 @@ local function patch_item_take()
 	end
 	pickup_patched = true
 	RegisterScriptCallback("actor_on_item_before_pickup", actor_on_item_before_pickup)
+end
+
+-- Other income: money other mods (or the game) pay through the public dialogs functions and no counter above
+-- measures. Task rewards (task_money0) and payments measured elsewhere (money_busy) are skipped.
+local other_patched = false
+local function patch_other_money()
+	if other_patched then return end
+	local d = dialogs
+	if not d then return end
+	local function finish_other(session, actor, before, ...)
+		if data == session and db.actor == actor then
+			local amount = actor:money() - before
+			if amount > 0 then
+				inc_by(session.money, "other", amount)
+				dbg("other money %s", amount)
+			end
+		end
+		return ...
+	end
+	local function wrap(name)
+		local orig = d[name]
+		if type(orig) ~= "function" then
+			printf("%s dialogs.%s not found: other money is not fully counted", TAG, name)
+			return
+		end
+		d[name] = function(...)
+			local session, actor = data, db.actor
+			if not (session and actor) or money_busy > 0 or task_money0 ~= nil then return orig(...) end
+			return finish_other(session, actor, actor:money(), orig(...))
+		end
+	end
+	wrap("relocate_money")
+	wrap("relocate_money_to_actor")
+	other_patched = true
+end
+
+local function pda_total()
+	local n = 0
+	if data then
+		for _, v in pairs(data.pdap) do n = n + v end
+		for _, v in pairs(data.pda) do n = n + v end
+		n = n + (tonumber(data.base_pda) or 0)
+	end
+	return n
+end
+
+function pdas_found()
+	return pda_total()
 end
 
 local function obj_community(obj)
@@ -661,10 +743,6 @@ local function speaker()
 	return get_speaker(true) or get_speaker(true, true)
 end
 
-local function speaker_community()
-	return obj_community(speaker())
-end
-
 -- The stock surrender scheme does not include the NPC in the statistic call.
 -- Read only the known producer's arguments while that call is still on the stack.
 local function surrender_victim()
@@ -694,8 +772,6 @@ local function on_statistic(name)
 	elseif name == "field_dressings" then
 		inc(data.dress, loot_key or "unknown")
 		loot_key = nil
-	elseif name == "pdas_delivered" then
-		inc(data.pda, speaker_community() or "unknown")
 	elseif name == "emissions" then
 		inc(data.emis, level.name() or "unknown")
 	elseif name == "psi_storms" then
@@ -1195,8 +1271,12 @@ local ROWS = {
 		add_before(rows, data.base_lvl)
 	end,
 	pda = function(rows)
-		count_rows(rows, data.pda, faction_name)
-		add_before(rows, data.base_pda)
+		count_rows(rows, data.pdap, function(k) return game.translate_string("st_socpda_pda_" .. k) end)
+		if next(data.pda) or (tonumber(data.base_pda) or 0) > 0 then
+			add_section(rows, "st_socpda_sec_pda_old")
+			count_rows(rows, data.pda, faction_name)
+			add_before(rows, data.base_pda)
+		end
 	end,
 	box = function(rows)
 		count_rows(rows, data.box, level_name)
@@ -1298,6 +1378,8 @@ local ROWS = {
 			add_value(rows, "st_socpda_money_hacked", m.hacked or 0, fmt_money)
 		end
 		add_value(rows, "st_socpda_money_max_found", m.max_found or 0, fmt_money)
+		add_section(rows, "st_socpda_sec_other")
+		add_value(rows, "st_socpda_money_other", m.other or 0, fmt_money)
 	end,
 	surr = function(rows)
 		add_summary(rows, "st_socpda_sum_prisoners", stat_count("killed_prisoners"))
@@ -1484,6 +1566,7 @@ function on_game_start()
 	RegisterScriptCallback("server_entity_on_unregister", on_entity_unregister)
 	patch_fetch_reward()
 	patch_pda_hack()
+	patch_other_money()
 	-- actor_on_death is added by the modded exes' callbacks_gameobject.script; make sure it's loaded first
 	if callbacks_gameobject then
 		socpda_outcomes.register()

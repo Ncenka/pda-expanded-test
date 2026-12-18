@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- PDA Expanded 2.5.11 by Expand: Expanded PDA Statistic -->
+<!-- PDA Expanded 2.6.0 by Expand: Expanded PDA Statistic -->
 <string_table>
 	<string id="ui_mcm_menu_socpda">
 		<text>Expanded PDA Statistic</text>
@@ -188,7 +188,7 @@
 		<text>Без заказчика</text>
 	</string>
 	<string id="st_socpda_detail_pda">
-		<text>Сданные КПК по фракциям</text>
+		<text>Подобрано КПК</text>
 	</string>
 	<string id="st_socpda_detail_box">
 		<text>Разбитые ящики по локациям</text>
@@ -336,6 +336,30 @@
 	</string>
 	<string id="st_socpda_money_max_found">
 		<text>Самая крупная находка</text>
+	</string>
+	<string id="st_socpda_stat_pda">
+		<text>Подобрано КПК</text>
+	</string>
+	<string id="st_socpda_pda_common">
+		<text>Обычные КПК</text>
+	</string>
+	<string id="st_socpda_pda_uncommon">
+		<text>Необычные КПК</text>
+	</string>
+	<string id="st_socpda_pda_rare">
+		<text>Редкие КПК</text>
+	</string>
+	<string id="st_socpda_pda_other">
+		<text>Прочие КПК</text>
+	</string>
+	<string id="st_socpda_sec_pda_old">
+		<text>Сдано торговцам (старые версии)</text>
+	</string>
+	<string id="st_socpda_sec_other">
+		<text>Прочее</text>
+	</string>
+	<string id="st_socpda_money_other">
+		<text>Прочие бонусы (другие моды, награды)</text>
 	</string>
 	<string id="st_socpda_no_data">
 		<text>Пока ничего не учтено.</text>

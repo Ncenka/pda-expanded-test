@@ -1,5 +1,5 @@
 --[[
-	PDA Expanded 2.5.11 by Expand: Expanded PDA Statistic
+	PDA Expanded 2.6.0 by Expand: Expanded PDA Statistic
 	Own "Statistics" PDA tab (replaces the engine's CUIRankingWnd while MCM "pdax/socpda/socpda_stats/stats_tab" is on).
 
 	How it is shown
@@ -49,6 +49,7 @@ local HINT_RIGHT = 790
 local OPEN_COLOR = GetARGB(255, 255, 175, 70)   -- arrow of the open list
 local function stat_caption_id(i)
 	if i == 18 then return "pda_stat_money" end
+	if i == 8 then return "st_socpda_stat_pda" end
 	return "pda_stat_" .. (i + 1)
 end
 
@@ -330,6 +331,8 @@ function socpda_stats_tab:RefreshStats()
 				s = socpda_core.artefacts_since_install()
 			elseif i == DETAIL.storms.stat then
 				s = socpda_core.storms_survived()
+			elseif i == DETAIL.pda.stat then
+				s = socpda_core.pdas_found()
 			elseif imm and (i == 3 or i == 4) then
 				s = socpda_core.confirmed_kills(i == 3 and "mon" or "npc")
 			end
