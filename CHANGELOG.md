@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.11
+
+Not tested in game.
+
+- Quest item pictures: new pictures of models we built ourselves, for fetch quests that asked for a guitar, a harmonica, a hand watch and the two night-vision headlamps (1PN93-1, PN21KL). The game's own models of these did not render well.
+
 ## 2.5.10
 
 Not tested in game.
