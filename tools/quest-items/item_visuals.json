@@ -232,5 +232,9 @@
  "harmonica_a": "dynamics\\devices\\dev_harmonica\\dev_harmonica",
  "hand_watch": "dynamics\\equipments\\trade\\hand_watch",
  "device_torch_nv_1": "dynamics\\devices\\dev_torch_light\\dev_torch_light",
- "device_torch_nv_2": "dynamics\\devices\\dev_torch_light\\dev_torch_light_nv2"
+ "device_torch_nv_2": "dynamics\\devices\\dev_torch_light\\dev_torch_light_nv2",
+ "rioc_sid_item_1": "own\\rioc_sid_item_1",
+ "rioc_sid_item_2": "own\\rioc_sid_item_2",
+ "rioc_duty_item": "own\\rioc_duty_item",
+ "rioc_ecolog_item": "own\\rioc_ecolog_item"
 }

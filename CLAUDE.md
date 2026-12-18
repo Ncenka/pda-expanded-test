@@ -82,8 +82,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `notify_frame_style` "bevel" / "plain" (bevel), `portrait_scale` 0.5-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
-- Painted HD pictures only (Expand, 2026-12-16). `guitar_a`, `harmonica_a`, `hand_watch`, `device_torch_nv_1/2`: our
-  own Blender models (`tools/quest-items/models.py`; the game's world models of guitar and harmonica import wrongly).
+- Painted HD pictures only (Expand, 2026-12-16). `hand_watch`, `device_torch_nv_1/2`, `rioc_*`: our own models after
+  GRIP's icons; `guitar_a`, `harmonica_a`: the game's models, fixed up (`tools/quest-items/models.py`; `docs/quest-pictures.md`).
 - **Fixed**: frame corner colours (`taskboard_icon_frames.script`). Notifications: the bevel (default) shows a dark triangle over the game picture, accepted (Expand, 2026-12-17). Contacts portraits: plain frame, no cut corner.
 - Notification pictures: the engine crops wide ones; `pdax_news_items` (00) shows them whole. **Fixed**. Don't redraw
   the pictures for that (Expand, 2026-12-17). The message history keeps the engine crop.
@@ -114,10 +114,9 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 ## Open items
 
 - In game: only suite `pdaxct` (all 15 scenarios PASS on 2.5.4) and the lower key (works in Expand's game) are tested.
-  Everything else from 2.0.0 to 2.5.11 is not, the MO2 installer included; what to check per version:
+  Everything else from 2.0.0 to 2.6.1 is not, the MO2 installer included; what to check per version:
   `docs/history.md`, "Open in-game checks".
-- Quest pictures: corpse quest items `rioc_sid_item_1/2`, `rioc_duty_item`, `rioc_ecolog_item` have none yet (needs
-  art). Other task types (multifetch, delivery, fate, stash, scanner): audit not done.
+- Quest pictures: all fetch and corpse quest items are done (2.6.1, accepted by Expand). Other task types (multifetch, delivery, fate, stash, scanner): audit not done.
 - Review 2026-12-17 (`docs/reviews/2026-12-17-2.5.6.md`): findings 4 and 7 open.
 - MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)` needs links for 11 and 12 too.
 - Merged mods' folders archived in `D:\Claude Mods\_retired-mods`. Their MO2 live mods `PDA Notification Sounds` and

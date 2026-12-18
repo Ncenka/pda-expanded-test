@@ -1,4 +1,4 @@
--- PDA Expanded 2.6.0 by Expand: frames in the PDA message history
+-- PDA Expanded 2.6.1 by Expand: frames in the PDA message history
 -- The history (Messages tab) is built by the engine from the logs_item node of pda_logs*.xml, out of reach of scripts.
 -- The engine creates the auto_static children of the picture node together with each picture, so the two frame layers
 -- of the HUD notification frame go in there. Follows the MCM options hpio/pda_frames and hpio/brightness; the engine

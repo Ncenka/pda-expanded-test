@@ -85,8 +85,13 @@ Artefacts stand over 3D grounds (`tools/ground.py`: meadow, forest floor, gravel
 - `tools/mutants.py` is unused (old full scenes): ask before deleting.
 - 0.3.0 not tested in game.
 - Vanilla ISG patch world model shows the Monolith emblem; our picture uses the ISG emblem (ecologist model, second atlas). Removing the mod with a saved picture task: unknown (missing texture id).
-- Coverage (profile `Claude Test`, 2026-12-14): 347 keys have a picture. Missing: `device_torch_nv_1/2`, `guitar_a`,
-  `duty_patch` and a few sections without a world model; `hand_watch`, `leatherman_tool` (their model is another thing).
+- Coverage (profile `Claude Test`, 2026-12-14): 347 keys have a picture. Since 2026-12-18 no fetch item is
+  missing (334 of 334, `tools/quest-items/list_fetch.py`).
+- Guitar and harmonica are the game's models. Guitar: a reversed back copy that Cycles draws, hidden by `cull()`. Harmonica:
+  its UVs lie in an empty texture area, so `harmonica_skin()` gives it new UVs and maps.
+- Corpse quest items (Expand, 2026-12-18, accepted): `rioc_sid_item_1` grey case, `rioc_sid_item_2` blue case,
+  `rioc_duty_item` handheld, `rioc_ecolog_item` open field case, shaped after their GRIP icons. No lettering, seals or
+  faction marks on them: the first versions had them and were rejected.
 - `docs/missing-pictures.md` is the older list (before HPIO 0.6.0).
 - 0.4.x pictures not yet judged by Expand; lurker hide tile has a darker patch from its texture. Dog tail weakest (bag film mutes it).
 - Side finding, unverified: `sim_default_monolith_trader_task_4` and `..._greh_..._4` pass `8:12` where a count and

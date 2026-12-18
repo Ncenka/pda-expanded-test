@@ -240,5 +240,14 @@
 ["i_water_drink","Pripasi",0,["water_drink","yadylin"]],
 ["i_welding_goggles","Pripasi",0,["welding_goggles"]],
 ["i_hide_lurker","Pripasi",0,["hide_lurker"]],
-["i_hide_psysucker","Pripasi",0,["hide_psysucker"]]
+["i_hide_psysucker","Pripasi",0,["hide_psysucker"]],
+["i_rioc_sid_item_1","Instrumenti",0,["rioc_sid_item_1"]],
+["i_rioc_sid_item_2","Instrumenti",0,["rioc_sid_item_2"]],
+["i_rioc_duty_item","Instrumenti",0,["rioc_duty_item"]],
+["i_rioc_ecolog_item","Instrumenti",0,["rioc_ecolog_item"]],
+["i_guitar_a","Instrumenti",0,["guitar_a"]],
+["i_harmonica_a","Instrumenti",0,["harmonica_a"]],
+["i_device_torch_nv_1","Instrumenti",0,["device_torch_nv_1"]],
+["i_device_torch_nv_2","Instrumenti",0,["device_torch_nv_2"]],
+["i_hand_watch","Instrumenti",0,["hand_watch"]]
 ]

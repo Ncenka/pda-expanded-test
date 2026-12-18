@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.1
+
+Not tested in game.
+
+- Quest item pictures: the items of the four corpse quests (two shipments of Sidorovich, Petrenko's and Sakharov's) have a picture. Before, these quests kept the quest's own picture.
+- Quest item pictures: the guitar, harmonica, hand watch and both night-vision headlamps (1PN93-1, PN21KL) are redone.
+
 ## 2.6.0
 
 Not tested in game.

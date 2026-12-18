@@ -25,7 +25,8 @@ for p in list(files.values())+dltx:
     for fn,args in re.findall(r'(setup_generic_fetch_task|setup_fetch_task|setup_supplies_fetch_task_lostzone_patch)\s*\(([^)]*)\)',text):
         a=args.split(':')
         if fn=='setup_generic_fetch_task':
-            for s in a[2:]: src[s].add('fixed')
+            for s in a[2:]:
+                if not s.strip().isdigit(): src[s].add('fixed')   # counts stand between the sections
         elif fn=='setup_fetch_task':
             t=a[1]
             if t=='patch_general':
@@ -35,9 +36,9 @@ for p in list(files.values())+dltx:
                 for s in lists.get(c,[]): src[s].add(t)
         else: src['(patches)'].add('patch_general')
 src.pop('(patches)',None)
-for f in ['army','bandit','csky','duty','ecolog','freedom','greh','isg','merc','monolith','renegade','stalker']:
+for f in ['army','bandit','csky','dolg','ecolog','freedom','greh','isg','killer','monolith','renegade','stalker']:
     src[f+'_patch'].add('patch')
-done={s for e in json.load(open(HERE+'/items.json')) for s in e[3]}
+done={l for l in read(HERE+'/../../src/02 Quest item pictures/gamedata/configs/items/settings/qip_pictures.ltx') if l and l[0]!='['}   # what the mod ships
 out={'all':{s:sorted(v) for s,v in sorted(src.items())},'done':sorted(done&set(src)),'done_unused':sorted(done-set(src))}
 os.makedirs(ROOT+'/reports/pda-items',exist_ok=True)
 json.dump(out,open(ROOT+'/reports/pda-items/fetch_sections.json','w'),indent=1)

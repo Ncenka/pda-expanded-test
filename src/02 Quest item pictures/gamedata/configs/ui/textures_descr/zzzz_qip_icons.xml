@@ -355,5 +355,9 @@
 		<texture id="qip_hand_watch" x="1282" y="2278" width="252" height="143" />
 		<texture id="qip_device_torch_nv_1" x="1538" y="2278" width="252" height="143" />
 		<texture id="qip_device_torch_nv_2" x="1794" y="2278" width="252" height="143" />
+		<texture id="qip_rioc_sid_item_1" x="2050" y="2278" width="252" height="143" />
+		<texture id="qip_rioc_sid_item_2" x="2306" y="2278" width="252" height="143" />
+		<texture id="qip_rioc_duty_item" x="2562" y="2278" width="252" height="143" />
+		<texture id="qip_rioc_ecolog_item" x="2818" y="2278" width="252" height="143" />
 	</file>
 </w>
