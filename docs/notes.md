@@ -119,10 +119,20 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
 
 ## Waypoint and Map Pins
 
-- 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`; file names, MCM id and save keys are Catspaw's.
-  `tools/waypoints_strip.py <original gamedata>` regenerates all but `catsy_paw_mcm.script` and `ui_st_paw_lite.xml`.
-  Removed on purpose: HUD markers, hotkeys, cartography, ping, autotag. Related: 329 Fair Fast Travel, 413 Milspec PDA,
-  UI Rework (patches its windows), 287 Massive Text Overhaul. Reviews: `docs/reviews/`.
+- 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`; file names, MCM id and save keys are Catspaw's. Removed on purpose:
+  HUD markers, hotkeys, cartography, ping, autotag. Related: 329 Fair Fast Travel, 413 Milspec PDA, UI Rework (patches
+  both windows by control name: keep the hidden `check_*` controls), 287 Massive Text Overhaul. Reviews: `docs/reviews/`.
+- Pins (Expand, 2026-12-19; from 2.7.0): fewest sprites of the original. A pin has an optional **name** (label above it,
+  modded exes only), an optional **description** (the game's map hint; none, no pop-up) and an **icon**. Right-click map,
+  "add pin" opens the window; the pin exists after OK. Ten icons, one `ui_icons_paw.dds` of 256x256
+  (`tools/waypoints/make_pin_sheet.py`; list in `catsy_paw_mcm.pin_icons`): **MCM** one switch per icon (all on); the last
+  icon saved is the next default (save key `pawdata.last_icon`, **fixed**). No colours, lock, label switch, icon sets,
+  HUD indicator, stash conversion. Textures from the original that are gone: `paw_hud_assets`, `ui_icons_paw_body_marks`,
+  `mcm_screenpos_preview`; windows use vanilla textures only. Old saves: a pin with an icon we no longer ship gets
+  `paw_pin_redmodern32`; the removed spot names stay defined in `map_spots_paw_pins.xml` as aliases of it (the game loads a
+  saved spot by name before any script runs).
+- `tools/waypoints*strip.py` made the files from Catspaw's original; since 2.7.0 they are edited by hand and the generators
+  are history only (they would bring the removed parts back). `tools/waypoints/paw_sheet_demo.py` draws a labelled sheet.
 
 ## PDA frames
 

@@ -4,6 +4,11 @@ The overhaul's own changelog is `CHANGELOG.md`.
 
 ## Open in-game checks (moved from CLAUDE.md, 2026-12-18)
 
+- Pin rework (65, 2026-12-19, not built, not tested): add-pin window (name, description, icon button + chooser grid; the
+  chooser buttons carry no 3t state textures: check they are clickable and look right), name label above the pin, hover
+  hint only with a description, per-icon MCM switches, last icon = next default, old save with removed icons (alias spots),
+  waypoint window on the vanilla background, UI Rework G.A.M.M.A. Style active (it moves our hidden `check_*` controls).
+  The description field is single-line (edit box).
 - 2.6.3 (search information of Immersive Tasks): not tested in game. Check: the list with one bounty in each difficulty and one
   location task; the text matches the map marker's hint, also after a load; without Immersive Tasks nothing changes.
 - 2.6.2 (compass, taskboard): not tested in game. Check: the PDA taskboard shows the worn field compass for "Recover Sidorovich's

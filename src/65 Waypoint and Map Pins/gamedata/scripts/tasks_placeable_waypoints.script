@@ -2,11 +2,12 @@
 --[[    Waypoint and Map Pins
     A stripped version of Personal Adjustable Waypoint by Catspaw
     https://www.moddb.com/mods/stalker-anomaly/addons/personal-adjustable-waypoint-for-anomaly-151-152-and-gamma
-    Kept: waypoint set / move / edit / remove and map pins with their edit window,
-    both from the right-click menu of the PDA map.
+    Kept: waypoint set / move / edit / remove and map pins, both from the right-click menu of the PDA map.
+    A pin has an optional name (label above it), an optional description (shown when the mouse is over it)
+    and one of ten icons (the player enables them in MCM; the last icon used is the next default).
     LCtrl + right-click sets or moves the waypoint, LAlt + right-click adds or edits a pin.
 -- ===================================================================--]]
-script_version          = "2.6.3"
+script_version          = "2.7.0"
 release_date            = 20261216
 --[[======================================================================
     Original by Catspaw: "You may alter any part of this mod and do whatever
@@ -36,7 +37,6 @@ local parse_colors      = function(s,c) return utils_catspaw_text.parse_color_to
 local get_time_elapsed  = utils_catspaw_common.get_time_elapsed
 local get_next_check    = utils_catspaw_common.get_next_tg_interval
 local safeid            = utils_catspaw_common.safeid
-local set_stash_hint    = utils_catspaw_common.set_stash_hint
 local exec              = utils_catspaw_common.exec
 local valid_id          = utils_catspaw_common.valid_id
 local safename          = utils_catspaw_text.safename
@@ -67,7 +67,6 @@ local pow, sqrt         = math.pow, math.sqrt
 -- prep for dropping vanilla support
 last_clicked_id         = nil
 -- ======================================================================
-unsquish_ratio              = 1
 local using_modded_exes = utils_catspaw_common.using_modded_exes
 local default_id            = 15797 -- WP defaults to Rookie Village if missing for any reason to avoid crash
 local wp_proxcheck_interval = 837 -- Time between checks for waypoint proximity
@@ -76,18 +75,14 @@ local garbcollect_interval  = 4984 -- Time between pin/sz garbage collection che
 local next_gc_check         = 0
 local wp_clear_dist         = 5
 local ping_lifetime         = 60 -- 10 game seconds, lifetime of an unused right-click marker
-local current_active_set    = "pins"
 placed_waypoint             = nil
 last_waypoint               = nil
 -- ======================================================================
 waypoint_is_scriptzone      = false
-local pin_tooltip_mode      = 2
 -- ======================================================================
 enable_wp_proxcheck         = true
 show_pins                   = true
 local script_zone_changed   = false -- runtime flag
-local psw_sidebar_state     = false
-widget_active               = false
 clear_pin_on_death          = true  -- when set on a living thing, pin will be cleared if it dies
 wp_clear_dist               = 5     -- set from MCM
 
@@ -100,49 +95,36 @@ local snd_place_pin         = snd_path.."paw_pin"
 local use_ui_snd            = true
 local task_id               = "task_placeable_waypoint"
 local hint_path             = "ui_paw_hint_"
--- Don't change any of these icon definitions. If you want to 
--- override PAW's pin icons with any of yours, use MCM or 
--- see below for how to add your own, it's easy.
-local default_mapspot       = "paw_pin_redpush32"
-local default_pin_name      = ts("st_paw_pin_default_name")
-local detailed_pin_names    = true
+local default_mapspot       = "paw_pin_redmodern32" -- also the icon a saved pin falls back to when we no longer ship its own
 waypoint_mapspot            = "paw_task_default"
-map_pin_icon                = default_mapspot
 -- ======================================================================
-icons_ini           = ini_file_ex("scripts\\paw\\icons.ltx")
-icon_sets_ini       = ini_file_ex("scripts\\paw\\icon_sets.ltx")
 actions_ini         = ini_file_ex("scripts\\paw\\menu_actions.ltx")
 task_ini            = ini_file_ex("scripts\\paw\\task_config.ltx")
 clsids_ini          = ini_file_ex("scripts\\paw\\valid_clsids.ltx")
-icon_ltx            = icons_ini:collect_section("icons")
-iconset_ltx         = icon_sets_ini:get_sections(true)
 actions_ltx         = actions_ini:get_sections(true)
 clsids_ltx          = clsids_ini:collect_section("valid_clsids")
 task_cfg            = task_ini:collect_section("task_config")
 custom_name         = (task_cfg and task_cfg.name)
 custom_desc         = (task_cfg and task_cfg.desc)
-icons               = icon_ltx
 curr_menu_options   = {}
-icon_sets           = {}
 action_codes        = {}
 action              = {}
-texture_data        = {}
-icon_index          = {}
-set_index           = {}
 valid_clsids        = {}
 map_labels          = {}
---waypoint_history    = {} -- not implemented yet
 local script_zones  = {}
 local saved_zones   = nil
 local pawdata = {
     pins            = {},
-    --dynamic_faves   = {},
-    curr_set_ind    = 1,
-    curr_ico_ind    = 1,
-    curr_set_name   = "pins",
-    curr_ico_name   = default_mapspot,
+    last_icon       = default_mapspot, -- the icon of the last pin saved: the default of the next one
 }
 pins                = pawdata.pins
+
+-- the ten icons (one list for MCM and for us: catsy_paw_mcm.pin_icons), by map spot; the enabled ones come from MCM
+pin_icon_by_spot    = {}
+for _, ic in ipairs(catsy_paw_mcm.pin_icons) do
+    pin_icon_by_spot[ic.spot] = ic
+end
+pin_icons_enabled   = {}
 
 -- ======================================================================
 pda_defs = {
@@ -173,34 +155,6 @@ pda_defs = {
 }
 
 
-local default_stash_icon_basic  = "treasure"
-local default_stash_icon_rare   = "treasure_searched"
-local default_stash_icon_isg    = "treasure_unique"
-local default_stash_icon_player = "paw_stash_backpack"
-
-stash_icons = {
-    ["basic"]   = axr_main.config:r_value("mcm", "pawsys/custom_stash_icon_basic", {val=0}) or default_stash_icon_basic,    -- Normal stashes
-    ["rare"]    = axr_main.config:r_value("mcm", "pawsys/custom_stash_icon_rare", {val=0}) or default_stash_icon_rare,      -- Rare stashes
-    ["isg"]     = axr_main.config:r_value("mcm", "pawsys/custom_stash_icon_isg", {val=0}) or default_stash_icon_isg,        -- Special (e.g. ISG) stashes
-    ["player"]  = axr_main.config:r_value("mcm", "pawsys/custom_stash_icon_player", {val=0}) or default_stash_icon_player,  -- Custom player backpack stashes
-}
-
-managed_factions = {
-    -- editing this may cause crashes or other unexpected results
-    ["army"]        = true,
-    ["bandit"]      = true,
-    ["csky"]        = true,
-    ["dolg"]        = true,
-    ["ecolog"]      = true,
-    ["freedom"]     = true,
-    ["killer"]      = true,
-    ["monolith"]    = true,
-    ["stalker"]     = true,
-    ["greh"]        = true,
-    ["isg"]         = true,
-    ["renegade"]    = true,
-}
-
 managed_options = {
     -- editing this may cause context menus to behave oddly
     ["wp_set"]          = true,
@@ -208,34 +162,10 @@ managed_options = {
     ["wp_del"]          = true,
     ["show_all_pins"]   = true,
     ["hide_all_pins"]   = true,
-    ["show_label"]      = true,
-    ["hide_label"]      = true,
     ["pn_add"]          = true,
     ["pn_del"]          = true,
     ["pn_settings"]     = true,
     ["wp_settings"]     = true,
-    ["lock_pin"]        = true,
-    ["unlock_pin"]      = true,
-    ["convert_to_pin"]  = true,
-}
-
--- icon picker shown beside the pin edit window
-hud_themes = {
-    ["pin_sidebar"] = {
-        name    = "pin_sidebar",
-        node    = "pawhudind_pin_sidebar",
-        style   = "full",
-        tex     = "ui_paw_dialog_sidebar",
-        file    = "paw_ui_elements.xml",
-        pos     = {x=141,y=46},
-        w       = 161.25,
-        h       = 188,
-    },
-}
-
-state_colors = {
-    dimmed = GetARGB(100, 255, 255, 255),
-    active = GetARGB(255, 255, 255, 255),
 }
 
 -- ======================================================================
@@ -302,33 +232,6 @@ function feature_valid_in_mode(mode)
 end
 
 
-function iterate_argb(func, args, ...)
-    if not func then return end
-    for color,_ in pairs({"a","r","g","b"}) do
-        args = args or {}
-        args.color = color
-        if type(func) == "string" then
-            exec(func, args, ...)
-        else
-            func(args, ...)
-        end
-    end
-end
-
-
-function get_argb_from_str(s, default)
-    local tonum = tonumber
-    if not s then return end
-    local t = str_explode(s, ",")
-    local c = {
-        a = tonum(t[1] or default) or 255,
-        r = tonum(t[2] or default) or 255,
-        g = tonum(t[3] or default) or 255,
-        b = tonum(t[4] or default) or 255
-    }
-    return c
-end
-
 -- ======================================================================
 --  WAYPOINT AND MAPSPOT LOGIC
 -- ======================================================================
@@ -347,36 +250,14 @@ end
 
 -- == MAPSPOT MANAGEMENT FUNCTIONS ======================================
 
-function set_mapspot_colors(id,icon,a,r,g,b)
-    if not using_modded_exes then return end
-    if not (id and icon and a and r and g and b) then return end
-    local pin = pins[id]
-    if pin and pin.colors then
-        local clr = pin.colors
-        local spot = get_mapspot_static(id,icon)
-        if spot then spot:SetTextureColor(GetARGB(clr.a, clr.r, clr.g, clr.b)) end
-    end
-end
-
 function add_mapspot(text,id,icon)
     if not id then return end
     icon = icon or default_mapspot
     text = text or get_tooltip_for_pin(id) or ""
     vl("Adding mapspot %s for id %s with icon %s",text,id,icon)
     level.map_add_object_spot(id,icon,text)
-
-    local pin = pins[id]
-    if pin then
-        if using_modded_exes and pin.custom_colors and pin.colors then
-            local clr = pin.colors
-            local pmspot = get_mapspot_static(id,icon)
-            local mmspot = get_minimap_static(id,icon)
-            if pmspot then pmspot:SetTextureColor(GetARGB(clr.a, clr.r, clr.g, clr.b)) end
-            if mmspot then mmspot:SetTextureColor(GetARGB(clr.a, clr.r, clr.g, clr.b)) end
-        end
-        if pin.show_label then
-            show_pin_label(id,true)
-        end
+    if pins[id] then
+        create_pin_label(id)
     end
     return true
 end
@@ -384,13 +265,7 @@ end
 function remove_mapspot(id,icon)
     if not (id and icon) then return end
     vl("Trying to remove mapspot for id %s with icon %s",id,icon)
-
-    local pin = pins[id]
-    if pin then
-        if pin.show_label then
-            show_pin_label(id,false,true)
-        end
-    end
+    destroy_pin_label(id)
     level.map_remove_object_spot(id,icon)
     level.map_remove_object_spot(id,icon) -- this operation sometimes doesn't work the first time
     return true
@@ -406,52 +281,14 @@ function change_mapspot(text,id,icon,old_icon)
     return add_mapspot(text,id,icon)
 end
 
-function remove_stash_mapspots(id)
-    if remove_all_mapspots then
-        remove_all_mapspots(id)
-        return
-    end
-    level.map_remove_object_spot(id,"treasure")
-    level.map_remove_object_spot(id,"treasure")
-    for _,mapspot in pairs(stash_icons) do
-        dl("Attempting to manually remove stash mapspot \"%s\" for ID %s",mapspot,id)
-        level.map_remove_object_spot(id,mapspot)
-        level.map_remove_object_spot(id,mapspot)
-    end
-end
-
 function has_mapspot(id,icon)
     return level.map_has_object_spot(id,icon) == 1
 end
 
-function get_mapspot(id,icon)
-    local found
-    if icon then
-        return has_mapspot(id,icon) and icon
-    else
-        for k,v in pairs(stash_icons) do
-            local has_spot = has_mapspot(id,v)
-            if has_spot then
-                found = v
-            end
-        end
-    end
-    return found
-end
-
+-- what the game shows while the mouse is over the pin: the description; none, no pop-up
 function get_tooltip_for_pin(id)
     local pin = pins and pins[id]
-    local text = ""
-    if pin then
-        local mode = pin.tooltip or pin_tooltip_mode
-        if mode > 1 then
-            text = pin.text or pin.name or ts("st_paw_pin_default_name")
-        elseif mode > 0 then
-            text = pin.name or ts("st_paw_pin_default_name")
-        end
-        vl("get_tooltip_for_pin(%s): tooltip mode %s\n* Returning hint: \"%s\"",id,mode,text)
-        return text
-    end
+    return pin and pin.text or ""
 end
 
 function cancel_task()
@@ -546,75 +383,20 @@ function pin_exists(id)
     return id and pins[id] and true or false
 end
 
-function get_default_pin_name(id)
-    local spotdesc = ""
-    if detailed_pin_names then
-        local se_obj = id and alife_object(id)
-        spotdesc = se_obj and (" " .. get_spot_desc(se_obj)) or ""
-    end
-    return default_pin_name .. spotdesc
-end
-
-function can_convert_to_pin(id)
-    if not valid_id(id) then return end
-    local se_obj = alife_object(id)
-    if not se_obj then return end
-
-    local cls = se_obj:clsid()
-    local is_stash = IsInvbox(nil,cls)
-    local mapspot = get_mapspot(id)
-    local is_pin = pin_exists(id)
-    local can_convert = mapspot and is_stash and not is_pin
-    vl("can_convert_to_pin(%s): is_stash: %s | is a pin: %s | mapspot: %s | can_convert = %s",id,is_stash,is_pin,mapspot,can_convert)
-
-    return can_convert
-end
-
-
-function is_default_colors(a, r, g, b, default)
-    local def = default or 255
-    return  ((a or def) == def) and
-            ((r or def) == def) and 
-            ((g or def) == def) and
-            ((b or def) == def) and
-            true or false
-end
-
-
-function set_pin_colors(id, colors)
-    --printf("set_pin_colors %s",colors)
-    local pin = id and pins[id]
-    if not pin then return end
-    local c = colors or pin.colors
-    if not c then return end
-    iterate_argb(
-        function(t) 
-            c[t.color]  = clamp(tonumber(c[t.color]) or 255, 0, 255) 
-        end
-    )
-    pin.colors          = c
-    pin.custom_colors   = not is_default_colors(c.a, c.r, c.g, c.b)
-end
-
-
-function init_new_pin(id, name, text, icon, colors)
+function init_new_pin(id, name, text, icon)
     if id and not pins[id] then
-        icon = icon or default_mapspot
         set_pingspot_persistence(id)
         local se_obj = alife_object(id)
         if not se_obj then return end
         pins[id] = {
             id              = id,
-            name            = name or get_default_pin_name(),
+            name            = name or "",
             oname           = se_obj:name(),
             clsid           = se_obj:clsid(),
-            text            = text,
-            icon            = icon,
-            hud             = false,
+            text            = text or "",
+            icon            = valid_pin_icon(icon) or default_mapspot,
         }
-        set_pin_colors(id, colors)
-        --rotate_dynamic_favorites(icon)
-        vl("New pin initialized: %s (%s) | %s | %s",pins[id].name,id,icon,text)
+        vl("New pin initialized: %s (%s) | %s | %s",pins[id].name,id,pins[id].icon,pins[id].text)
     end
 end
 
@@ -715,101 +497,57 @@ function valid_travel_target(id)
 end
 
 
-function init_mapspot_label_wnd(mapspot_text,id,icon,anchor)
-    vl("init_mapspot_label_wnd(%s,%s,%s)%s",mapspot_text,id,icon, using_modded_exes and "" or "\n! ERROR - Not using modded exes, aborting label creation!")
-    if not using_modded_exes then return end
-    mapspot_text    = mapspot_text or ""
-    local anchor    = anchor or get_mapspot_static(id,icon)
-    local xml       = CScriptXmlInit()
-    local xmlroot   = "paw_ui_wnd_box"
-    local frm       = xmlroot..":frm_"
-    xml:ParseFile("paw_ui_elements.xml")
-   
-    local cap       = {}
-    cap.id          = id
-    cap.box         = xml:InitStatic(xmlroot,anchor)
-    local tokens    = 0
+function valid_pin_icon(spot)
+    return spot and pin_icon_by_spot[spot] and spot or nil
+end
 
-    if string.find(mapspot_text,"$") then
-        local levelname = ts(level.name())
-        local se_obj    = alife_object(id)
-        local pos       = se_obj and se_obj.position
-        local coord_x,coord_y,coord_z,coords
-        if pos then
-            coord_x     = string.format("%.2f",pos.x)
-            coord_y     = string.format("%.2f",pos.y)
-            coord_z     = string.format("%.2f",pos.z)
-            --coords      = string.format("XYZ %s, %s, %s",coord_x,coord_y,coord_z)
-        end
-        local token_subs = {
-            ["obj_id"]  = id,
-            ["name"]    = safename(id),
-            --["level"]   = levelname,-- currently wrong
-            --["coords"]  = coords,   -- XYZ coordinates formatted as above
-            ["coord_x"] = coord_x,  -- X coordinate to 2 decimal places
-            ["coord_y"] = coord_y,  -- Y coordinate to 2 decimal places
-            ["coord_z"] = coord_z,  -- Z coordinate to 2 decimal places
-        }
-        mapspot_text    = psk(mapspot_text,token_subs)
-        _,tokens        = mapspot_text:gsub("%$","%$")
-        plaintext       = parse_colors(mapspot_text, false)
-        mapspot_text    = parse_colors(mapspot_text)
+-- the icon of the last pin saved, if it is still enabled in MCM; else the first enabled one
+function last_pin_icon()
+    local spot = pawdata.last_icon
+    for _,ic in ipairs(pin_icons_enabled) do
+        if ic.spot == spot then return spot end
     end
+    return pin_icons_enabled[1] and pin_icons_enabled[1].spot or default_mapspot
+end
 
-    local token_adj = tokens * 17
-    _, nlcnt        = mapspot_text:gsub("\\n", "\\n")
-    local w         = clamp(#mapspot_text * 6,15,200)
-    local h         = ((floor(clamp((#mapspot_text - token_adj) / 35,1,3)) + nlcnt) * 15) + 4
-    cap.box:SetWndPos(vector2():set(15,-h))
-    
-    cap.drop        = xml:InitStatic(xmlroot..":min_full",cap.box)
-    cap.drop:SetWndSize(vector2():set(w,h))
-
-    cap.text_sh  = xml:InitStatic(xmlroot..":content:text_sh",cap.drop)
-    cap.text_sh:SetWndSize(vector2():set(w,h))
-    cap.text_sh:TextControl():SetText(plaintext)
+-- name label above the pin, a child of the pin's spot on the map (modded exes only)
+local function init_mapspot_label_wnd(text,anchor)
+    if not (using_modded_exes and anchor and text and text ~= "") then return end
+    local xml       = CScriptXmlInit()
+    xml:ParseFile("paw_ui_elements.xml")
+    local w         = clamp(#text * 7, 20, 260)
+    local cap       = {}
+    cap.box         = xml:InitStatic("paw_pin_label",anchor)
+    cap.box:SetWndSize(vector2():set(w,16))
+    cap.box:SetWndPos(vector2():set(10 - w / 2,-16))
+    cap.text_sh     = xml:InitStatic("paw_pin_label:text_sh",cap.box)
+    cap.text_sh:SetWndSize(vector2():set(w,16))
+    cap.text_sh:TextControl():SetFont(GetFontSmall())
+    cap.text_sh:TextControl():SetText(text)
     cap.text_sh:TextControl():SetTextColor(GetARGB(220,0,0,0))
-
-    cap.text     = xml:InitStatic(xmlroot..":content:text",cap.drop)
-    cap.text:SetWndSize(vector2():set(w,h))
-    cap.text:TextControl():SetText(mapspot_text)
+    cap.text        = xml:InitStatic("paw_pin_label:text",cap.box)
+    cap.text:SetWndSize(vector2():set(w,16))
+    cap.text:TextControl():SetFont(GetFontSmall())
+    cap.text:TextControl():SetText(text)
     cap.text:TextControl():SetTextColor(GetARGB(220,220,220,220))
-
-    cap.BL      = xml:InitStatic(frm.."BL_extend",cap.drop)
-    cap.BP      = xml:InitStatic(frm.."BP",cap.drop)
-    cap.BL:SetWndPos(vector2():set(0,h - 7))
-    cap.BP:SetWndPos(vector2():set(0,h - 7))
-    cap.BM      = xml:InitStatic(frm.."BM_extend",cap.BP)
-    local bmh = cap.BM:GetHeight()
-    cap.BM:SetWndSize(vector2():set(w,bmh))
-    cap.Show = (
-        function(tf)
-            pins[cap.id].show_label = tf
-            cap.box:Show(tf)
-        end
-    )
     return cap
 end
 
-
-function show_pin_label(id,onoff,destroy)
-    vl("show_pin_label(%s,%s,%s)",id,onoff,destroy)
-    if not (id and pins[id]) then return end
-    onoff = onoff and true or false
-
-    if not map_labels[id] then
-        --printf("pin label container doesn't exist yet")
-        local icon = pins[id].icon
-        local text = pins[id].text or pins[id].name
-        if not (icon and text) then return end
-        map_labels[id] = init_mapspot_label_wnd(text,id,icon)
+function destroy_pin_label(id)
+    local label = map_labels[id]
+    if label then
+        label.box:Show(false)
+        map_labels[id] = nil
     end
-    map_labels[id].box:Show(onoff)
-    pins[id].show_label = onoff
-    if not destroy then return end
-    dl("Destroying map label for id %s",id)
-    map_labels[id] = nil
-    return onoff
+end
+
+-- (re)creates the label of a pin; no name, no label
+function create_pin_label(id)
+    destroy_pin_label(id)
+    local pin = pins[id]
+    if not (pin and pin.name and pin.name ~= "") then return end
+    local anchor = get_mapspot_static(id,pin.icon)
+    map_labels[id] = init_mapspot_label_wnd(pin.name,anchor)
 end
 
 -- ======================================================================
@@ -865,35 +603,28 @@ function func_wp_del()
 end
 -- ======================================================================
 function func_pn_add(args)
-    -- PAW Action: Add Pin
+    -- PAW Action: Add Pin: opens the pin window; the pin is made when OK is pressed
     local id = args and args.id
     if not id then return end
-    local name = args.name or safename(id)
-    dl("Received call to add new pin to map for %s (%s)",name,id)
-    local icon = args.icon and icons[args.icon] or map_pin_icon
-    local text = get_default_pin_name()
-    if not script_zones[id] then
-        text = name
+    if pins[id] then
+        open_pin_settings(id)
+    else
+        open_pin_settings(id,{is_new=true})
     end
-    local colors = get_argb_from_str(args.colors)
-    init_new_pin(id, name, text, icon, colors)
-    add_mapspot(text, id, icon)
 end
 -- ======================================================================
 function func_pn_del(args)
     -- PAW Action: Delete Pin
     local id = args and args.id
     if not (id and pins[id]) then return end
-    if args.syscall or not pins[id].locked then
-        local icon = pins[id] and pins[id].icon
-        show_pin_label(id,false,true)
-        vl("Pin %s (%s) deleted",pins[id].name,id)
-        pins[id] = nil
-        if script_zones[id] and not is_current_waypoint(id) then
-            deregister_script_zone(id)
-        end
-        if icon then remove_mapspot(id,icon) end
+    local icon = pins[id].icon
+    destroy_pin_label(id)
+    vl("Pin %s (%s) deleted",pins[id].name,id)
+    pins[id] = nil
+    if script_zones[id] and not is_current_waypoint(id) then
+        deregister_script_zone(id)
     end
+    if icon then remove_mapspot(id,icon) end
 end    
 -- ======================================================================
 function func_pn_settings(args)
@@ -904,60 +635,23 @@ function func_pn_settings(args)
     open_pin_settings(id)
 end
 
-function func_lock_pin(args)
-    -- PAW Action: Lock Pin
-    local id = args and args.id
-    if not (id and pins[id]) then return end
-    pins[id].locked = true
-end
--- ======================================================================
-function func_unlock_pin(args)
-    -- PAW Action: Unlock Pin
-    local id = args and args.id
-    if not (id and pins[id]) then return end
-    pins[id].locked = false
-end
--- ======================================================================
-function func_convert_to_pin(args)
-    -- PAW Action: Convert to Pin and Customize
-    if not args then return end
-    local id = args.id
-    local mapspot = id and get_mapspot(id)
-    if mapspot and can_convert_to_pin(id) then
-        if not texture_data[mapspot] then
-            get_mapspot_data(mapspot)
-        end
-        remove_stash_mapspots(id)  
-        local hint = safename(id)
-        local name = args.name or args.hint or hint
-        init_new_pin(id, name, hint, mapspot)
-        add_mapspot(hint, id, mapspot)
-        pins[id].converted = true
-        pins[id].backpack = true
-        open_pin_settings(id)
-    end
-end    
--- ======================================================================
 function func_pn_clr(args)
     -- PAW Action: Clear All Pins
     local wipe_all = args and args.wipe_all
     for k,v in pairs(pins) do
-        if wipe_all or not v.locked then            
-            if remove_all_mapspots and not is_current_waypoint(k) then
-                remove_all_mapspots(k)
-            else
-                local icon = v.icon
-                remove_mapspot(k,icon)
-            end
-            pins[k] = nil
-            if script_zones[k] and not is_current_waypoint(k) then
-                deregister_script_zone(k)
-            end
+        destroy_pin_label(k)
+        if remove_all_mapspots and not is_current_waypoint(k) then
+            remove_all_mapspots(k)
+        else
+            local icon = v.icon
+            remove_mapspot(k,icon)
+        end
+        pins[k] = nil
+        if script_zones[k] and not is_current_waypoint(k) then
+            deregister_script_zone(k)
         end
     end
 end
--- ======================================================================
-
 -- ======================================================================
 
 -- ======================================================================
@@ -971,21 +665,6 @@ function func_hide_all_pins()
     show_all_pins(false)
 end
 -- ======================================================================
-function func_show_pin_label(args)
-    -- PAW Action: Show Pin Label
-    local id = args and args.id
-    if not (id and pins[id]) then return end
-    show_pin_label(id, true)
-end
--- ======================================================================
-function func_hide_pin_label(args)
-    -- PAW Action: Hide Pin Label
-    local id = args and args.id
-    if not (id and pins[id]) then return end
-    show_pin_label(id, false)
-end
--- ======================================================================
-
 function do_paw_action(act, se_obj, acode, args)
     args = args or {}
     local syscall = args.syscall and true or false
@@ -1070,29 +749,14 @@ function get_context_menu_options(property_ui,id,maptbl)
     vl("get_context_menu_options: %s (%s) | cls %s",name,id,clsid)
 
     if id and valid_waypoint_target(se_obj) then
-         if pins[id] then
+         if pin then
             vl("Pin exists")
-
             add_context_option(property_ui,"pn_settings",maptbl)
+            add_context_option(property_ui,"pn_del",maptbl)
             pinset = true
-            if pin.locked then
-                add_context_option(property_ui,"unlock_pin",maptbl)
-            else
-                add_context_option(property_ui,"pn_del",maptbl)
-                if pins[id].show_label then
-                    add_context_option(property_ui,"hide_label",maptbl)
-                else
-                    add_context_option(property_ui,"show_label",maptbl)
-                end                
-                add_context_option(property_ui,"lock_pin",maptbl)
-            end
         else
             vl("No pin")
-            if can_convert_to_pin(id) then
-                add_context_option(property_ui,"convert_to_pin",maptbl)
-            else
-                add_context_option(property_ui,"pn_add",maptbl)
-            end
+            add_context_option(property_ui,"pn_add",maptbl)
         end
 
         local name = se_obj:name()
@@ -1125,7 +789,7 @@ function get_context_menu_options(property_ui,id,maptbl)
         end
     end
 
-    if not (pin and pin.locked) then
+    do
         for k,v in pairs(action_codes) do
             local can_add = true
             if v.act == "pn_add" then
@@ -1177,221 +841,6 @@ function toggle_waypoint(force)
 end
 
 
-function icon_for_pin(pin_name)
-    if icons and pin_name then return icons[pin_name] end
-end
-
-
-function pin_for_icon(icon)
-    if icon and texture_data and texture_data[icon] then return texture_data[icon].id end
-end
-
-
-function texture_for_icon(icon)
-    --printf("texture_for_icon(%s) called",icon)
-    local tex = texture_data and texture_data[icon] and texture_data[icon].t
-    --vl("texture_for_icon(%s) returned %s",icon,tex)
-    return tex
-end
-
-function texture_for_set(setname)
-    if not setname then return end
-    local setdata = icon_sets[setname]
-    if not (setdata and setdata.active_icon) then
-        dl("WARNING: No active icon found for %s",setname)
-    return end
-    --vl("active_icon for %s: %s",setname,setdata.active_icon)
-    local td = texture_data[setdata.active_icon]
-    --vl("texture exists for %s: %s",setdata.active_icon,td ~= nil)
-    local tex = td.t
-    vl("texture_for_set(%s) returned %s",setname,tex)
-    return tex
-end
-
-function get_current_texture(set_changed)
-    return set_changed and texture_for_set(pawdata.curr_set_name) or texture_for_icon(pawdata.curr_ico_name)
-end
-
-function get_mapspot_data(spot)
-    local attr_tex      = "texture"
-    local attr_minimap  = "mini_map"
-    local attr_levelmap = "level_map"
-
-    xml:ParseFile("map_spots.xml")
-    xml:NavigateToRoot()
-    th    = xml:ReadAttribute(spot,0,"height")
-    tw    = xml:ReadAttribute(spot,0,"width")
-    xml:NavigateToNode(spot,0)
-    vl("trying to find texture data for %s",spot)
-    if xml:NodeExist(attr_tex,0) then
-        tex   = xml:ReadValue(attr_tex,0)
-        vl("texture node found with value %s",tex)
-    else
-        local spotnode = ""
-        local typ = ""
-        if xml:NodeExist(attr_minimap) then
-            spotnode = xml:ReadAttribute(attr_minimap,0,"spot")
-            typ = attr_minimap
-        end
-        if xml:NodeExist(attr_levelmap) then
-            spotnode = xml:ReadAttribute(attr_levelmap,0,"spot")
-            typ = attr_levelmap
-        end
-        if spotnode ~= "" then
-            xml:NavigateToRoot()
-            th    = xml:ReadAttribute(spotnode,0,"height")
-            tw    = xml:ReadAttribute(spotnode,0,"width")
-            vl("ReadAttribute for %s: h %s w %s",spot,th,tw)
-            xml:NavigateToNode(spotnode,0)
-            tex   = xml:ReadValue(attr_tex,0)
-            vl("%s node found: %s",typ,spotnode)
-        end
-    end
-    texture_data[spot] = {
-        id      = k,
-        t       = tex,
-        h       = th,
-        w       = tw,
-    }
-    local ind = #icon_index + 1
-    icon_index[ind] = {
-        id      = k,
-        icon    = spot,
-        data    = texture_data[spot],
-    }
-    vl("Texture for %s: %s (%sx%s)",spot,tex,tw,th)
-    return texture_data[spot],ind
-end
-
-function set_or_icon(str)
-    return str and ((str ~= "set") and (str ~= "icon"))
-end
-
-function set_icon_index(set)
-    vl("set_icon_index called for set %s",set)
-    local ii = set_index[set].ii
-    return ii
-end
-
-function set_icon_index_rev(set)
-    vl("set_icon_index_rev called for set %s",set)
-    local ri = set_index[set].ri
-    return ri
-end
-
-function set2ind(skey)
-    local ind = nil
-    vl("set2ind called for set %s, %s sets listed",skey,#set_index)
-    for i=1,#set_index,1 do
-        local k = set_index[i].id
-        if k == skey then
-            ind = i
-        end
-    end
-    vl("set2ind(%s) returned %s",skey,ind)
-    return ind
-end
-
-
-function curr_set_i()
-    return pawdata.curr_set_ind
-end
-
-function next_set_i()
-    return roll_value(curr_set_i() + 1, 1, #set_index)
-end
-
-function prev_set_i()
-    return roll_value(curr_set_i() - 1, 1, #set_index)
-end
-
-
-function curr_ico_i()
-    --printf("curr_ico_i returns %s",pawdata.curr_ico_ind)
-    return pawdata.curr_ico_ind
-end
-
-function next_ico_i()
-    local c_ind     = curr_ico_i()
-    local setdata   = icon_sets[pawdata.curr_set_name]
-    return roll_value(c_ind + 1, 1, #setdata.ii)
-end
-
-function prev_ico_i()
-    local c_ind     = curr_ico_i()
-    local setdata   = icon_sets[pawdata.curr_set_name]
-    return roll_value(c_ind - 1, 1, #setdata.ii)
-end
-
-function root_patch_name(patch)
-    --printf("root_patch_name called with mapspot %s",patch)
-    local name = patch
-    local pos_paw = string.find(name,"paw_badge_", 1, true)
-    local pos_qlt = string.find(name,"hr_", 1, true)
-    if pos_paw and pos_qlt then
-        name = "paw_badge_"..string.sub(patch,pos_qlt+3)
-        vl("root_patch_name strips quality string from %s to get %s",patch,name)
-    else
-        vl("root_patch_name returning %s as-is",patch)
-    end
-    return name
-end
-
-function active_set(newset)
-    vl("active_set(%s) called",newset)
-    if newset and type(newset) == "number" then
-        pawdata.curr_set_ind = clamp(newset,1,#set_index)
-        pawdata.curr_set_name = set_index[pawdata.curr_set_ind].id
-        pawdata.curr_set_data = icon_sets[pawdata.curr_set_name]
-        current_active_set = pawdata.curr_set_name
-        local setdata = pawdata.curr_set_data
-        pawdata.curr_ico_name = setdata.active_icon
-        pawdata.curr_ico_ind = setdata.ri[root_patch_name(pawdata.curr_ico_name)]
-        map_pin_icon = pawdata.curr_ico_name
-        vl("active set is now %s (%s), current icon %s (%s)",pawdata.curr_set_name,pawdata.curr_set_ind,pawdata.curr_ico_name,pawdata.curr_ico_ind)
-    end
-    return pawdata.curr_set_name
-end
-
-function get_next_icon()
-    local setdata = pawdata.curr_set_data
-    return setdata.ii[next_ico_i()]
-end
-
-function get_prev_icon()
-    local setdata = pawdata.curr_set_data
-    return setdata.ii[prev_ico_i()]
-end
-
-function get_active_icon(newico)
-    if newico and type(newico) == "number" then
-        vl("Setting new icon to index %s",newico)
-        local setdata = pawdata.curr_set_data
-        pawdata.curr_ico_ind = clamp(newico,1,setdata.inum)
-        pawdata.curr_ico_name = setdata.ii[pawdata.curr_ico_ind]
-        setdata.active_icon = pawdata.curr_ico_name
-        map_pin_icon = pawdata.curr_ico_name
-    end
-    return pawdata.curr_ico_name
-end
-
-
-function cycle_icons(cycle_dir)
-    if type(cycle_dir) ~= "number" then return end
-    local setdata = pawdata.curr_set_data
-    local next_ind = roll_value(pawdata.curr_ico_ind + cycle_dir,1,setdata.inum)
-    get_active_icon(next_ind)
-    play_ui_sound(snd_cycle_blip)
-end
-
-function cycle_sets(cycle_dir)
-    if type(cycle_dir) ~= "number" then return end
-    local next_ind = roll_value(pawdata.curr_set_ind + cycle_dir,1,#set_index)
-    active_set(next_ind)
-    play_ui_sound(snd_cycle_blip)
-end
-
-
 function show_all_pins(onoff)
     show_pins = onoff
     if onoff then
@@ -1423,28 +872,36 @@ function on_option_change()
     use_ui_snd  = load_mcm_default("uisound")
     wp_clear_dist       = tonumber(load_mcm_default("wp_clear_dist")) or catsy_paw_mcm.defaults.wp_clear_dist
     enable_wp_proxcheck = wp_clear_dist > 0
+    -- the icons the pin window offers; at least one stays so the window is never empty
+    pin_icons_enabled = {}
+    for _,ic in ipairs(catsy_paw_mcm.pin_icons) do
+        if load_mcm_default("icon_"..ic.key) then
+            pin_icons_enabled[#pin_icons_enabled + 1] = ic
+        end
+    end
+    if #pin_icons_enabled == 0 then
+        pin_icons_enabled[1] = pin_icon_by_spot[default_mapspot]
+    end
     if ui_mcm and load_mcm_default("wipe_all") then
         ui_mcm.set("pdax/pawsys/pawgen/wipe_all", false)
         dl("MCM: Wiping all pin data per player request")
-        for _,label in pairs(map_labels) do
-            label.box:Show(false)
-        end
-        map_labels = {}
         func_pn_clr({wipe_all=true})
-    end
-    if db.actor then
-        unsquish_ratio  = (device().height / device().width) / (768 / 1024)
     end
 end
 
--- the icon set and icon last picked in the pin window are kept in the save
-local function restore_active_set()
-    local setdata = icon_sets[pawdata.curr_set_name] or icon_sets["pins"]
-    local icon = pawdata.curr_ico_name
-    if icon and setdata.ri[root_patch_name(icon)] then
-        setdata.active_icon = icon
+-- Saves made before 2.7.0 can hold pins with icons we no longer ship (their map spots show the default icon): those pins
+-- get the default icon. Old pins also carry colours, lock and label flags that nothing reads now.
+local function fix_saved_pins()
+    for id,pin in pairs(pins) do
+        if not valid_pin_icon(pin.icon) then
+            remove_mapspot(id,pin.icon)
+            pin.icon = default_mapspot
+        end
+        pin.name = pin.name or ""
+        pin.text = pin.text or ""
+        pin.colors, pin.custom_colors, pin.locked, pin.hud, pin.show_label = nil, nil, nil, nil, nil
+        pin.tooltip, pin.backpack, pin.converted, pin.label = nil, nil, nil, nil
     end
-    active_set(setdata.i)
 end
 
 
@@ -1571,8 +1028,6 @@ function UIWPSettings:InitControls()
     self.wpname:SetText(self.def_wpname)
     self.wpname:SetWndSize(vector2():set(220,30))
 
-    --self.descbg     = xml:InitStatic(input_d,self.dialog)
-    --self.descbg:InitTexture("ui_paw_dialog_large_text_field")
     self.wpdesc      = xml:InitEditBox(input_d, self.bg_wpdesc)
     self:Register(self.wpdesc,"fld_input_desc")
     self.wpdesc:SetText(self.def_wpdesc)
@@ -1744,11 +1199,12 @@ end
 
 
 -- ======================================================================
---[[    PIN SETTINGS WINDOW
+--[[    PIN WINDOW
+    Optional name (label above the pin), optional description (shown when the mouse is over the pin) and the icon.
+    A new pin is made when OK is pressed; Cancel makes none.
 -- ====================================================================]]
 
 GUI_PinOpts = nil
-
 
 function pin_window_is_open()
     return GUI_PinOpts and GUI_PinOpts:IsShown()
@@ -1759,19 +1215,19 @@ function open_pin_settings(id,args)
         args = id
         id = args.id
     end
-    if not GUI_PinOpts then
-        GUI_PinOpts = UIPinSettingsWnd(id,args)
-    end
-    
-    if GUI_PinOpts and not GUI_PinOpts:IsShown() then
-        GUI_PinOpts:Reset(id)
-        GUI_PinOpts:ShowDialog(true)
-        Register_UI("UIPinSettingsWnd","pin_settings")
-    end
+    if not valid_id(id) or pin_window_is_open() then return end
+    if not (pins[id] or (args and args.is_new)) then return end
+    GUI_PinOpts = UIPinSettingsWnd(id,args)
+    GUI_PinOpts:ShowDialog(true)
+    Register_UI("UIPinSettingsWnd","pin_settings")
 end
 
 function destroy_pin_window()
     GUI_PinOpts = nil
+end
+
+local function trim_text(s)
+    return (s or ""):match("^%s*(.-)%s*$")
 end
 
 -- ======================================================================
@@ -1779,626 +1235,145 @@ end
 class "UIPinSettingsWnd" (CUIScriptWnd)
 
 function UIPinSettingsWnd:__init(id,args) super()
-    vl("UIPinSettingsWnd:__init(%s,args passed: %s",id,args ~= nil)
-    if not (valid_id(id) and pins[id]) then return end
-    local pin = pins[id]
-    if debuglogs and verbose then
-        printf(logprefix.."Initializing settings window for pin %s:\nName: %s\nLocked: %s | Show on HUD %s | Show Label %s | Custom ARGB: %s",
-            id, pin.name, pin.lock, pin.hud, pin.show_label, pin.custom_colors
-        )
-        if pins[id].custom_colors and pins[id].colors then
-            local colors = pins[id].colors
-            --printf(logprefix.."A: %s | R: %s | G: %s | B: %s",colors.a,colors.r,colors.g,colors.b)
-        end
-    end
-    self.scriptzone     = script_zones[id]
-    self.cleanup        = pin.cleanup or (self.scriptzone and self.scriptzone.cleanup)
-    self.init_time      = tostring(get_time_elapsed())
-    self.next_update    = time_global()
-    self.persistence    = (not self.cleanup) and true or false
-    self.icon_refresh   = true
-    --self:BackupTempSettings()
-    self:Reset(id,args)
+    self.pin_id     = id
+    self.is_new     = args and args.is_new or false
+    local pin       = pins[id]
+    self.icon_spot  = pin and valid_pin_icon(pin.icon) or last_pin_icon()
+    self.cell       = {}
+    self.cap        = {}
     self:InitControls()
-    self:HijackWidget()
+    self:InitCallBacks()
     self:RefreshIcon()
-    self.hint_wnd   = utils_ui.UIHint(self)
-    --self:AllowMovement(true)
 end
 
 function UIPinSettingsWnd:__finalize()
 end
 
-
-function UIPinSettingsWnd:HijackWidget()
-    reset_indicator(self.dialog)
-end
-
 function UIPinSettingsWnd:InitControls()
     self:SetWndRect(Frect():set(0,0,1024,768))
     self:SetAutoDelete(true)
-    self.empty  = "ui_paw_emptytex"
-    self.cap    = {}
-    local pin   = self.pin or self.pin_id and pins[self.pin_id]
 
-    self.control_hints = {
-        ["check_text"]  = true,
-        ["check_lock"]  = true,
-        ["check_argb"]  = true,
-        ["input"]       = true,
-        ["input_a"]     = true,
-        ["input_r"]     = true,
-        ["input_g"]     = true,
-        ["input_b"]     = true,
-        ["btn_sidebar"] = true,
-        ["btn_ok"]      = true,
-        ["btn_cancel"]  = true,
-        ["btn_delete"]  = true,
-        ["btn_sound"]   = true,
-    }
-
-    local clrtxt ={
-        a = ts("st_paw_argb_a"),
-        r = ts("st_paw_argb_r"),
-        g = ts("st_paw_argb_g"),
-        b = ts("st_paw_argb_b")
-    }
-
+    local pin       = pins[self.pin_id]
     local xml       = CScriptXmlInit()
-    local xmlfile   = "paw_input_window.xml"
-    local xmlroot   = "pin_dialog"
-    local root      = xmlroot..":"
-    local tbar      = root.."titlebar"
-    local icon      = root.."icon"
-    local paw       = tbar..":paw"
-    local icopanel  = icon.."_panel"
-    local icoframe  = icon.."_frame"
-    local icowater  = icon.."_watermark"
-    local caption   = root.."caption"
-    local bg        = root.."bg_settings"
-    local dialog    = root.."pin_settings"
-    local chrome    = root.."chrome"
-    local input     = root.."input_name"
-    local input_a   = root.."input_a"
-    local input_r   = root.."input_r"
-    local input_g   = root.."input_g"
-    local input_b   = root.."input_b"
-    local btn_ok    = root.."btn_ok"
-    local cancel    = root.."btn_cancel"
-    local delete    = root.."btn_delete"
-    local check     = root.."check"
-    local listbox   = root.."listbox"
-    local opt_icon  = root.."opt_icon"
-    local opt_cap   = opt_icon..":caption"
-    local sidebar   = root.."sidebar"
-    local sb_btn    = root.."btn_sidebar"
-    local btn_sound = root.."btn_sound"
-    local head_txt  = self.title
-    local lock_txt  = ts("ui_mcm_pawsys_pawmenu_lock_pin")
-    local label_txt = ts("ui_mcm_pawsys_pawmenu_show_label")
-    local argb_txt  = ts("ui_paw_use_custom_color")
-    local mstt_txt  = ts("ui_paw_mapspot_tooltip_mode")
-    local set_curr  = ts("ui_mcm_lst_pawsys_pg_"..pawdata.curr_set_name)
-    local ico_curr  = ts("ui_mcm_lst_"..pawdata.curr_ico_name)
+    local root      = "pin_dialog:"
+    xml:ParseFile("paw_input_window.xml")
 
-    xml:ParseFile   (xmlfile)
+    self.dialog     = xml:InitStatic("pin_dialog", self)
+    xml:InitStatic(root.."background", self.dialog)
 
-    --================================================================--
-    --Title bar
-    if not self.dialog then
-        self.dialog     = xml:InitStatic(dialog, self)
-        self.dialog:SetWndSize(vector2():set(400,300))
-        self.dialog:SetWndPos(vector2():set(392,200))
+    local title     = xml:InitTextWnd(root.."title", self.dialog)
+    title:SetText(ts(self.is_new and "st_paw_lite_pin_add" or "ui_mcm_pawsys_pawmenu_pn_settings"))
+    xml:InitTextWnd(root.."lbl_name", self.dialog):SetText(ts("st_paw_lite_pin_name"))
+    xml:InitTextWnd(root.."lbl_desc", self.dialog):SetText(ts("st_paw_lite_pin_desc"))
 
-        self.chrome         = xml:InitStatic(chrome, self.dialog)
-        self.chrome:InitTexture("ui_paw_dialog_classic_chrome")
-        local titletab_sh   = xml:InitStatic(caption, self.chrome)
-        local titletab      = xml:InitStatic(caption, self.chrome)
-        titletab_sh:TextControl():SetText(head_txt)
-        titletab_sh:TextControl():SetFont(GetFontDI())
-        titletab_sh:TextControl():SetTextColor( GetARGB(255,0,0,0) )
-        titletab_sh:SetWndPos(vector2():set(18,9))
-        titletab_sh:InitTexture("ui_paw_fade_cap_bg_full")
-        titletab:TextControl():SetText(head_txt)
-        titletab:TextControl():SetFont(GetFontDI())
-        titletab:SetWndPos(vector2():set(19,9))
-        
-        self.tbar           = xml:InitStatic(tbar,self.dialog)
-        local paw           = xml:InitTextWnd(paw,self.tbar)
-        paw:SetText("PAW".." "..script_version)
-        paw:SetFont(GetFontSmall())
-        paw:SetWndPos(vector2():set(195,34))
-        
-        psw_sidebar_state   = false
+    self.input_name = xml:InitEditBox(root.."input_name", self.dialog)
+    self:Register(self.input_name, "fld_input_name")
+    self.input_name:SetText(pin and pin.name or "")
+    self.input_desc = xml:InitEditBox(root.."input_desc", self.dialog)
+    self:Register(self.input_desc, "fld_input_desc")
+    self.input_desc:SetText(pin and pin.text or "")
+
+    self.icon_preview = xml:InitStatic(root.."icon_preview", self.dialog)
+    self.btn_icon   = xml:Init3tButton(root.."btn_icon", self.dialog)
+    self:Register(self.btn_icon, "btn_icon")
+    self.btn_icon:SetText(ts("st_paw_lite_pin_icon"))
+
+    self.btn_delete = xml:Init3tButton(root.."btn_delete", self.dialog)
+    self:Register(self.btn_delete, "btn_delete")
+    self.btn_delete:Show(not self.is_new)
+    self.btn_ok     = xml:Init3tButton(root.."btn_ok", self.dialog)
+    self:Register(self.btn_ok, "btn_ok")
+    self.btn_cancel = xml:Init3tButton(root.."btn_cancel", self.dialog)
+    self:Register(self.btn_cancel, "btn_cancel")
+
+    -- icon chooser beside the window: one button per enabled icon
+    local dpos      = self.dialog:GetWndPos()
+    self.chooser    = xml:InitStatic(root.."chooser", self)
+    self.chooser:SetWndPos(vector2():set(dpos.x + 275, dpos.y + 180))
+    for i,ic in ipairs(pin_icons_enabled) do
+        local btn   = xml:Init3tButton(root.."icon_btn", self.chooser)
+        btn:SetWndPos(vector2():set(8 + ((i - 1) % 4) * 42, 8 + floor((i - 1) / 4) * 42))
+        local name  = "ico_"..i
+        self:Register(btn, name)
+        local spot  = ic.spot
+        self:AddCallback(name, ui_events.BUTTON_CLICKED, function() self:PickIcon(spot) end, self)
+        local cell  = xml:InitStatic(root.."icon_cell", btn)
+        cell:InitTexture(ic.tex)
+        self.cell[spot] = cell
     end
+    self.chooser:Show(false)
 
-    --================================================================--
-    -- Rename/relabel input box
-    vl("Setting up name input box")
-    self.input          = xml:InitEditBox(input,self.dialog)
-    self:Register(self.input,"fld_input"..self.init_time)
-    self.input:SetWndSize(vector2():set(190,30))
-    self.input:SetWndPos(vector2():set(8,7))
-    vl("Setting name input field to %s",self.pin_text)
-    self.input:SetText(self.pin_text)
-
-    --==== Icon and Set area initialization ==========================--
-    -- Icon display
-    if not self.icon_display_panel then
-        self.icon_display_panel = xml:InitStatic(icopanel, self.dialog)
-        self.icon_panel         = xml:InitStatic(icowater, self.icon_display_panel)
-        unsquish_aspect(self.icon_panel)
-        local icoframe          = xml:InitStatic(icoframe, self.icon_display_panel)
-        unsquish_aspect(icoframe)
-        self.icon               = xml:InitStatic(icon, self.icon_display_panel)
-        unsquish_aspect(self.icon)
-        local w = self.icon:GetWidth()
-        self.icon:SetWndPos(vector2():set(11.75,16))
-    end
-    self:RefreshIcon(self.icon_tex)
-    self.argb_controls      = xml:InitStatic(root.."argb_chrome",self.dialog)
-    --================================================================--
-
-    local function setup_argb_control(color,pos_x,pos_y)
-        local inputx = "input_"..color
-        vl("Initializing ARGB control %s for color %s at %s,%s",inputx,color,pos_x,pos_y)
-        local xsh = color.."_sh"
-        local xtx = color.."_tx"
-        local xmlnode   = root..":"..inputx
-        self.argb_box = {}
-        self.argb_box[color]    = xml:InitStatic(xmlnode,self.argb_controls)
-        self.argb_box[color]:SetWndSize(vector2():set(65,31))
-        unsquish_aspect(self.argb_box[color])
-        self.argb_box[color]:SetWndPos(vector2():set(pos_x,pos_y))
-        self.argb_box[color]:InitTexture("ui_paw_dialog_argb_single")
-
-        self[inputx]    = xml:InitEditBox(xmlnode,self.argb_box[color])
-        self:Register(self[inputx],"fld_input_"..color..self.init_time)
-
-        self.cap[color]      = xml:InitStatic(opt_icon,self.argb_box[color])
-        self.cap[color]:InitTexture("ui_icons_paw_argb_"..color)
-        unsquish_aspect(self.cap[color])
-        --self.cap[xsh]   = xml:InitStatic(opt_cap.."_sh",self.cap[color])
-        --self.cap[xsh]:TextControl():SetTextColor( GetARGB(255,0,0,0) )
-        --self.cap[xtx]   = xml:InitStatic(opt_cap,self.cap[color])
-        self:SetARGBVal(color,self.colors[color])
-        self[inputx]:SetWndPos(vector2():set(18.5,2.5))
-
-        local boxframe  = xml:InitStatic(xmlnode,self.argb_box[color])
-        boxframe:SetWndSize(vector2():set(65,31))
-        unsquish_aspect(boxframe)
-        --boxframe:SetWndPos(vector2():set(pos_x,pos_y))
-        boxframe:InitTexture("ui_paw_dialog_argb_single_nobg")
-    end
-
-    local function setup_checkbox(setting,pos_x,pos_y,captext)
-        local checkopt = "check_"..setting
-        vl("Initializing checkbox %s (%s) at %s,%s | %s",checkopt,setting,pos_x,pos_y,captext)
-        self[checkopt] = xml:InitCheck(check,self.dialog)
-        self:Register(self[checkopt], checkopt..self.init_time)
-        self[checkopt]:SetWndPos(vector2():set(pos_x,pos_y))
-        if captext then
-            self.cap[checkopt] = xml:InitTextWnd(caption,self[checkopt])
-            self.cap[checkopt]:SetWndPos(vector2():set(30,8))
-            self.cap[checkopt]:SetText(captext)
-            self.cap[checkopt]:SetVTextAlignment(1)
-        end
-    end
-
-
-    function setup_button(button,pos_x,pos_y,xmlnode)
-        local buttonx = "btn_"..button
-        vl("Initializing button %s (%s) at %s,%s",buttonx,button,pos_x,pos_y)
-        self[buttonx] = xml:Init3tButton(xmlnode,self.dialog)
-        self:Register(self[buttonx],buttonx)
-        self[buttonx]:SetWndPos(vector2():set(pos_x,pos_y))
-    end
-
---[[
-    -- not ready yet
-
-    function setup_listbox(setting,pos_x,pos_y,captext,opts)
-        local num_opts = #opts or 0
-        if num_opts < 1 then
-            vl("Unable to initialize list %s, no opts passed",setting)
-            return
-        end
-
-        local listopt = "lst_"..setting
-        vl("Initializing list %s at %s,%s with %s options",listopt,pos_x,pos_y,num_opts)
-
-        self[listopt] = xml:InitComboBox(listbox,self.dialog)
-        self[listopt]:SetWndPos(vector2():set(pos_x,pos_y))
-        if captext then
-            self.cap[listopt] = xml:InitTextWnd(caption,self[listopt])
-            self.cap[listopt]:SetWndPos(vector2():set(0,-10))
-            self.cap[listopt]:SetText(captext)
-            self.cap[listopt]:SetVTextAlignment(1)
-        end        
-
-        local def = pin.tooltip or pin_tooltip_mode
-        local opt,tsopt
-        for i=1,num_opts do
-            tsopt   = opts[i][2]
-            tsopt   = tsopt and "ui_mcm_lst_pawsys_"..tsopt
-            opt     = ts(tsopt)
-            vl("+ Adding list option %s: %s (%s)\n+- %s",i,opts[i][2],opts[i][1],opt)
-            self[listopt]:AddItem(opt,i)
-            if opts[i][1] == def then
-                vl("* +- %s is default value",def)
-                self[listopt]:enable_id(def)
-                self[listopt]:SetText(opt)
-            end
-            self:Register(self[listopt],listopt)
-        end
-    end
---]]
-    --================================================================--
-    -- Setup and place all elements
-    --========================= X ===== Y ============================--
-
-    setup_argb_control( "a",    25,     13 )
-    setup_argb_control( "r",    75,     13 )
-    setup_argb_control( "g",    125,    13 )
-    setup_argb_control( "b",    180,    13 )
-
---[[
-    -- not ready yet
-    setup_listbox("tooltip",    5,      70,     mstt_txt,
-        {
-            {2, "msttmode_text"},
-            {1, "msttmode_obj"},
-            {0, "cmenu_off"},
-        }
-    )
---]]
-    setup_checkbox( "pers",     5,      135,    "" )
-    setup_checkbox( "hud",      5,      160,    "" )
-    setup_checkbox( "text",     5,      60,     label_txt )
-    setup_checkbox( "lock",     5,      85,     lock_txt )
-    setup_checkbox( "argb",     5,      110,    argb_txt )
     -- hidden, not removed: "UI Rework G.A.M.M.A. Style" repositions these controls by name
-    self.check_pers:Show(false)
-    self.check_hud:Show(false)
-    
-    self:RefreshChecks()
-
-    setup_button(   "sidebar",  230,    -10,    sb_btn )
-    setup_button(   "delete",   5.5,    245.5,  delete )
-    setup_button(   "ok",       95,     245.5,  btn_ok )
-    setup_button(   "cancel",   154,    245.5,  cancel )
-    setup_button(   "sound",    235.5,  267.5,  btn_sound)
-
-    --================================================================--
-
-    self.icon_display_panel:SetWndPos(vector2():set(150,77))
-    self.argb_controls:SetWndPos(vector2():set(    -5.5,  192))
-
-    self:InitCallBacks()
-    self.init_done  = true
-
-    --self.input:CaptureFocus(true)
+    for _,chk in ipairs({"pers","hud","text","lock","argb"}) do
+        local name  = "check_"..chk
+        self[name]  = xml:InitCheck(root.."check", self.dialog)
+        self[name]:Show(false)
+        self.cap[name] = xml:InitTextWnd(root.."caption", self[name])
+    end
 end
 
-
 function UIPinSettingsWnd:InitCallBacks()
-    vl("UIPinSettingsWnd registering callbacks")
     self:AddCallback("btn_ok", ui_events.BUTTON_CLICKED, self.OnAccept, self)
     self:AddCallback("btn_cancel", ui_events.BUTTON_CLICKED, self.Close, self)
     self:AddCallback("btn_delete", ui_events.BUTTON_CLICKED, self.DeletePin, self)
-    self:AddCallback("btn_sidebar", ui_events.BUTTON_CLICKED, self.ToggleSidebar, self)
-    self:AddCallback("btn_sound", ui_events.BUTTON_CLICKED, self.ToggleSound, self)    
+    self:AddCallback("btn_icon", ui_events.BUTTON_CLICKED, self.ToggleChooser, self)
 end
 
-
-function UIPinSettingsWnd:GetAnchorStatic()
-    if self.dialog then
-        return self.dialog
-    else
-        dl("ERROR self.dialog was nil!")
+function UIPinSettingsWnd:RefreshIcon()
+    local ic = pin_icon_by_spot[self.icon_spot] or pin_icon_by_spot[default_mapspot]
+    self.icon_preview:InitTexture(ic.tex)
+    for spot,cell in pairs(self.cell) do
+        cell:SetTextureColor(GetARGB(spot == self.icon_spot and 255 or 120, 255, 255, 255))
     end
 end
 
-
-function UIPinSettingsWnd:ApplyIconToPin(icon)
-    if not pins[self.pin_id] then return end
-    icon = icon or pawdata.curr_ico_name
-    pins[self.pin_id].text = pins[self.pin_id].text or pins[self.pin_id].name
-    local text = get_tooltip_for_pin(self.pin_id)
-    local old_icon = pins[self.pin_id].icon
-    pins[self.pin_id].icon = icon
-    change_mapspot(text,self.pin_id,icon,old_icon)
-    self.new_icon = nil
-    self.icon_refresh = true
-    self:RefreshIcon()
-end
-
-function UIPinSettingsWnd:SetARGBVal(color,val)
-        local inputx = "input_"..color
-            --printf("SetARGB method - inputx: %s | color: %s | val %s",inputx,color,val)
-    if color and val and self[inputx] then
-        --printf("Current color for %s is %s, setting to value %s",color,self[inputx]:GetText(),val)
-        self[inputx]:SetText(val)
-    end
-end
-
-function UIPinSettingsWnd:RefreshIcon(texture)
-    if not (texture or self.icon_refresh) then return end
-    if not self.icon then return end
-    vl("UIPinSettingsWnd:RefreshIcon(%s) %s",texture,self.icon_refresh and "| self.icon_refresh flagged" or "",self.icon_refresh)
-
-    self.icon_curr = pins[self.pin_id].icon or self.icon_curr
-    texture = texture or texture_for_icon(self.icon_curr)
-    if texture then
-        self.icon:InitTexture(texture)
-        self.icon:SetTextureColor(GetARGB(self.colors.a,self.colors.r,self.colors.g,self.colors.b))
-        self.icon_refresh = false
-        return true
-    else
-        dl("No texture found by UIPinSettingsWnd:RefreshIcon!")
-        return
-    end
-end
-
-function UIPinSettingsWnd:SetSoundIcon()
-    if self.btn_sound then
-        local bstate = use_ui_snd and "on" or "off"
-        self.btn_sound:InitTexture("ui_paw_btn_sound"..bstate)
-    end
-end
-
-function UIPinSettingsWnd:ToggleSound()
-    use_ui_snd = not use_ui_snd
-    vl("Toggling UI sfx to %s",use_ui_snd)    
-    self:SetSoundIcon()
-end
-
-
-function UIPinSettingsWnd:ToggleSidebar()
-    psw_sidebar_state = not psw_sidebar_state
-    vl("Toggling sidebar widget to %s",psw_sidebar_state)
-    GUI_PinInd:ShowDialog(psw_sidebar_state)
-    if psw_sidebar_state then
-        self.btn_sidebar:InitTexture("ui_paw_btn_close_sidebar")
-    else
-        self.btn_sidebar:InitTexture("ui_paw_btn_open_sidebar")
-    end
-    --self.icoset_controls:Show(psw_sidebar_state)
+function UIPinSettingsWnd:ToggleChooser()
+    self.chooser:Show(not self.chooser:IsShown())
     play_ui_sound(snd_cycle_blip)
 end
 
-function UIPinSettingsWnd:RefreshChecks()
-    if self.check_pers then
-        self.check_pers:SetCheck(self.persistence)
-        --vl("check_text after refresh: %s",self.check_text:GetCheck())
-    end
-    if self.check_text then
-        self.check_text:SetCheck(self.show_label)
-        --vl("check_text after refresh: %s",self.check_text:GetCheck())
-    end
-    if self.check_hud then
-        self.check_hud:SetCheck(self.show_hud)
-        --vl("check_hud after refresh: %s",self.check_hud:GetCheck())
-    end
-    if self.check_lock then
-        self.check_lock:SetCheck(self.locked)
-        --vl("check_lock after refresh: %s",self.check_lock:GetCheck())
-    end
-    if self.check_argb then
-        self.check_argb:SetCheck(self.cust_argb)
-        --vl("check_argb after refresh: %s",self.check_argb:GetCheck())
-    end
-    self:SetSoundIcon()
-end
-
-function UIPinSettingsWnd:Reset(id,args)
-    self.new_icon       = nil
-    self.args           = args
-    if args and args.wipe then
-        self.icon_changed       = false
-        self.set_changed        = false
-
-        self.cust_argb  = nil
-        self.title      = nil
-        self.pin_id     = nil
-        self.pin        = nil
-        self.locked     = nil
-        self.show_hud   = nil
-        self.show_label = nil
-        self.pin_text   = nil
-        self.init_time  = nil
-        self.icon_tex   = nil
-        self.colors     = nil
-        self.tooltip    = nil
-        self.icon:InitTexture(self.empty)
-        return
-    end
-
-    self.title      = args and args.title or ts("ui_mcm_pawsys_pawmenu_pn_settings")
-    self.pin_id     = id
-    self.pin        = pins[self.pin_id]
-    self.cust_argb  = self.pin.custom_colors
-    self.locked     = self.pin.locked
-    self.show_hud   = self.pin.hud
-    self.show_label = self.pin.show_label
-    self.tooltip    = self.pin.tooltip
-    self.pin_text   = self.pin.text or self.pin.name
-    self.init_time  = tostring(get_time_elapsed())
-    self.icon_tex   = texture_for_icon(self.pin.icon)
-    self.colors     = self.pin.colors
-    if not self.colors then
-        vl("no stored colors in pin %s, defaulting ARGB to 255",id)
-        self.colors = {
-            a       = 255,
-            r       = 255,
-            g       = 255,
-            b       = 255
-        }
-    end
-    for k,v in pairs(self.colors) do
-        self:SetARGBVal(k,v)
-    end
-    self:RefreshChecks()
-    if self.input then
-        self.input:SetText(self.pin_text)
-    end
+function UIPinSettingsWnd:PickIcon(spot)
+    self.icon_spot = spot
     self:RefreshIcon()
+    self.chooser:Show(false)
+    play_ui_sound(snd_cycle_blip)
 end
-
 
 function UIPinSettingsWnd:Update()
-    --printf("PAW: psw_sidebar_state: %s | widget_active: %s",psw_sidebar_state,widget_active)
-    local tonum = tonumber
-    if not self.init_done then return end
-    if not pins[self.pin_id] then
-        self:Close()
-        return
-    end
-    if time_global() < self.next_update then return end
-    self.next_update = time_global() + 10
-
     CUIScriptWnd.Update(self)
-    
-    self.hint       = nil
-    for ctrl,enable in pairs(self.control_hints) do
-        if enable and self[ctrl] and self[ctrl]:IsCursorOverWindow() then
-            local st_hint = hint_path..ctrl.."_desc"
-            local hint = ts(st_hint)
-            self.hint = hint
-            --vl("Showing hint for %s: %s\n\"%s\"",ctrl,st_hint,hint)
-        end
+    if not (self.is_new or pins[self.pin_id]) then
+        self:Close() -- the pin is gone (its owner died, or "wipe all")
     end
-    self:ShowHint(self.hint)
-
-    -- locking
-
-    self.cust_argb = self.check_argb:GetCheck()
-    self.argb_controls:Show(self.cust_argb)
-
-    self.last_lock  = self.locked
-    self.locked = self.check_lock:GetCheck()
-    if self.locked ~= self.last_lock then
-        self.last_lock = self.locked
-        self.btn_delete:Enable(not self.locked)
-        self.check_text:Enable(not self.locked)
-        self.check_argb:Enable(not self.locked)
-        --self.input_a:Enable(self.cust_argb and not self.locked)
-        --self.input_r:Enable(self.cust_argb and not self.locked)
-        --self.input_g:Enable(self.cust_argb and not self.locked)
-        --self.input_b:Enable(self.cust_argb and not self.locked)
-        self.input_a:Enable(not self.locked)
-        self.input_r:Enable(not self.locked)
-        self.input_g:Enable(not self.locked)
-        self.input_b:Enable(not self.locked)
-        self.input:Enable(not self.locked)
-        if GUI_PinInd then
-            GUI_PinInd.btn_apply:Enable(not self.locked)
-        end
-    end
-    local text = self.input:GetText()
-
-    local a,r,g,b = clamp(tonum(self.input_a:GetText()) or 255,0,255),
-                    clamp(tonum(self.input_r:GetText()) or 255,0,255),
-                    clamp(tonum(self.input_g:GetText()) or 255,0,255),
-                    clamp(tonum(self.input_b:GetText()) or 255,0,255)
-
-    if not self.colors then
-        self.colors = {}
-    end
-
-    for c,v in pairs({["a"]=a,["r"]=r,["g"]=g,["b"]=b}) do
-        if self.colors[c] ~= v then
-            self.cust_argb = true
-        end
-        self.colors[c] = v
-    end
-    --self.hint_wnd:Update()
-    self:RefreshIcon()
 end
-
 
 function UIPinSettingsWnd:OnAccept()
-    local tonum = tonumber
-    local id            = self.pin_id
-    dl("UIPinSettingsWnd:OnAccept - applying changes to Pin %s",id)
-    if not pins[id] then
-        self:Close()
-        return
-    end
-
-    --local old_tooltip   = get_tooltip_for_pin(id)
-    --pins[id].tooltip    = self["lst_tooltip"] and self["lst_tooltip"]:CurrentID() or pin_tooltip_mode
-    --printf("Tooltip mode: %s",pins[id].tooltip)
-    
-    local new_text      = self.input:GetText()
-    local old_text      = pins[id].text or pins[id].name
-    pins[id].text       = new_text
-
-    --local hint_is_new   = pins[id].tooltip ~= old_tooltip
-    local has_new_text  = old_text ~= new_text
-
-    if has_new_text then --or self.new_icon then --or hint_is_new then
-        --local old_icon      = pins[id].icon
-        --pins[id].icon       = self.new_icon or pins[id].icon
-        local mapspot_text  = get_tooltip_for_pin(id)
-        --dl("UIPinSettingsWnd:OnAccept: Pin %s has new icon or hint, calling change_mapspot\n* Icon: %s\n* Hint: %s",self.pin_id,pins[id].icon,mapspot_text)
-        --change_mapspot(mapspot_text,id,pins[id].icon,old_icon)
-        dl("UIPinSettingsWnd:OnAccept: Pin %s has new icon or hint, calling level.map_change_spot_hint",self.pin_id,pins[id].icon,mapspot_text)
-        level.map_change_spot_hint(id,pins[id].icon,mapspot_text)
-        if pins[id].backpack then
-            local decolored_hint = parse_colors(new_text, false)
-            set_stash_hint(id, decolored_hint)
+    local id    = self.pin_id
+    local name  = trim_text(self.input_name:GetText())
+    local desc  = trim_text(self.input_desc:GetText())
+    local icon  = self.icon_spot
+    dl("UIPinSettingsWnd:OnAccept - pin %s | new %s | name \"%s\" | icon %s",id,self.is_new,name,icon)
+    local pin   = pins[id]
+    if pin then
+        local old_icon = pin.icon
+        pin.name, pin.text, pin.icon = name, desc, icon
+        if old_icon ~= icon then
+            change_mapspot(desc,id,icon,old_icon)
+        else
+            level.map_change_spot_hint(id,icon,desc)
+            create_pin_label(id)
         end
+    elseif self.is_new then
+        init_new_pin(id,name,desc,icon)
+        if pins[id] then add_mapspot(desc,id,icon) end
     end
-
-    local had_colors = pins[id].custom_colors
-    pins[id].custom_colors = self.cust_argb
-    if had_colors and not self.cust_argb then
-        change_mapspot(get_tooltip_for_pin(id),id,pins[id].icon)
-    end
-    if self.cust_argb then
-        local a,r,g,b = clamp(tonum(self.input_a:GetText()) or 255,0,255),
-                        clamp(tonum(self.input_r:GetText()) or 255,0,255),
-                        clamp(tonum(self.input_g:GetText()) or 255,0,255),
-                        clamp(tonum(self.input_b:GetText()) or 255,0,255)
-
-        if not pins[id].colors then
-            pins[id].colors = {}
-        end
-        pins[id].colors.a = a
-        pins[id].colors.r = r
-        pins[id].colors.g = g
-        pins[id].colors.b = b
-        set_mapspot_colors(id,pins[id].icon,a,r,g,b)
-        vl("UIPinSettingsWnd:OnAccept: ARGB is %s|%s|%s|%s",a,r,g,b)
-    end
-
-    self.show_label = self.check_text:GetCheck()
-    if map_labels[id] and has_new_text then
-        show_pin_label(id,false,true)
-    end
-    show_pin_label(id,self.show_label)
-
-    vl("UIPinSettingsWnd:OnAccept: show_label is %s",self.show_label)
-
-    pins[id].locked = self.check_lock:GetCheck()
-    vl("UIPinSettingsWnd:OnAccept: locked is %s",pins[id].locked)
+    pawdata.last_icon = icon
     play_ui_sound(snd_place_pin)
     self:Close()
-end
-
-function UIPinSettingsWnd:ShowHint(hint)
-    if hint then
-        hint = parse_colors(hint)
-        --vl("* [%s] Showing hint_wnd text: %s",time_global(),hint)
-    end
-    self.hint_wnd:Update(hint)
 end
 
 function UIPinSettingsWnd:OnKeyboard(dik, keyboard_action)
     local res = CUIScriptWnd.OnKeyboard(self,dik,keyboard_action)
     if (res == false) then
-        local bind = dik_to_bind(dik)
         if keyboard_action == ui_events.WINDOW_KEY_PRESSED then
             if dik == DIK_keys.DIK_ESCAPE then
                 self:Close()
@@ -2407,7 +1382,6 @@ function UIPinSettingsWnd:OnKeyboard(dik, keyboard_action)
     end
     return res
 end
-
 
 function UIPinSettingsWnd:DeletePin()
     do_paw_action("pn_del",nil,nil,{syscall=true,id=self.pin_id})
@@ -2418,241 +1392,7 @@ function UIPinSettingsWnd:Close()
     self:HideDialog()
     self:Show(false)
     Unregister_UI("UIPinSettingsWnd")
-    reset_indicator()
     destroy_pin_window()
-end
-
--- ======================================================================
---[[    ICON AND SET HUD INDICATOR
-    See the hud_themes table and PAW's MCM menu for more info
--- ====================================================================]]
-
-
-GUI_PinInd = nil
-
-class "UIPAWIndicator" (CUIScriptWnd)
-
-function UIPAWIndicator:__init(anchor) super()
-    self.anchor = anchor
-    self.theme = hud_themes["pin_sidebar"]
-    self:InitControls()
-    self:DrawIndicator(self.theme)
-    self:InitCallBacks()
-    get_hud():AddDialogToRender(self)
-end
-
-
-function UIPAWIndicator:__finalize()
-end
-
-
-function UIPAWIndicator:InitControls()
-    self.icon_curr = get_active_icon()
-    self.set_curr = pawdata.curr_set_name
-   
-    vl("UIPAWIndicator:InitControls: active icon is %s",self.icon_curr)
-end
-
-
-function UIPAWIndicator:GetAnchorStatic()
-    if self.dialog then
-        dl("Passing widget handler back to calling func")
-        return self.dialog
-    else
-        dl("ERROR self.dialog was nil!")
-    end
-end
-
-function UIPAWIndicator:Destroy()
-    UnregisterScriptCallback("actor_on_net_destroy", self)
-    get_hud():RemoveDialogToRender(self)
-end
-
-
-function UIPAWIndicator:actor_on_net_destroy()
-    get_hud():RemoveDialogToRender(self)
-end
-
-
-function UIPAWIndicator:IconPrev()
-    --printf("UIPAWIndicator:IconPrev fired")
-    cycle_icons(-1)
-end
-
-function UIPAWIndicator:IconNext()
-    --printf("UIPAWIndicator:IconNext fired")
-    cycle_icons(1)
-end
-
-function UIPAWIndicator:SetPrev()
-    --printf("UIPAWIndicator:SetPrev fired")
-    cycle_sets(-1)
-end
-
-function UIPAWIndicator:SetNext()
-    --printf("UIPAWIndicator:SetNext fired")
-    cycle_sets(1)
-end
-
-
-function UIPAWIndicator:InitIcosetControls()
-    local xml       = CScriptXmlInit()
-    xml:ParseFile("paw_ui_elements.xml")
-    local icoset_c  = "icoset_controls"
-    local icoset    = icoset_c..":"
-    local btn_iprev = icoset.."btn_ico_prev"
-    local btn_inext = icoset.."btn_ico_next"
-    local btn_sprev = icoset.."btn_set_prev"
-    local btn_snext = icoset.."btn_set_next"
-    local btn_apply = icoset.."btn_apply"
-    
-    self.icoset_controls    = xml:InitStatic(icoset_c, self.dialog)
-    self.icon_controls      = xml:InitStatic(icoset_c, self.icoset_controls)
-    self.set_controls       = xml:InitStatic(icoset_c, self.icoset_controls)
-
-    --printf("icon name: %s | set name: %s",local_icon_name(),local_set_name())
-    function setup_icoset_ctrl(icoset_arg, pos_x, pos_y)
-        local btnx_         = "btn_"
-        local stub          = string.sub(icoset_arg,1,3)
-        local abbr          = string.sub(icoset_arg,1,1)
-        local button_prev   = btnx_..abbr.."prev"
-        local button_next   = btnx_..abbr.."next"
-        local node_prev     = icoset..btnx_..stub.."_prev"
-        local node_next     = icoset..btnx_..stub.."_next"
-        local icoset_ctrl   = icoset_arg.."_controls"
-        local logo          = "logo_"..icoset_arg
-        --local text_cap      = (abbr == "s") and
-        --                        local_set_name() or local_icon_name()
-
-        --printf("setup_icoset_ctrl(%s,%s,%s) for %s\nstub = %s\nabbr = %s\nbutton_prev = %s\nbutton_next = %s\nnode_prev = %s\nnode_next = %s\nicoset_ctrl = %s\n",icoset_arg, pos_x, pos_y,text_cap,stub,abbr,button_prev,button_next,node_prev,node_next,icoset_ctrl)
-
-        self[button_prev]       = xml:Init3tButton(node_prev, self[icoset_ctrl])
-        self:Register(self[button_prev],button_prev)
-
-        self[logo]         = xml:InitStatic(icoset..logo, self[icoset_ctrl])
-        unsquish_aspect(self[logo])
-
-        self[button_next]       = xml:Init3tButton(node_next, self[icoset_ctrl])
-        self:Register(self[button_next],button_next)
-
-        --self.cap[icoset_arg]    = xml:InitStatic(caption,self[button_prev])
-        --self.cap[icoset_arg]:TextControl():SetText(text_cap)
-        self[icoset_ctrl]:SetWndPos(vector2():set(pos_x,pos_y))
-    end
-
-    function setup_button(button,pos_x,pos_y,xmlnode)
-        local buttonx = "btn_"..button
-        vl("Initializing button %s (%s) at %s,%s",buttonx,button,pos_x,pos_y)
-        self[buttonx] = xml:Init3tButton(xmlnode, self.icoset_controls)
-        self:Register(self[buttonx],buttonx)
-        self[buttonx]:SetWndPos(vector2():set(pos_x,pos_y))
-    end
-
-    setup_icoset_ctrl(  "icon",         92,         34 )
-    setup_icoset_ctrl(  "set",          109.5,      118 )
-    setup_button(       "apply",        82.5,       64, btn_apply )
-end
-
-function UIPAWIndicator:ApplyIconToPin()
-    GUI_PinOpts:ApplyIconToPin()
-end
-
-function UIPAWIndicator:InitCallBacks()
-    vl("UIPAWIndicator registering callbacks")
-    RegisterScriptCallback("actor_on_net_destroy", self)
-    self:AddCallback("btn_apply", ui_events.BUTTON_CLICKED, self.ApplyIconToPin, self)
-    self:AddCallback("btn_iprev", ui_events.BUTTON_CLICKED, self.IconPrev, self)
-    self:AddCallback("btn_inext", ui_events.BUTTON_CLICKED, self.IconNext, self)
-    self:AddCallback("btn_sprev", ui_events.BUTTON_CLICKED, self.SetPrev, self)
-    self:AddCallback("btn_snext", ui_events.BUTTON_CLICKED, self.SetNext, self)
-end
-
-function UIPAWIndicator:DrawIndicator(theme)
-    vl("UIPAWIndicator:DrawIndicator called with theme %s | self %s",theme and theme.name,self.theme)
-    local pos = theme.pos
-    local xml = CScriptXmlInit()
-    xml:ParseFile(theme.file)
-
-    --self.dialog = xml:InitStatic(theme.node, self.anchor or self)
-    local anchor = self.anchor or self--GUI_PinOpts and GUI_PinOpts.dialog
-    self.dialog = xml:InitStatic(theme.node, anchor)
-    self.dialog:SetWndPos(vector2():set(pos.x,pos.y))
-    if theme.tex then
-        self.dialog:InitTexture(theme.tex)
-    end
-    self.box_curr = xml:InitStatic(theme.node..":curr", self.dialog)
-    self.box_curr:InitTexture(texture_for_icon(self.icon_curr))
-
-    if theme.style ~= "compact" then
-        self.box_prev = xml:InitStatic(theme.node..":prev", self.dialog)
-        self.box_prev:InitTexture(texture_for_icon(get_prev_icon()))
-
-        self.box_next = xml:InitStatic(theme.node..":next", self.dialog)
-        self.box_next:InitTexture(texture_for_icon(get_next_icon()))
-
-        self.box_head = xml:InitStatic(theme.node..":head",self.dialog)
-        self.box_text = xml:InitTextWnd(theme.node..":head",self.box_head)
-        self.box_prev:SetTextureColor(state_colors.dimmed)
-        self.box_next:SetTextureColor(state_colors.dimmed)
-    end
-    if theme.style == "full" then
-        self.box_text:SetText(ts("ui_mcm_lst_pawsys_pg_"..self.set_curr))
-        self.box_head2 = xml:InitStatic(theme.node..":head2",self.dialog)
-        self.box_text2 = xml:InitTextWnd(theme.node..":head2",self.box_head2)
-        self.box_text2:SetText(ts("ui_mcm_lst_"..self.icon_curr))
-        self.box_text:SetWndPos(vector2():set(0,0))
-        self.box_text:SetTextAlignment(1)
-        self.box_text2:SetWndPos(vector2():set(0,0))
-        self.box_text2:SetTextAlignment(1)
-        self:InitIcosetControls()
-
-    elseif theme.style == "minimal" then
-        self.box_text:SetText(ts("ui_mcm_lst_"..self.icon_curr))
-    end
-
-    vl("UIPAWIndicator:DrawIndicator completed")
-end
-
-
-function UIPAWIndicator:Update()
-    CUIScriptWnd.Update(self)
-
-    widget_active = psw_sidebar_state and pin_window_is_open() and true or false
-    self.dialog:Show(widget_active)
-    if not widget_active then return end
-
-    local acticon = pawdata.curr_ico_name
-    if (self.icon_curr ~= acticon) or (self.set_curr ~= pawdata.curr_set_name) then
-        self.set_curr = pawdata.curr_set_name
-        self.icon_curr = acticon
-        self.box_curr:InitTexture(texture_for_icon(self.icon_curr))
-        self.box_prev:InitTexture(texture_for_icon(get_prev_icon()))
-        self.box_next:InitTexture(texture_for_icon(get_next_icon()))
-        self.box_text:SetText(ts("ui_mcm_lst_pawsys_pg_"..self.set_curr))
-        self.box_text2:SetText(ts("ui_mcm_lst_"..self.icon_curr))
-    end
-end
-
-
-function reset_indicator(anchor)
-    if GUI_PinInd then
-        GUI_PinInd:Destroy()
-        GUI_PinInd = nil
-    end
-    if anchor then
-        GUI_PinInd = UIPAWIndicator(anchor)
-    end
-end
-
-
--- ======================================================================
---[[    HELPERS
--- ====================================================================]]
-function unsquish_aspect(element)
-    if not element then return end
-    local w = element:GetWidth()
-    local h = element:GetHeight()
-    element:SetWndSize(vector2():set(w * unsquish_ratio, h))
 end
 
 -- ======================================================================
@@ -2742,110 +1482,6 @@ function load_file_data()
     local pairs_ = pairs
     local tonum = tonumber
     dl("[PAW] Loading file data and populating tables")
-    local attr_tex  = "texture"
-    local minimap   = "mini_map"
-    local levelmap  = "level_map"
-    local ind       = 0
-    xml             = CScriptXmlInit()
-    xml:ParseFile("map_spots.xml")
-    for k,v in pairs_(icons) do
-        local tex,th,tw
-        local spot  = v
-        xml:NavigateToRoot()
-        th    = xml:ReadAttribute(spot,0,"height")
-        tw    = xml:ReadAttribute(spot,0,"width")
-        xml:NavigateToNode(spot,0)
-        vl("trying to find texture data for %s | %s",k,v)
-        if xml:NodeExist(attr_tex,0) then
-            tex   = xml:ReadValue(attr_tex,0)
-            vl("texture node found with value %s",tex)
-        else
-            local spotnode = ""
-            local typ = ""
-            if xml:NodeExist(minimap) then
-                spotnode = xml:ReadAttribute(minimap,0,"spot")
-                typ = minimap
-            end
-            if xml:NodeExist(levelmap) then
-                spotnode = xml:ReadAttribute(levelmap,0,"spot")
-                typ = levelmap
-            end
-            if spotnode ~= "" then
-                xml:NavigateToRoot()
-                th    = xml:ReadAttribute(spotnode,0,"height")
-                tw    = xml:ReadAttribute(spotnode,0,"width")
-                vl("ReadAttribute for %s: h %s w %s",v,th,tw)
-                xml:NavigateToNode(spotnode,0)
-                tex   = xml:ReadValue(attr_tex,0)
-                vl("%s node found: %s",typ,spotnode)
-            end
-        end
-
-        if spot == "paw_pin_redpush32" then
-            if not tex then return false end
-        end
-
-        texture_data[spot] = {
-            id      = k,
-            t       = tex,
-            h       = th,
-            w       = tw,
-        }
-        ind = ind + 1
-        icon_index[ind] = {
-            id      = k,
-            icon    = spot,
-            data    = texture_data[spot],
-        }
-        vl("Texture for %s: %s (%sx%s)",spot,tex,tw,th)
-    end
-    for k,v in pairs_(texture_data) do
-        dl("texture_data(%s): tex %s | id %s | %sx%s",k,v.t,v.id,v.w,v.h)
-    end
-
-    ind = 0
-    for w, _ in pairs_(iconset_ltx) do
-        local iconset_ltx_prefix = "iconset_"
-        local icons_pos = string.find(w,iconset_ltx_prefix)
-        if icons_pos == 1 then
-            local group = string.sub(w,icons_pos+#iconset_ltx_prefix)
-            local set_cfg = icon_sets_ini:collect_section(w)
-            local name = set_cfg.name
-            local def = set_cfg.default
-            local sec_list = group.."_icons"
-            ind = ind + 1
-            icon_sets[group] = {
-                name        = name,
-                group       = group,
-                default     = def,
-                active_icon = icons[def],
-                i           = ind,
-            }
-            local setdata = icon_sets[group]
-            set_index[ind] = {
-                id = group,
-                data = setdata,
-            }
-            dl("Found icon set %s with group %s, section %s",setdata.name,group,sec_list)
-            set_index[ind].ii   = {}
-            setdata.ii = {}
-            setdata.ri = {}
-            local iconlist      = {}
-            local il            = icon_sets_ini:collect_section(sec_list)
-            local i             = 0
-            for k,_ in pairs_(il) do
-                i = i + 1
-                local spot = icons[k]
-                vl("set %s iconlist: icons[%s] = %s",group,k,spot)
-                iconlist[spot] = texture_data[spot].t
-                set_index[ind].ii[i] = spot
-                setdata.ii[i] = spot
-                setdata.ri[spot] = i
-            end
-            setdata.inum = i
-            setdata.icons = iconlist
-        end
-    end
     dl("Loading menu actions from actions_ini")
     for w, _ in pairs_(actions_ltx) do
         action_codes[w] = actions_ini:collect_section(w)
@@ -2878,11 +1514,8 @@ function load_file_data()
             end
         end
     end
-    table.sort(icons)
-    table.sort(icon_sets)
     table.sort(action_codes)
     dl(logprefix.."All file data loaded")
-    --utils_data.print_table(icon_sets)
     started = true
     printf(logprefix.."Personal Adjustable Waypoint %s (rel %s) started at %s", script_version, release_date, time_global())
     return true
@@ -2905,20 +1538,12 @@ function load_state(data)
     if pd and pd.valid then
         pawdata = pd
         pins = pawdata.pins or pins
-        pawdata.pins = pins
-    else
-        dl("load_state: pawdata not found, initializing")
-        local setdata = icon_sets["pins"]
-        pawdata.curr_set_name = "pins"
-        pawdata.curr_set_data = setdata
-        pawdata.curr_set_ind = setdata.i
-        pawdata.curr_ico_name = setdata.active_icon
-        pawdata.curr_ico_ind = setdata.ri[root_patch_name(setdata.active_icon)]
-        pawdata.pins = pins -- a save with pins but no pawdata would otherwise lose them on the next save
     end
-    for k,v in pairs(pins) do
-        v.label = nil
-    end
+    pawdata.pins = pins -- a save with pins but no pawdata would otherwise lose them on the next save
+    -- saves of 2.6.x and older: the last icon picked was curr_ico_name; the icon sets and the rest are gone
+    pawdata.last_icon = valid_pin_icon(pawdata.last_icon) or valid_pin_icon(pawdata.curr_ico_name) or default_mapspot
+    pawdata.curr_set_ind, pawdata.curr_ico_ind, pawdata.curr_set_name = nil, nil, nil
+    pawdata.curr_ico_name, pawdata.curr_set_data = nil, nil
 end
 
 
@@ -2972,7 +1597,7 @@ function actor_on_first_update()
     end
     restore_script_zones()
     temp_pin_cleanup()
-    restore_active_set()
+    fix_saved_pins()
     show_all_pins(true)
 end
 
@@ -2989,13 +1614,8 @@ end
 
 function actor_on_net_destroy()
     script_zone_cleanup(true)
-    reset_indicator()
 end
 
-
-function on_localization_change()
-    default_pin_name    = ts("st_paw_pin_default_name")
-end
 
 function unregister_all_callbacks()
     UnregisterScriptCallback("actor_on_update",actor_on_update)
@@ -3028,7 +1648,6 @@ end
 function on_game_start()
     if load_failed then return end
     RegisterScriptCallback("on_option_change", on_option_change)
-    RegisterScriptCallback("on_localization_change", on_localization_change)
     register_all_callbacks()
     on_option_change()
 end

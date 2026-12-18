@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.7.0
+
+Not tested in game.
+
+- Waypoint and Map Pins reworked: a pin has an optional name (shown above the pin on the map), an optional description (shown as the hover hint only when you wrote one) and one of ten icons. Setting, moving and cancelling the waypoint work as before. The coloured pin sets, locks, body marks, NPC and patch icons, sidebar and stash conversion are gone, so three large textures (`paw_hud_assets.dds`, `ui_icons_paw_body_marks.dds`, `mcm_screenpos_preview.dds`) are no longer shipped.
+- Waypoint and Map Pins, MCM: every icon has its own on/off switch. The icon used last is the default of the next pin. Old pins whose icon is gone show the red pin.
+- PDA Notes: the text of a note is shown as wrapped text; the "Edit text" button switches to the edit box, "Read view" switches back. An empty note opens in the edit box.
+- Installer: the pictures of the options are real game screenshots (several per option where useful).
+
 ## 2.6.3
 
 Not tested in game.

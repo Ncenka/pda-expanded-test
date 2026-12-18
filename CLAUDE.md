@@ -56,7 +56,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `mod_game_pdax_map_zoom.ltx`; no runtime change of engine configs.
 - 35: replaces `ui_pda_relations_tab.get_ui`, so `pdax_pda`'s caption removal
   only matters without it. Layout and colours **fixed**; no MCM. Marks: `tools/make_relations_marks.py`.
-- 65: **MCM** `pawsys/pawgen/`, Catspaw's names; details: `docs/notes.md`, "Waypoint and Map Pins".
+- 65: **MCM** `pawsys/pawgen/` (Catspaw's names; one `icon_<key>` switch per pin icon); pin = optional name + description + one of ten icons; details: `docs/notes.md`, "Waypoint and Map Pins".
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
 - Lower key (`pdax_pda.script`): presses the bound reload action; keys other mods send meanwhile are dropped with
@@ -123,7 +123,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 - Merged mods' folders archived in `D:\Claude Mods\_retired-mods`. Their MO2 live mods `PDA Notification Sounds` and
   `SoC style PDA statistic window (Claude live)` point at nothing: Expand removes them. GitHub repos unchanged.
 - GitHub: `expand0501/pda-expanded`, public (Expand, 2026-12-16); 2.1.6 is a prerelease.
-- The installer pictures are drawn, except statistics and task cards (game screenshots).
+- Installer pictures: game screenshots (`src/fomod/images/shot_*.jpg`, 1280x700, shared by EN and RU; extra pictures of an option are preview-only plugins, see `tools/installer/make_fomod.py`) for tasklist, contacts, statistic, relations, notes, zoom, Living Devices and the far-away portraits; the rest are drawn by `tools/installer/pictures.py`. Missing real shots: `docs/installer-screenshots.md`.
 
 ## More detail
 

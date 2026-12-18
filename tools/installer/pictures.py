@@ -73,10 +73,6 @@ def face(i):
     return shot.crop((126, ROWS[i] + 5, 310, ROWS[i] + 136))
 
 
-def task(i):
-    return shot.crop((408, ROWS[i] + 5, 670, ROWS[i] + 136))
-
-
 def language():
     for code, word, sub in (('en', 'English', 'The installer continues in English'),
                             ('ru', 'Русский', 'Дальше установщик будет на русском')):
@@ -86,111 +82,6 @@ def language():
         d.text((W / 2, 330), word, TEXT, font(64, True), anchor='mm')
         d.text((W / 2, 450), sub, DIM, font(26), anchor='mm')
         save(im, 'lang_' + code)
-
-
-def tasklist(l, r):
-    im, d = canvas('Better Tasklist')
-    panel(d, (30, 76, 260, 570))
-    d.text((44, 84), r('Group by:', 'Группировка:'), DIM, font(18))
-    modes = r(['Type', 'Level', 'Giver faction', 'Ready to turn in'], ['Тип', 'Локация', 'Группировка', 'Готовы к сдаче'])
-    for i, t in enumerate(modes):
-        button(d, (44, 114 + i * 42, 246, 148 + i * 42), t, i == 3)
-    d.text((44, 300), r('Filter:', 'Фильтр:'), DIM, font(18))
-    button(d, (44, 328, 246, 362), r('All tasks: 2', 'Все задания: 2'), True)
-    titles = r(['Clear the Meadow', 'Terror on the road'], ['Очистить Поляну', 'Террор на дороге'])
-    names = r(['Fanat\nLoners', 'Samurai\nLoners'], ['Фанат\nОдиночки', 'Самурай\nОдиночки'])
-    metas = r(['Meadow, 340 m away\nTaken 3h 20m ago', 'Truck Cemetery\nTaken 1d 2h ago'],
-              ['Поляна, 340 м\nВзято 3 ч 20 м назад', 'Кладбище техники\nВзято 1 д 2 ч назад'])
-    buttons = r(['Set active', 'Turn in', 'Show on map'], ['Сделать активным', 'Сдать', 'Показать на карте'])
-    for i, pic in enumerate((0, 2)):
-        y = 76 + i * 180
-        panel(d, (275, y, 970, y + 168))
-        d.text((290, y + 8), titles[i], TEXT, font(22, True))
-        im.paste(fit(face(pic), 100, 72), (290, y + 44))
-        d.text((290, y + 118), names[i], DIM, font(15))
-        im.paste(fit(task(pic), 140, 80), (410, y + 44))
-        d.text((565, y + 44), metas[i], DIM, font(17))
-        for j, t in enumerate(buttons):
-            button(d, (780, y + 40 + j * 40, 956, y + 74 + j * 40), t, j == 1, 16)
-    panel(d, (275, 440, 970, 570), (30, 42, 34), GREEN)
-    d.text((290, 450), r('One message for the whole reward, rounded up to 50',
-                         'Одно сообщение о всей награде, с округлением до 50'), GREEN, font(21, True))
-    d.text((290, 486), r('Money 1230 + items 415', 'Деньги 1230 + предметы 415'), DIM, font(22))
-    d.text((290, 520), r('Money received: 1650', 'Получены деньги: 1650'), TEXT, font(27, True))
-    save(im, 'tasklist_' + l)
-
-
-def contacts(l, r):
-    im, d = canvas('Better Contacts')
-    filters = r(['All', 'With tasks 3', 'Traders and services', 'Nearby'], ['Все', 'С заданиями 3', 'Торговцы и услуги', 'Рядом'])
-    x = 30
-    for i, t in enumerate(filters):
-        w = d.textlength(t, font(17)) + 34
-        button(d, (x, 72, x + w, 104), t, i == 0, 17)
-        x += w + 8
-    panel(d, (30, 116, 330, 576))
-    people = r([('Fanat', 'Loners, Cordon', 'ready: 1'), ('Samurai', 'Loners, Truck Cemetery', 'tasks: 1'),
-                ('Barman', 'Barman, Rostok', 'tasks: 2'), ('Sgt. Pashkov', 'Duty, Rostok', '')],
-               [('Фанат', 'Одиночки, Кордон', 'готово: 1'), ('Самурай', 'Одиночки, Свалка', 'заданий: 1'),
-                ('Бармен', 'Бармен, Бар', 'заданий: 2'), ('Сержант Пашков', 'Долг, Бар', '')])
-    for i, (name, sub, mark) in enumerate(people):
-        y = 124 + i * 86
-        if i == 0:
-            d.rectangle((34, y - 4, 326, y + 78), (52, 60, 56))
-        im.paste(fit(face(i), 56, 72), (42, y))
-        d.text((110, y + 6), name, TEXT, font(19, True))
-        d.text((110, y + 38), sub, DIM, font(15))
-        d.text((318, y + 8), mark, GREEN if i == 0 else AMBER, font(15), anchor='ra')
-    panel(d, (345, 116, 970, 576))
-    im.paste(fit(face(0), 96, 124), (360, 128))
-    d.text((472, 132), people[0][0], TEXT, font(24, True))
-    d.text((472, 168), r('Loners   Rank: Experienced   Reputation: Good', 'Одиночки   Ранг: Опытный   Репутация: Хорошая'), DIM, font(16))
-    for j, t in enumerate(r(['Show on map', 'Pin'], ['Показать на карте', 'Закрепить'])):
-        button(d, (472 + j * 190, 206, 652 + j * 190, 240), t, False, 16)
-    d.line((345, 266, 970, 266), LINE, 2)
-    d.text((360, 280), r('Clear the Meadow', 'Очистить Поляну'), TEXT, font(20, True))
-    d.text((955, 282), r('Ready to turn in', 'Готово к сдаче'), GREEN, font(16), anchor='ra')
-    lines = r([('Fanat', 'So, is it done?'), ('You', 'Done. The Meadow is clear.'), ('Fanat', 'Good work. Here is your pay.')],
-              [('Фанат', 'Ну что, сделал?'), ('Вы', 'Сделал. Поляна чиста.'), ('Фанат', 'Молодец. Вот твоя награда.')])
-    for k, (who, t) in enumerate(lines):
-        y = 324 + k * 44
-        d.text((360, y), who + ':', AMBER if k != 1 else GREEN, font(18, True))
-        d.text((470, y), t, TEXT, font(18))
-    d.line((345, 470, 970, 470), LINE, 2)
-    for k, t in enumerate(r(['1.  Thanks. Bye.', '2.  Where are you now?'], ['1.  Спасибо. Бывай.', '2.  Где ты сейчас?'])):
-        panel(d, (360, 484 + k * 42, 955, 518 + k * 42), (58, 74, 66) if k == 0 else (44, 49, 51))
-        d.text((374, 501 + k * 42), t, TEXT, font(17), anchor='lm')
-    save(im, 'contacts_' + l)
-
-
-def statistic(l, r):
-    im, d = canvas('Expanded PDA Statistic', 720)
-    im.paste(fit(stat.crop((0, 45, stat.width, stat.height)), 940, 620), (30, 76))
-    save(im, 'statistic')
-
-
-def notes(l, r):
-    im, d = canvas(r('PDA Notes', 'Заметки КПК'))
-    panel(d, (30, 76, 970, 570), (62, 66, 64), (138, 146, 141))
-    panel(d, (46, 92, 330, 510), (14, 17, 18))
-    rows = r([(0, 'Shopping list'), (0, '- Stashes'), (1, 'Garbage, north pipe'), (1, 'Yantar, bus'), (0, '- People'), (1, 'Who owes me')],
-             [(0, 'Список покупок'), (0, '- Тайники'), (1, 'Свалка, труба'), (1, 'Янтарь, автобус'), (0, '- Люди'), (1, 'Кто мне должен')])
-    d.rectangle((50, 172, 326, 204), (48, 70, 72))
-    for i, (level, t) in enumerate(rows):
-        d.text((60 + level * 26, 100 + i * 37), t, TEXT, font(21))
-    button(d, (46, 520, 182, 556), r('New note', 'Заметка'), size=17)
-    button(d, (194, 520, 330, 556), r('New section', 'Раздел'), size=17)
-    d.text((350, 92), r('Name', 'Название'), DIM, font(18))
-    panel(d, (350, 118, 954, 156), (14, 17, 18))
-    d.text((362, 124), rows[2][1], TEXT, font(20))
-    d.text((350, 164), r('Text', 'Текст'), DIM, font(18))
-    panel(d, (350, 192, 954, 556), (14, 17, 18))
-    d.text((362, 204), r('Behind the second pipe, under the slabs.\nTwo medkits left there.\n\nBring a detector: anomaly near the entrance.',
-                         'За второй трубой, под плитами.\nТам остались две аптечки.\n\nВзять детектор: у входа аномалия.'), TEXT, font(21), spacing=10)
-    icon = dds(SRC + '/40 PDA Notes/gamedata/textures/ui/ui_expand_pda_notes.dds').crop((0, 0, 256, 256))
-    icon = icon.resize((110, 110), Image.LANCZOS)
-    im.paste(icon, (826, 430), icon)
-    save(im, 'notes_' + l)
 
 
 def sounds(l, r):
@@ -217,44 +108,6 @@ def sounds(l, r):
 
 
 MAPS = SRC + '/71 HD Map Sharp/gamedata/textures/map/'
-
-
-def zoom(l, r):
-    m = Image.new('RGBA', (2048, 4096), (0, 0, 0, 255))
-    m.alpha_composite(dds(MAPS + 'map_l05_bar.dds'))
-    cx, cy = m.width // 2, m.height // 2
-    big = m.width // 3
-    small = big * 6 // 27
-
-    def cut(s):
-        return m.crop((cx - s, cy - s, cx + s, cy + s))
-    pair(r('Map Zoom: how close the PDA map can get', 'Map Zoom: предел приближения карты КПК'), cut(big), cut(small),
-         r('Limit 6 (unmodded game)', 'Предел 6 (обычная игра)'), r('Limit 27 (default here)', 'Предел 27 (по умолчанию)'), 'zoom_' + l)
-
-
-OLD = GAMMA + '/358- Global Map Rework - DeadEnvoy/gamedata/textures/'
-
-
-def relations(l, r):
-    im, d = canvas(r('PDA Relations Redesign', 'Отношения в КПК'))
-    marks = dds(SRC + '/35 PDA Relations Redesign/gamedata/textures/ui/xpr_relations/marks.dds')
-    mark = [marks.crop((i * 32, 0, i * 32 + 32, 32)).getchannel('A') for i in range(3)]
-    colors = (RED, DIM, GREEN)
-    names = r(['Loners', 'Duty', 'Freedom', 'Bandits', 'Military'], ['Одиночки', 'Долг', 'Свобода', 'Бандиты', 'Военные'])
-    rows = ((2, 2, 1, 0, 1), (2, 2, 0, 0, 1), (1, 0, 2, 1, 0), (0, 0, 1, 2, 0), (1, 1, 0, 0, 2))
-    panel(d, (30, 76, 970, 500))
-    for i, n in enumerate(names):
-        d.text((300 + i * 140, 120), n, TEXT, font(21, True), anchor='mm')
-        d.text((60, 190 + i * 62), n, TEXT, font(21, True), anchor='lm')
-        d.line((44, 158 + i * 62, 956, 158 + i * 62), LINE)
-    for y, row in enumerate(rows):
-        for x, state in enumerate(row):
-            im.paste(colors[state], (284 + x * 140, 174 + y * 62), mark[state])
-    button(d, (30, 516, 300, 566), r('View: symbols', 'Вид: значки'), True)
-    for i, t in enumerate(r(['Enemy', 'Neutral', 'Friend'], ['Враг', 'Нейтрал', 'Друг'])):
-        im.paste(colors[i], (430 + i * 180, 526), mark[i])
-        d.text((470 + i * 180, 541), t, colors[i], font(22), anchor='lm')
-    save(im, 'relations_' + l)
 
 
 def pins(l, r):
@@ -313,11 +166,6 @@ def clouds(l, r):
     box = tuple(v * a.width // 256 for v in (x, y, x + w, y + h))
     pair(r('Clouds on the maps', 'Облака на картах'), a.crop(box), b.crop(box),
          r('With clouds', 'С облаками'), r('Without clouds', 'Без облаков'), 'clouds_' + l)
-
-
-def offline(l, r):
-    noise = Image.effect_noise((115, 112), 70).resize((460, 448), Image.NEAREST)
-    pair(r('Quest givers who are far away', 'Далёкие заказчики'), noise, face(2), r('Before', 'Было'), r('After', 'Стало'), 'offline_' + l)
 
 
 def npcfix(l, r):
@@ -389,30 +237,11 @@ def resolution(l, r):
         save(im, 'icons_%s_%s' % (key, l))
 
 
-def living(l, r):
-    def scene(glow):
-        s = Image.new('RGB', (460, 450), (30, 27, 24))
-        d = ImageDraw.Draw(s)
-        for y in range(0, 450, 50):
-            d.line((0, y, 460, y), (46, 41, 36), 3)
-        if glow:
-            mask = Image.new('L', s.size)
-            ImageDraw.Draw(mask).ellipse((30, 30, 430, 410), 190)
-            s.paste((120, 170, 190), mask=mask.filter(ImageFilter.GaussianBlur(55)))
-            d = ImageDraw.Draw(s)
-        d.rounded_rectangle((120, 120, 340, 380), 18, (38, 40, 40), (96, 100, 100), 4)
-        d.rectangle((142, 146, 318, 326), (112, 160, 176))
-        return s
-    pair('Living Devices', scene(True), scene(False), r('Before: lights the wall behind', 'Было: освещает стену за КПК'),
-         r('After: only the screen glows', 'Стало: светится только экран'), 'living_' + l)
-
-
 if __name__ == '__main__':
     if len(sys.argv) < 2:
         language()
     for lang in ('en', 'ru'):
         tr = (lambda en, ru: ru) if lang == 'ru' else (lambda en, ru: en)
-        for draw in (tasklist, contacts, statistic, relations, notes, sounds, pins, zoom, map_none, map_res, meadow, clouds, offline, npcfix, portraits, choice, milspec, tiers, resolution,
-                     living):
+        for draw in (sounds, pins, map_none, map_res, meadow, clouds, npcfix, portraits, choice, milspec, tiers, resolution):
             if len(sys.argv) < 2 or draw.__name__ in sys.argv[1:]:   # names of pictures to draw, all by default
                 draw(lang, tr)

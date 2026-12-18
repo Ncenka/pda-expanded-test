@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.6.3 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.7.0 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
@@ -38,15 +38,34 @@
         <group name="Tasks in the PDA" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Tasklist">
             <description>Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. With Better Contacts the Turn in and Cancel buttons open the conversation with the giver there; without it they act at once. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.</description>
-            <image path="fomod\images\tasklist_en.jpg" />
+            <image path="fomod\images\shot_tasklist_a.jpg" />
             <conditionFlags><flag name="en_tasklist">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="Better Contacts">
             <description>A new Contacts tab: the people who gave you tasks, people you talked to and people nearby, with role, place, reputation and restock time, "Show on map" and pins. Tasks are turned in and cancelled there in a conversation with the NPC, with the lines of the talk in person; storyline tasks ask you to come in person. A task turned in from the PDA pays money in place of reward items, as in Better Tasklist. Works with or without Better Tasklist.</description>
-            <image path="fomod\images\contacts_en.jpg" />
+            <image path="fomod\images\shot_contacts_list.jpg" />
             <conditionFlags><flag name="en_contacts">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Better Tasklist: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Tasklist: task list">
+            <description>Preview only: ticking this changes nothing. The list scrolled down: portrait of the giver, task picture, place, time and buttons.</description>
+            <image path="fomod\images\shot_tasklist_b.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Better Contacts: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Contacts: turning in a task">
+            <description>Preview only: ticking this changes nothing. A task turned in from the PDA in a conversation: the giver thanks you and pays the reward.</description>
+            <image path="fomod\images\shot_contacts_reward.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Better Contacts: conversation">
+            <description>Preview only: ticking this changes nothing. Cancelling a task: the giver answers and you choose what to say.</description>
+            <image path="fomod\images\shot_contacts_talk.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -69,13 +88,13 @@
         <group name="Task cards" type="SelectAny"><plugins order="Explicit">
           <plugin name="Portraits of far away quest givers">
             <description>Task cards show the portrait of a quest giver who is far away instead of grey noise, and taken assassination tasks show the target.</description>
-            <image path="fomod\images\offline_en.jpg" />
+            <image path="fomod\images\shot_tasklist_b.jpg" />
             <conditionFlags><flag name="en_offline">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="Icon frames">
             <description>A thin frame with a cut corner around portraits and pictures on task cards, PDA notifications, the Contacts tab and the Encyclopedia.</description>
-            <image path="fomod\images\frames.jpg" />
+            <image path="fomod\images\shot_contacts_list.jpg" />
             <conditionFlags><flag name="en_frames">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -84,6 +103,18 @@
             <image path="fomod\images\crosshair.jpg" />
             <conditionFlags><flag name="en_crosshair">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Icon frames: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Icon frames: task cards">
+            <description>Preview only: ticking this changes nothing. Frames around the portraits and pictures on task cards.</description>
+            <image path="fomod\images\shot_tasklist_b.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Icon frames: notifications">
+            <description>Preview only: ticking this changes nothing. Frames around the pictures of PDA notifications on the HUD.</description>
+            <image path="fomod\images\shot_hud_messages.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -98,9 +129,26 @@
         <group name="Expanded PDA Statistic" type="SelectAny"><plugins order="Explicit">
           <plugin name="Expanded PDA Statistic">
             <description>A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Replaces SoC style PDA statistic window; its saved data is kept.</description>
-            <image path="fomod\images\statistic.jpg" />
+            <image path="fomod\images\shot_stat_main.jpg" />
             <conditionFlags><flag name="en_statistic">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Expanded PDA Statistic: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Expanded PDA Statistic: money">
+            <description>Preview only: ticking this changes nothing. Details of a counter: money earned, spent and found.</description>
+            <image path="fomod\images\shot_stat_money.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Expanded PDA Statistic: killed people">
+            <description>Preview only: ticking this changes nothing. Details of a counter: kills by faction and by weapon.</description>
+            <image path="fomod\images\shot_stat_kills.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Expanded PDA Statistic: time in the Zone">
+            <description>Preview only: ticking this changes nothing. Details of a counter: time spent on each location.</description>
+            <image path="fomod\images\shot_stat_time.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -115,9 +163,16 @@
         <group name="PDA Relations Redesign" type="SelectAny"><plugins order="Explicit">
           <plugin name="PDA Relations Redesign">
             <description>A clearer Relations tab: your row with the attitude of the factions to you, faction patches, symbols or numbers, details on hover and your companions.</description>
-            <image path="fomod\images\relations_en.jpg" />
+            <image path="fomod\images\shot_relations_a.jpg" />
             <conditionFlags><flag name="en_relations">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="PDA Relations Redesign: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Relations Redesign: table">
+            <description>Preview only: ticking this changes nothing. The same tab: the attitude of every faction to every other, and your reputation.</description>
+            <image path="fomod\images\shot_relations_b.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -132,9 +187,16 @@
         <group name="PDA Notes" type="SelectAny"><plugins order="Explicit">
           <plugin name="PDA Notes">
             <description>Write your own notes in sections. The window opens with the Home key (change it in MCM); the notes can also be read in the PDA Encyclopedia. Notes are stored in the save game.</description>
-            <image path="fomod\images\notes_en.jpg" />
+            <image path="fomod\images\shot_notes_window.jpg" />
             <conditionFlags><flag name="en_notes">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="PDA Notes: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Notes: launcher">
+            <description>Preview only: ticking this changes nothing. The Notes icon in the PDA launcher.</description>
+            <image path="fomod\images\shot_notes_launcher.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -165,7 +227,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
           <plugin name="Waypoint and Map Pins">
-            <description>Right-click the PDA map to set a waypoint or a pin with a name, icon and colour, and to edit, lock or remove them. A cut-down Personal Adjustable Waypoint by Catspaw: HUD markers, hotkeys, cartography mode, map ping and the autotag reticle are removed, and Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".</description>
+            <description>Right-click the PDA map to set a waypoint, or a pin with an optional name (shown above it), an optional description (shown when the mouse is over it) and one of ten icons, and to edit or remove them. A cut-down Personal Adjustable Waypoint by Catspaw: HUD markers, hotkeys, cartography mode, map ping, the autotag reticle, pin colours, locks and the big icon sets are removed, and Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".</description>
             <image path="fomod\images\pins_en.jpg" />
             <conditionFlags><flag name="en_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -183,9 +245,16 @@
         <group name="Map Zoom" type="SelectAny"><plugins order="Explicit">
           <plugin name="Map Zoom">
             <description>Lets you zoom the PDA map in much closer. The limit is set in MCM, page PDA Expanded, from 6 (unmodded) to 30; 27 by default. A change works after a game restart. Replaces Advanced map scale in the PDA.</description>
-            <image path="fomod\images\zoom_en.jpg" />
+            <image path="fomod\images\shot_zoom_out.jpg" />
             <conditionFlags><flag name="en_zoom">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Map Zoom: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Map Zoom: zoomed in">
+            <description>Preview only: ticking this changes nothing. The same place zoomed in close. The first picture shows it zoomed out.</description>
+            <image path="fomod\images\shot_zoom_in.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -269,7 +338,7 @@
           </plugin>
           <plugin name="Larger message portraits">
             <description>The NPC portrait in PDA messages on the HUD is twice as big. The size is set in MCM.</description>
-            <image path="fomod\images\portraits_en.jpg" />
+            <image path="fomod\images\shot_hud_messages.jpg" />
             <conditionFlags><flag name="en_portraits">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -432,8 +501,15 @@
         <group name="Patch for Living Devices v1.6 by Erandis" type="SelectAny"><plugins order="Explicit">
           <plugin name="Living Devices patch">
             <description>Requires the mod Living Devices v1.6 by Erandis. The patch only corrects the glow of that mod: the PDA screen no longer lights what is behind it, and broken or switched-off devices do not glow. Without Living Devices it does nothing useful. Keep PDA Expanded below Living Devices in MO2.</description>
-            <image path="fomod\images\living_en.jpg" />
+            <image path="fomod\images\shot_living_before.jpg" />
             <conditionFlags><flag name="en_living">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Living Devices patch: more pictures" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Living Devices patch: after">
+            <description>Preview only: ticking this changes nothing. With the patch only the screen glows. The first picture shows the PDA lighting the wall behind it.</description>
+            <image path="fomod\images\shot_living_after.jpg" />
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
@@ -449,15 +525,34 @@
         <group name="Задания в КПК" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Tasklist (список заданий)">
             <description>Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. С Better Contacts кнопки «Сдать» и «Отменить» открывают там разговор с заказчиком, без него срабатывают сразу. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.</description>
-            <image path="fomod\images\tasklist_ru.jpg" />
+            <image path="fomod\images\shot_tasklist_a.jpg" />
             <conditionFlags><flag name="ru_tasklist">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="Better Contacts (контакты)">
             <description>Новая вкладка «Контакты»: те, кто дал вам задания, с кем вы говорили и кто рядом, с ролью, местом, репутацией и временем обновления товара, кнопкой «Показать на карте» и закреплением. Задания сдаются и отменяются там в разговоре с персонажем, его словами, как при личной встрече; по сюжетным заданиям вас просят прийти лично. При сдаче из КПК вместо предметов выплачиваются деньги, как в Better Tasklist. Работает с Better Tasklist и без него.</description>
-            <image path="fomod\images\contacts_ru.jpg" />
+            <image path="fomod\images\shot_contacts_list.jpg" />
             <conditionFlags><flag name="ru_contacts">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Better Tasklist (список заданий): ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Tasklist: список заданий">
+            <description>Только для просмотра: галочка ничего не меняет. Список прокручен вниз: портрет заказчика, картинка задания, место, время и кнопки.</description>
+            <image path="fomod\images\shot_tasklist_b.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Better Contacts (контакты): ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Better Contacts: сдача задания">
+            <description>Только для просмотра: галочка ничего не меняет. Задание сдано из КПК в разговоре: заказчик благодарит и выплачивает награду.</description>
+            <image path="fomod\images\shot_contacts_reward.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Better Contacts: разговор">
+            <description>Только для просмотра: галочка ничего не меняет. Отмена задания: заказчик отвечает, а вы выбираете реплику.</description>
+            <image path="fomod\images\shot_contacts_talk.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -480,13 +575,13 @@
         <group name="Карточки заданий" type="SelectAny"><plugins order="Explicit">
           <plugin name="Портреты далёких заказчиков">
             <description>На карточках вместо серого шума показывается портрет далёкого заказчика, а во взятых заказах на убийство показана цель.</description>
-            <image path="fomod\images\offline_ru.jpg" />
+            <image path="fomod\images\shot_tasklist_b.jpg" />
             <conditionFlags><flag name="ru_offline">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="Рамки для картинок">
             <description>Тонкая рамка со срезанным углом вокруг портретов и картинок на карточках заданий, в уведомлениях КПК, на вкладке «Контакты» и в справочнике.</description>
-            <image path="fomod\images\frames.jpg" />
+            <image path="fomod\images\shot_contacts_list.jpg" />
             <conditionFlags><flag name="ru_frames">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -495,6 +590,18 @@
             <image path="fomod\images\crosshair.jpg" />
             <conditionFlags><flag name="ru_crosshair">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Рамки для картинок: ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Рамки: карточки заданий">
+            <description>Только для просмотра: галочка ничего не меняет. Рамки вокруг портретов и картинок на карточках заданий.</description>
+            <image path="fomod\images\shot_tasklist_b.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Рамки: уведомления">
+            <description>Только для просмотра: галочка ничего не меняет. Рамки вокруг картинок уведомлений КПК на экране.</description>
+            <image path="fomod\images\shot_hud_messages.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -509,9 +616,26 @@
         <group name="Expanded PDA Statistic" type="SelectAny"><plugins order="Explicit">
           <plugin name="Expanded PDA Statistic (статистика)">
             <description>Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Заменяет SoC style PDA statistic window, накопленные данные сохраняются.</description>
-            <image path="fomod\images\statistic.jpg" />
+            <image path="fomod\images\shot_stat_main.jpg" />
             <conditionFlags><flag name="ru_statistic">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Expanded PDA Statistic (статистика): ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Expanded PDA Statistic: деньги">
+            <description>Только для просмотра: галочка ничего не меняет. Подробности счётчика: заработанные, потраченные и найденные деньги.</description>
+            <image path="fomod\images\shot_stat_money.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Expanded PDA Statistic: убитые люди">
+            <description>Только для просмотра: галочка ничего не меняет. Подробности счётчика: убийства по группировкам и по оружию.</description>
+            <image path="fomod\images\shot_stat_kills.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+          <plugin name="Expanded PDA Statistic: время в Зоне">
+            <description>Только для просмотра: галочка ничего не меняет. Подробности счётчика: время на каждой локации.</description>
+            <image path="fomod\images\shot_stat_time.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -526,9 +650,16 @@
         <group name="PDA Relations Redesign" type="SelectAny"><plugins order="Explicit">
           <plugin name="PDA Relations Redesign (отношения)">
             <description>Понятная вкладка отношений: ваша строка с отношением группировок к вам, нашивки, значки или числа, подробности при наведении и спутники.</description>
-            <image path="fomod\images\relations_ru.jpg" />
+            <image path="fomod\images\shot_relations_a.jpg" />
             <conditionFlags><flag name="ru_relations">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="PDA Relations Redesign (отношения): ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Relations Redesign: таблица">
+            <description>Только для просмотра: галочка ничего не меняет. Та же вкладка: отношения всех группировок друг к другу и ваша репутация.</description>
+            <image path="fomod\images\shot_relations_b.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -543,9 +674,16 @@
         <group name="PDA Notes" type="SelectAny"><plugins order="Explicit">
           <plugin name="PDA Notes (заметки)">
             <description>Пишите свои заметки и раскладывайте их по разделам. Окно открывается клавишей Home (меняется в MCM), прочитать заметки можно и в справочнике КПК. Заметки хранятся в сохранении.</description>
-            <image path="fomod\images\notes_ru.jpg" />
+            <image path="fomod\images\shot_notes_window.jpg" />
             <conditionFlags><flag name="ru_notes">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="PDA Notes (заметки): ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="PDA Notes: меню приложений">
+            <description>Только для просмотра: галочка ничего не меняет. Значок «Заметки» в меню приложений КПК.</description>
+            <image path="fomod\images\shot_notes_launcher.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -576,7 +714,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
           <plugin name="Waypoint and Map Pins (метки)">
-            <description>Правой кнопкой по карте КПК ставится путевая точка или метка с названием, значком и цветом; их можно изменить, закрепить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw: убраны метки на экране, горячие клавиши, режим картографии, «пинг» карты и прицел автометок, а Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».</description>
+            <description>Правой кнопкой по карте КПК ставится путевая точка или метка с необязательным названием (над меткой), необязательным описанием (при наведении мыши) и одним из десяти значков; их можно изменить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw: убраны метки на экране, горячие клавиши, режим картографии, «пинг» карты, прицел автометок, цвета меток, замки и большие наборы значков, а Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».</description>
             <image path="fomod\images\pins_ru.jpg" />
             <conditionFlags><flag name="ru_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -594,9 +732,16 @@
         <group name="Map Zoom" type="SelectAny"><plugins order="Explicit">
           <plugin name="Map Zoom (приближение карты)">
             <description>Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.</description>
-            <image path="fomod\images\zoom_ru.jpg" />
+            <image path="fomod\images\shot_zoom_out.jpg" />
             <conditionFlags><flag name="ru_zoom">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Map Zoom (приближение карты): ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Map Zoom: приближение">
+            <description>Только для просмотра: галочка ничего не меняет. То же место вблизи. На первой картинке оно показано издали.</description>
+            <image path="fomod\images\shot_zoom_in.jpg" />
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -680,7 +825,7 @@
           </plugin>
           <plugin name="Крупные портреты в сообщениях">
             <description>Портрет NPC в сообщениях КПК на экране вдвое крупнее. Размер настраивается в MCM.</description>
-            <image path="fomod\images\portraits_ru.jpg" />
+            <image path="fomod\images\shot_hud_messages.jpg" />
             <conditionFlags><flag name="ru_portraits">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -843,8 +988,15 @@
         <group name="Патч для Living Devices v1.6 от Erandis" type="SelectAny"><plugins order="Explicit">
           <plugin name="Патч для Living Devices">
             <description>Нужен мод Living Devices v1.6 от Erandis. Патч лишь исправляет свечение из этого мода: экран КПК не освещает то, что за ним, а сломанные и выключенные приборы не светятся. Без Living Devices он ничего полезного не делает. В MO2 поставьте PDA Expanded ниже Living Devices.</description>
-            <image path="fomod\images\living_ru.jpg" />
+            <image path="fomod\images\shot_living_before.jpg" />
             <conditionFlags><flag name="ru_living">on</flag></conditionFlags>
+            <typeDescriptor><type name="Optional" /></typeDescriptor>
+          </plugin>
+        </plugins></group>
+        <group name="Патч для Living Devices: ещё картинки" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Патч для Living Devices: после">
+            <description>Только для просмотра: галочка ничего не меняет. С патчем светится только экран. На первой картинке КПК освещает стену за ним.</description>
+            <image path="fomod\images\shot_living_after.jpg" />
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
         </plugins></group>

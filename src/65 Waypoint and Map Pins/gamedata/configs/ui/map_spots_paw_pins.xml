@@ -1,23 +1,20 @@
 <!-- ======================================================================
-	Personal Adjustable Waypoint 
-	Author: Catspaw (CatspawMods @ ModDB)
-	Updated: 20230830
+	Waypoint and Map Pins (from Personal Adjustable Waypoint by Catspaw)
 ===========================================================================
-	Mapspots for default pin-style icons
+	Map spots of the ten pin icons the pin window offers (catsy_paw_mcm.pin_icons).
 ========================================================================-->
-	<paw_pin_redpush32>
-		<level_map spot="paw_pin_redpush32_spot"/>
-		<mini_map spot="paw_pin_redpush32_spot_mini"/>
-	</paw_pin_redpush32>
+	<paw_pin_redround32>
+		<level_map spot="paw_pin_redround32_spot"/>
+		<mini_map spot="paw_pin_redround32_spot_mini"/>
+	</paw_pin_redround32>
 
-	<paw_pin_redpush32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_redpush32</texture>
-	</paw_pin_redpush32_spot>
+	<paw_pin_redround32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_redround32</texture>
+	</paw_pin_redround32_spot>
 
-	<paw_pin_redpush32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_redpush32</texture>
-	</paw_pin_redpush32_spot_mini>
-
+	<paw_pin_redround32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_redround32</texture>
+	</paw_pin_redround32_spot_mini>
 
 	<paw_pin_redmodern32>
 		<level_map spot="paw_pin_redmodern32_spot"/>
@@ -32,20 +29,44 @@
 		<texture>ui_icons_paw_pin_redmodern32</texture>
 	</paw_pin_redmodern32_spot_mini>
 
+	<paw_pin_redpush32>
+		<level_map spot="paw_pin_redpush32_spot"/>
+		<mini_map spot="paw_pin_redpush32_spot_mini"/>
+	</paw_pin_redpush32>
 
-	<paw_pin_redround32>
-		<level_map spot="paw_pin_redround32_spot"/>
-		<mini_map spot="paw_pin_redround32_spot_mini"/>
-	</paw_pin_redround32>
+	<paw_pin_redpush32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_redpush32</texture>
+	</paw_pin_redpush32_spot>
 
-	<paw_pin_redround32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_redround32</texture>
-	</paw_pin_redround32_spot>
+	<paw_pin_redpush32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_redpush32</texture>
+	</paw_pin_redpush32_spot_mini>
 
-	<paw_pin_redround32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_redround32</texture>
-	</paw_pin_redround32_spot_mini>
+	<paw_pin_yelpush32>
+		<level_map spot="paw_pin_yelpush32_spot"/>
+		<mini_map spot="paw_pin_yelpush32_spot_mini"/>
+	</paw_pin_yelpush32>
 
+	<paw_pin_yelpush32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_yelpush32</texture>
+	</paw_pin_yelpush32_spot>
+
+	<paw_pin_yelpush32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_yelpush32</texture>
+	</paw_pin_yelpush32_spot_mini>
+
+	<paw_pin_whtsimple32>
+		<level_map spot="paw_pin_whtsimple32_spot"/>
+		<mini_map spot="paw_pin_whtsimple32_spot_mini"/>
+	</paw_pin_whtsimple32>
+
+	<paw_pin_whtsimple32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_whtsimple32</texture>
+	</paw_pin_whtsimple32_spot>
+
+	<paw_pin_whtsimple32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_whtsimple32</texture>
+	</paw_pin_whtsimple32_spot_mini>
 
 	<paw_pin_stalker32>
 		<level_map spot="paw_pin_stalker32_spot"/>
@@ -60,30 +81,357 @@
 		<texture>ui_icons_paw_pin_stalker64</texture>
 	</paw_pin_stalker32_spot_mini>
 
+	<paw_pin_mapicon32>
+		<level_map spot="paw_pin_mapicon32_spot"/>
+		<mini_map spot="paw_pin_mapicon32_spot_mini"/>
+	</paw_pin_mapicon32>
 
-	<paw_pin_yelpush32>
-		<level_map spot="paw_pin_yelpush32_spot"/>
-		<mini_map spot="paw_pin_yelpush32_spot_mini"/>
-	</paw_pin_yelpush32>
+	<paw_pin_mapicon32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_btn_icon</texture>
+	</paw_pin_mapicon32_spot>
 
-	<paw_pin_yelpush32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_yelpush32</texture>
-	</paw_pin_yelpush32_spot>
+	<paw_pin_mapicon32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_btn_icon</texture>
+	</paw_pin_mapicon32_spot_mini>
 
-	<paw_pin_yelpush32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_yelpush32</texture>
-	</paw_pin_yelpush32_spot_mini>	
+	<paw_flag_friendly>
+		<level_map spot="paw_flag_friendly_spot"/>
+		<mini_map spot="paw_flag_friendly_spot_mini"/>
+	</paw_flag_friendly>
 
+	<paw_flag_friendly_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_cursor_flag_f</texture>
+	</paw_flag_friendly_spot>
 
-	<paw_pin_whtsimple32>
-		<level_map spot="paw_pin_whtsimple32_spot"/>
-		<mini_map spot="paw_pin_whtsimple32_spot_mini"/>
-	</paw_pin_whtsimple32>
+	<paw_flag_friendly_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_cursor_flag_f</texture>
+	</paw_flag_friendly_spot_mini>
 
-	<paw_pin_whtsimple32_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_whtsimple32</texture>
-	</paw_pin_whtsimple32_spot>
+	<paw_flag_neutral>
+		<level_map spot="paw_flag_neutral_spot"/>
+		<mini_map spot="paw_flag_neutral_spot_mini"/>
+	</paw_flag_neutral>
 
-	<paw_pin_whtsimple32_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
-		<texture>ui_icons_paw_pin_whtsimple32</texture>
-	</paw_pin_whtsimple32_spot_mini>
+	<paw_flag_neutral_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_cursor_flag_n</texture>
+	</paw_flag_neutral_spot>
+
+	<paw_flag_neutral_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_cursor_flag_n</texture>
+	</paw_flag_neutral_spot_mini>
+
+	<paw_flag_enemy>
+		<level_map spot="paw_flag_enemy_spot"/>
+		<mini_map spot="paw_flag_enemy_spot_mini"/>
+	</paw_flag_enemy>
+
+	<paw_flag_enemy_spot width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_cursor_flag_e</texture>
+	</paw_flag_enemy_spot>
+
+	<paw_flag_enemy_spot_mini width="20" height="20" alignment="c" stretch="0" scale="1" scale_min="1.0" scale_max="1.2">
+		<texture>ui_icons_paw_pin_cursor_flag_e</texture>
+	</paw_flag_enemy_spot_mini>
+
+	<!-- Spots of earlier versions. A save made with them can still hold such a pin; the game loads its map spot
+	     by name before any script runs, so each name stays defined and shows the default icon. -->
+	<paw_pin_magnifier32>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_pin_magnifier32>
+	<paw_badge_army>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_army>
+	<paw_badge_bandit>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_bandit>
+	<paw_badge_csky>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_csky>
+	<paw_badge_dolg>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_dolg>
+	<paw_badge_ecolog>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_ecolog>
+	<paw_badge_freedom>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_freedom>
+	<paw_badge_killer>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_killer>
+	<paw_badge_monolith>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_monolith>
+	<paw_badge_stalker>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_stalker>
+	<paw_badge_greh>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_greh>
+	<paw_badge_isg>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_isg>
+	<paw_badge_renegade>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_renegade>
+	<paw_bwhr_loot>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_loot>
+	<paw_bwhr_ak>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_ak>
+	<paw_bwhr_ammo>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_ammo>
+	<paw_bwhr_signal>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_signal>
+	<paw_bwhr_death>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_death>
+	<paw_bwhr_warn>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_warn>
+	<paw_bwhr_rad>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_rad>
+	<paw_bwhr_bio>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_bio>
+	<paw_bwhr_info>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_info>
+	<paw_bwhr_magn>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_magn>
+	<paw_bwhr_tag>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_tag>
+	<paw_bwhr_stash>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_bwhr_stash>
+	<paw_badge_hr_army>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_army>
+	<paw_badge_hr_bandit>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_bandit>
+	<paw_badge_hr_csky>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_csky>
+	<paw_badge_hr_dolg>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_dolg>
+	<paw_badge_hr_ecolog>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_ecolog>
+	<paw_badge_hr_freedom>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_freedom>
+	<paw_badge_hr_killer>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_killer>
+	<paw_badge_hr_monolith>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_monolith>
+	<paw_badge_hr_stalker>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_stalker>
+	<paw_badge_hr_greh>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_greh>
+	<paw_badge_hr_isg>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_isg>
+	<paw_badge_hr_renegade>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_hr_renegade>
+	<paw_badge_uhr_army>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_army>
+	<paw_badge_uhr_bandit>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_bandit>
+	<paw_badge_uhr_csky>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_csky>
+	<paw_badge_uhr_dolg>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_dolg>
+	<paw_badge_uhr_ecolog>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_ecolog>
+	<paw_badge_uhr_freedom>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_freedom>
+	<paw_badge_uhr_killer>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_killer>
+	<paw_badge_uhr_monolith>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_monolith>
+	<paw_badge_uhr_stalker>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_stalker>
+	<paw_badge_uhr_greh>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_greh>
+	<paw_badge_uhr_isg>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_isg>
+	<paw_badge_uhr_renegade>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_badge_uhr_renegade>
+	<paw_stash_green>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_stash_green>
+	<paw_stash_red>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_stash_red>
+	<paw_stash_purple>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_stash_purple>
+	<paw_stash_white>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_stash_white>
+	<paw_stash_backpack>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_stash_backpack>
+	<paw_death_small>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_death_small>
+	<paw_blue_circle>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_blue_circle>
+	<paw_crosshair_white>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_crosshair_white>
+	<paw_crosshair_red>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_crosshair_red>
+	<paw_crosshair_green>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_crosshair_green>
+	<paw_crosshair_gradient>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_crosshair_gradient>
+	<paw_pin_redskull>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_pin_redskull>
+	<paw_diamond_friendly>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_diamond_friendly>
+	<paw_diamond_neutral>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_diamond_neutral>
+	<paw_diamond_enemy>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_diamond_enemy>
+	<paw_chevron_friendly>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_chevron_friendly>
+	<paw_chevron_neutral>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_chevron_neutral>
+	<paw_chevron_enemy>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_chevron_enemy>
+	<paw_npc_mechanic>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_npc_mechanic>
+	<paw_npc_trader>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_npc_trader>
+	<paw_npc_guide>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_npc_guide>
+	<paw_npc_food_trader>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_npc_food_trader>
+	<paw_npc_medic>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_npc_medic>
+	<paw_sleep_zone>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_sleep_zone>
+	<paw_obj_briefcase>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_obj_briefcase>
+	<paw_obj_lock>
+		<level_map spot="paw_pin_redmodern32_spot"/>
+		<mini_map spot="paw_pin_redmodern32_spot_mini"/>
+	</paw_obj_lock>

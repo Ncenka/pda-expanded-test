@@ -1,4 +1,4 @@
--- PDA Expanded 2.6.3 by Expand: the PDA notifications "Item received" and "Item lost" show the item's own icon.
+-- PDA Expanded 2.7.0 by Expand: the PDA notifications "Item received" and "Item lost" show the item's own icon.
 -- news_manager.relocate_item is wrapped: while it runs, the item's section is kept. The engine shows a news without delay
 -- at once, inside give_game_news, so on_news_received of that call sees it. The game's picture stays as a dimmed
 -- background and the item icon is drawn over it, fitted, as a direct child of the message so it fades with it.

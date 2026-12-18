@@ -6,4 +6,76 @@
 	<string id="ui_mcm_pawsys_pawgen_uisound_desc">
 		<text>Звуки при сохранении метки и при выборе значка.</text>
 	</string>
+	<string id="st_paw_lite_pin_add">
+		<text>Добавить метку</text>
+	</string>
+	<string id="st_paw_lite_pin_name">
+		<text>Название (над меткой, необязательно)</text>
+	</string>
+	<string id="st_paw_lite_pin_desc">
+		<text>Описание (при наведении, необязательно)</text>
+	</string>
+	<string id="st_paw_lite_pin_icon">
+		<text>Значок...</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_redround32">
+		<text>Красная круглая булавка</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_redround32_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_redmodern32">
+		<text>Красная метка-маркер</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_redmodern32_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_redpush32">
+		<text>Красная кнопка-булавка</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_redpush32_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_yelpush32">
+		<text>Жёлтая кнопка-булавка</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_yelpush32_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_whtsimple32">
+		<text>Белая простая булавка</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_whtsimple32_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_stalker32">
+		<text>Метка сталкера</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_stalker32_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_mapicon32">
+		<text>Чёрный маркер карты</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_mapicon32_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_flag_friendly">
+		<text>Зелёный флаг</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_flag_friendly_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_flag_neutral">
+		<text>Жёлтый флаг</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_flag_neutral_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_flag_enemy">
+		<text>Красный флаг</text>
+	</string>
+	<string id="ui_mcm_pawsys_pawgen_icon_flag_enemy_desc">
+		<text>Предлагать этот значок в окне метки.</text>
+	</string>
 </string_table>
