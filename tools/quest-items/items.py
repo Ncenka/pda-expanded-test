@@ -43,8 +43,7 @@ def across(k,deg):
     for o in k: o.data.transform(Matrix.Rotation(a,4,'Z')); o.data.update()
 # share of the frame the item fills where it differs from its kind (Expand: these larger, those smaller)
 FILL={'tea':.97,'mineral_water':.97,'antibio_chlor':.6,'antirad':.62,'cigar':.63,'drug_antidot':.6,'jar':.62,'joint':.62}
-SIZE={'mutant_part_lurker_tail':1.9,'mutant_part_fracture_hand':1.9,'mutant_part_cat_claw':1.0}
-SIZE.update({'guitar_a':2.5})   # in the bag; default 1.45
+SIZE={'mutant_part_lurker_tail':1.9,'mutant_part_fracture_hand':1.9,'mutant_part_cat_claw':1.0}   # in the bag; default 1.45
 # which sets suit which things; neighbours cycle through them
 SETS={'medicine':('table','tiles','cabinet','canvas','greentile','steel','redtiles','oldwood'),
     'food':('table','crate','meadow','canvas','pallet','forest','parquet','concrete','oldwood'),

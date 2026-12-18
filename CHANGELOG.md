@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.10
+
+Not tested in game.
+
+- Quest item pictures: the guitar and harmonica pictures of 2.5.9 are removed (the renders were wrong). Those quests show the quest's own picture again. The PDA and Leatherman pictures stay.
+
 ## 2.5.9
 
 Not tested in game.
