@@ -7,6 +7,10 @@ The overhaul's own changelog is `CHANGELOG.md`.
 - 2.6.1 (quest item pictures): not tested in game. Check: take "Recover Sidorovich's shipment", Petrenko's and Sakharov's
   corpse quests; the item's picture (`rioc_*`) shows on the taskboard and in the quest messages, with and without the
   scanline option (09). Fetch quests for guitar, harmonica, hand watch and NV headlamps show the new pictures.
+- 2.6.0 (Expanded PDA Statistic): not tested in game. Check: loot a PDA from a corpse, "PDAs picked up" goes up once;
+  drop and re-pick it, no second count; hand it to a trader, nothing changes; old by-faction data still shows in its own
+  section. Money "Other bonuses": goes up for payments from other mods (a mod that buys items, a quest reward outside
+  the task board); does not move on a normal trade, a task reward, a late fetch reward or PDA hacking. Both languages.
 - 2.5.11: quest item models `guitar_a`, `harmonica_a`, `hand_watch`, `device_torch_nv_1/2` (`tools/quest-items/models.py`).
   All 8 fetch items that had no picture have one now.
 - 2.5.9 (2.5.8 hook): not tested in game. Corpse quests (`tasks_recover_item_on_corpse`) take the picture of the spawned
