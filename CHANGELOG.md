@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.5.7
+
+Not tested in game.
+
+- Better Taskboard: a task card could show the picture, title and text of another task. Each card took the details of the n-th message sent while the board was prepared, so one task that sent no message (for example a mutant hunt whose squad was already gone) moved every later card by one.
+- Lower PDA key: new MCM option "block other mods' keys while lowering" (on). Off: keys other mods send in answer to our reload press are no longer dropped.
+- Lower PDA key: if releasing the key fails, the game's key handler is still put back.
+- Better Taskboard: the labels of delivery tasks (name, faction, location, item) were Russian in every language and garbled; now English and Russian texts.
+- Better Taskboard: a failed refresh with async refresh off no longer leaves the board's NPC as the "talking" person, which could make real dialogs and trade act on the wrong NPC.
+- PDA receiver: +1 and +10 turn it on from Off (at least at the lowest frequency); before, they did nothing. With a radio mod other than New Extensible RF Sources the PDA-only mode no longer replaces its sounds.
+
 ## 2.5.6
 
 Not tested in game.

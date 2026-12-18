@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.6 by Expand: PDA map zoom limit
+-- PDA Expanded 2.5.7 by Expand: PDA map zoom limit
 -- The engine reads the limit only from game.ltx, loaded when the game starts. The MCM value is therefore written
 -- to our DLTX file (game.ltx is never changed at runtime) and works after a game restart.
 

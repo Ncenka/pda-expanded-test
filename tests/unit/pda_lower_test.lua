@@ -9,7 +9,7 @@ local function setup(o)
 	w.input, w.original = input, input.on_key_press
 	local menu = { on = true, IsShown = function() return true end, IsEnabled = function(self) return self.on end }
 	T.load_script("../../00 Core/gamedata/scripts/pdax_pda", {
-		hpio_mcm = { get = function() return o.key or R end },
+		hpio_mcm = { get = function(k) if k == "lower_pda_key_alone" then return o.alone ~= false end return o.key or R end },
 		key_bindings = { kWPN_RELOAD = RELOAD, kWPN_FUNC = 12 },
 		get_console_cmd = function() return true end,
 		exec_console_cmd = function() end,
@@ -28,7 +28,7 @@ local function setup(o)
 				if input.on_key_press(k) then return end
 				w.pressed[#w.pressed + 1] = k
 				menu.on = false
-			end, release_action = function() end },
+			end, release_action = function() if o.release_fails then error("release") end end },
 	}).on_game_start()
 	w.menu = menu
 	w.key = function(key)
@@ -54,6 +54,22 @@ T.test("an Escape sent from inside our key press does not reach the PDA", functi
 	w.key(R)
 	w.events[1]()
 	T.eq(w.quit, false)
+	T.eq(w.pressed[1], F10)
+	T.eq(w.input.on_key_press, w.original)
+end)
+
+T.test("with blocking off in MCM, other keys reach the game and the mods", function()
+	local w = setup({ escape = true, alone = false })
+	w.key(R)
+	w.events[1]()
+	T.eq(w.quit, true)
+	T.eq(w.input.on_key_press, w.original)
+end)
+
+T.test("a failing key release still puts the game's key handler back", function()
+	local w = setup({ release_fails = true })
+	w.key(R)
+	w.events[1]()
 	T.eq(w.pressed[1], F10)
 	T.eq(w.input.on_key_press, w.original)
 end)

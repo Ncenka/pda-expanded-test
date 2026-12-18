@@ -1,9 +1,10 @@
--- PDA Expanded 2.5.6 by Expand: MCM page and settings
+-- PDA Expanded 2.5.7 by Expand: MCM page and settings
 -- Installed with every choice. One MCM entry, "pdax", holds the pages of every installed part. A part's *_mcm.script
 -- builds its page in mcm_page() and has no on_mcm_load of its own.
 
 local defaults = {
 	lower_pda_key = DIK_keys.DIK_R,
+	lower_pda_key_alone = true,
 	map_zoom = 27,
 	portrait_scale = 2,
 	quest_pictures = true,
@@ -37,6 +38,7 @@ local function general_page()
 		gr[#gr + 1] = option
 	end
 	add({ id = "lower_pda_key", type = "key_bind", val = 2, def = defaults.lower_pda_key })
+	add(check("lower_pda_key_alone"))
 	if pdax_map_zoom then
 		pdax_map_zoom.register()
 		add(track("map_zoom", 6, 30, 1))

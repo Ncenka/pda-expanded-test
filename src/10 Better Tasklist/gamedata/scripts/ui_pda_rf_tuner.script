@@ -133,6 +133,10 @@ local function set_quiet(on)
 	if on == quiet then
 		return
 	end
+	-- the sounds are swapped for item_radio.snd_silence (NERFS); a radio script without it keeps its sounds
+	if on and not (item_radio and item_radio.snd_silence) then
+		return
+	end
 	quiet = on
 	if on then
 		saved_sounds = {
@@ -498,8 +502,10 @@ function pda_rf_tuner_wnd:OnStep(step)
 	local fmin = get_bounds()
 	local f = get_display_freq()
 	local n = f + step
-	-- Turning on from 0 goes to the step value; lowering below the minimum turns the receiver off
-	if n < fmin then
+	-- Turning on from 0 goes to the step value, at least the lowest frequency; lowering below the minimum turns the receiver off
+	if f <= 0 and step > 0 then
+		n = math.max(step, fmin)
+	elseif n < fmin then
 		n = 0
 	end
 	set_freq(n)

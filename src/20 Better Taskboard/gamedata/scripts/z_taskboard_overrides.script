@@ -208,11 +208,16 @@ function GetID()
 	return id_counter_last
 end
 
+-- A task's details_id is the number of its event (GetID), so every event adds exactly one entry, false when it sent no
+-- message: before 2.5.7 such an event shifted the details of every later task (cards showed another task's picture and text).
 function ExecuteCapturedEvents()
 	for _, event in ipairs(captured_events) do
 		pda_taskboard.set_tasks_details_capture_next(true)
 
 		local ok, err = pcall(event.f, unpack(event.p))
+		if pda_taskboard.get_tasks_details_capture_next() then
+			pda_taskboard.add_tasks_details(false)
+		end
 		pda_taskboard.set_tasks_details_capture_next(false)
 
 		if not ok then

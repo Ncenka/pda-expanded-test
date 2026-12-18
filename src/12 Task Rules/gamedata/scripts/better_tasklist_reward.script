@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.6 by Expand: one money message for a task turned in from the PDA
+-- PDA Expanded 2.5.7 by Expand: one money message for a task turned in from the PDA
 -- The reward and every item compensation are separate payments, and each one shows its own message.
 -- Payments go through as usual (other mods read them); only their messages are held back and replaced by one
 -- with the total, rounded up to ROUND_TO. The difference is paid on top.

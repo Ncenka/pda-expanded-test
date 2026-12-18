@@ -96,4 +96,16 @@
 	<string id="st_pda_previous_task">
 		<text>Предыдущее задание</text>
 	</string>
+	<string id="st_pda_taskboard_delivery_name">
+		<text>Имя: %s</text>
+	</string>
+	<string id="st_pda_taskboard_delivery_faction">
+		<text>Группировка: %s</text>
+	</string>
+	<string id="st_pda_taskboard_delivery_location">
+		<text>Местонахождение: %s</text>
+	</string>
+	<string id="st_pda_taskboard_delivery_item">
+		<text>Доставить предмет: %s</text>
+	</string>
 </string_table>

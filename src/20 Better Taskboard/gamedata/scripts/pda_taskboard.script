@@ -236,7 +236,7 @@ local function delivery_extra_details(task_info)
 	local se_target = var.target_id and alife_object(var.target_id)
 
 	if se_target and se_target.character_name then
-		table.insert(lines, "Имя: " .. se_target:character_name())
+		table.insert(lines, strformat(game.translate_string("st_pda_taskboard_delivery_name"), se_target:character_name()))
 	end
 
 	local target_comm = var.target_comm
@@ -245,17 +245,17 @@ local function delivery_extra_details(task_info)
 	end
 	local comm = community_name(target_comm)
 	if comm then
-		table.insert(lines, "Группировка: " .. comm)
+		table.insert(lines, strformat(game.translate_string("st_pda_taskboard_delivery_faction"), comm))
 	end
 
 	local lvl = level_name(var.lvl_target)
 	if lvl then
-		table.insert(lines, "Местонахождение: " .. lvl)
+		table.insert(lines, strformat(game.translate_string("st_pda_taskboard_delivery_location"), lvl))
 	end
 
 	local item = item_name(var.item_1_sec)
 	if item then
-		table.insert(lines, "Доставить предмет: " .. item)
+		table.insert(lines, strformat(game.translate_string("st_pda_taskboard_delivery_item"), item))
 	end
 
 	return join_lines(lines)
@@ -353,7 +353,7 @@ function captured_legacy_details(task_info)
 	if not task_info then return nil end
 
 	if task_info.details_id then
-		return tasks_details[task_info.details_id]
+		return tasks_details[task_info.details_id] or nil -- false: its event sent no message
 	end
 
 	if task_info.has_details then

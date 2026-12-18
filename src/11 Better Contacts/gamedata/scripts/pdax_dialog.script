@@ -1,4 +1,4 @@
--- PDA Expanded 2.5.6 by Expand: Contacts, the conversation about a task
+-- PDA Expanded 2.5.7 by Expand: Contacts, the conversation about a task
 -- A copy of the game's own finish and cancel dialogues (dialog_manager.dm_init_dynamic_task_completed_dialog and
 -- ..._cancel_dialog), which need the NPC to be near. Same texts, and the task is finished or cancelled at the same line.
 -- Tasks that can't be finished remotely get an invitation to come in person instead.

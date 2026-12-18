@@ -75,7 +75,7 @@ function async_refresh_enabled(ctx)
 	return ctx.option_enabled(ctx.config() and ctx.config().async_refresh)
 end
 
-function refresh_tasks(ctx)
+local function refresh_tasks_unprotected(ctx)
 	local refresh_start = ctx.now_ms()
 	local debug_profile = ctx.debug_mode_enabled()
 	local debug_stats = ctx.debug_stats
@@ -153,6 +153,16 @@ function refresh_tasks(ctx)
 	if debug_profile then debug_stats.profile_blacklist_ms = ctx.now_ms() - stage_start end
 
 	finish_refresh_stats(ctx, refresh_start)
+end
+
+-- An error must not leave the NPC being processed set: while it is, z_taskboard_overrides answers get_speaker,
+-- GetTalkingNpc and is_talking for that NPC in the player's real dialogs (the async path resets it after every step).
+function refresh_tasks(ctx)
+	local ok, err = pcall(refresh_tasks_unprotected, ctx)
+	if not ok then
+		ctx.set_currently_processed_npc_id(nil)
+		error(err, 0)
+	end
 end
 
 local function async_refresh_schedule(ctx, job)

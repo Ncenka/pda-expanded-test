@@ -63,7 +63,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - 65 (from `paw-lite`, 2.1.0): **MCM** `pawsys/pawgen/`, Catspaw's names; details: `docs/notes.md`, "Waypoint and Map Pins".
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
-- Lower key (`pdax_pda.script`, presses the bound reload action; keys other mods send during that press are dropped since 2.5.0): `docs/notes.md`, "Lower key".
+- Lower key (`pdax_pda.script`, presses the bound reload action; keys other mods send during that press are dropped since 2.5.0, **MCM** `hpio/lower_pda_key_alone` (on; Expand, 2026-12-17, 2.5.7)): `docs/notes.md`, "Lower key".
   The Escape came from MCM Keybind Overview v0.9.18 (shortcut F10 = Expand's reload key; its MCM `open_to` presses Escape), log of 2026-12-17.
   The diagnostics are gone since 2.5.6; one log line per dropped key stays.
 - Contacts map marker: spot type `pdax_contact_location` of our own (2.5.6, `modxml_pdax_contacts_spot`, VIP picture), never the game's VIP type.
@@ -121,6 +121,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
+- 2.5.7: not tested in game. Check: taskboard cards match their tasks (picture, title, text), MCM `lower_pda_key_alone` on and off. Also check: delivery card labels in both languages, receiver +1 from Off. Review 2026-12-17 (`docs/reviews/2026-12-17-2.5.6.md`): findings 4 and 7 open.
 - 2.5.4: all 15 `pdaxct` scenarios passed (2026-12-17), the new Contacts answers included. Not tested in game: map gap, language switch, Back to Launcher, plain frame, taskboard without the cancel section; looks by eye.
 - 2.5.6: not tested in game. Check: Contacts "Show on map" marker, lower key still works.
 - 2.5.0 to 2.5.3: lower key works in Expand's game (2026-12-17). Not tested: tabs without the panel, counter place, MCM values after the move.

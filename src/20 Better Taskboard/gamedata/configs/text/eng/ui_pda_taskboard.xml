@@ -96,4 +96,16 @@
 	<string id="st_pda_taskboard_updating">
 		<text>Updating...</text>
 	</string>
+	<string id="st_pda_taskboard_delivery_name">
+		<text>Name: %s</text>
+	</string>
+	<string id="st_pda_taskboard_delivery_faction">
+		<text>Faction: %s</text>
+	</string>
+	<string id="st_pda_taskboard_delivery_location">
+		<text>Location: %s</text>
+	</string>
+	<string id="st_pda_taskboard_delivery_item">
+		<text>Deliver item: %s</text>
+	</string>
 </string_table>
