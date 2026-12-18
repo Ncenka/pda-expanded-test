@@ -2,6 +2,28 @@
 
 The overhaul's own changelog is `CHANGELOG.md`.
 
+## Open in-game checks (moved from CLAUDE.md, 2026-12-18)
+
+- 2.5.11: quest item models `guitar_a`, `harmonica_a`, `hand_watch`, `device_torch_nv_1/2` (`tools/quest-items/models.py`).
+  All 8 fetch items that had no picture have one now.
+- 2.5.9 (2.5.8 hook): not tested in game. Corpse quests (`tasks_recover_item_on_corpse`) take the picture of the spawned
+  item (`zzz_quest_item_pictures`, `corpse_item`).
+- 2.5.7: not tested in game. Check: taskboard cards match their tasks (picture, title, text), MCM `lower_pda_key_alone`
+  on and off, delivery card labels in both languages, receiver +1 from Off.
+- 2.5.6: not tested in game. Check: Contacts "Show on map" marker, lower key still works.
+- 2.5.4: all 15 `pdaxct` scenarios passed (2026-12-17), the new Contacts answers included. Not tested in game: map gap,
+  language switch, Back to Launcher, plain frame, taskboard without the cancel section; looks by eye.
+- 2.5.0 to 2.5.3: lower key works in Expand's game (2026-12-17). Not tested: tabs without the panel, counter place, MCM
+  values after the move.
+- 2.4.0: all 15 `pdaxct` scenarios passed (2026-12-17, over two runs). Looks (icons, reticle, buttons) not checked by eye.
+  Since then the MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)` no longer holds Contacts and the task rules.
+- 2.2.0 (Contacts): all 9 scenarios of suite `pdaxct` passed on 2026-12-17. Open: checks by hand. 2.2.1 (restock time
+  for service people only, stronger row highlight; Expand, 2026-12-17) is not tested in game.
+- 2.1.6 (compass, chimera, key log) and 2.1.5 (remembered givers, unknown-giver picture): not tested in game.
+- 2.0.0 to 2.1.0: nothing tested in game, the MO2 installer included. The lower key was checked in the engine source only.
+- Merged mods' folders were archived in `D:\Claude Mods\_retired-mods` on 2026-12-17 (Expand, with git).
+- The Clean picture style was dropped (Expand, 2026-12-16), its code removed from `tools/`.
+
 ## Test runs of PDA Expanded
 
 ### 2.5.4, 2026-12-17, suite `pdaxct`, run 20261217-135800

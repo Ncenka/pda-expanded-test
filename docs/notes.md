@@ -57,6 +57,8 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
    Keep the denoiser off (Expand says the PC crashes are fixed, 2026-12-13).
 4. Marked pictures: `blender.exe --background --python tools/render_people.py -- <names>` (dict `S`, several per run), then `python tools/compose.py [id part]`; faction patches: `python tools/patches.py [id part]`; 2026-12-16 touch-ups: `python tools/marked2.py` (needs `render/masks/swiss_knife.png`).
 5. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets), then `python tools/scanlines.py`.
+6. Storyline compass (`ui_iconsTotal_storyline`, drawn by `tools/story_compass.py`): `pack.py` doesn't know its ids, so put it in
+   again after a full rebuild with `tools/put_picture.py` (one picture into a finished 01 / 02 sheet), then run `scanlines.py`.
 
 ## Lower key
 
@@ -70,6 +72,50 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
   Log of 2.5.4 (2026-12-17): the Escape comes from MCM Keybind Overview v0.9.18 (`kb_overview_mcm.script:3443`): its shortcut is F10, it
   sees our F10 in `on_key_press` (the PDA is not in `_GUIs`) and calls `ui_mcm.open_to`, which presses kQUIT. 2.5.6 removed the 2 s watch
   and the traceback; one log line per dropped key stays.
+- Why R (MCM `hpio/lower_pda_key`): Expand's setup gives R to AmmoCheck One Key, the game's reload is on F10, and
+  AmmoCheck's `focuses_pda` didn't lower the PDA.
+
+## Task givers
+
+- Some dialogs call `give_task(id)` without the NPC, so `task_giver_id` is nil (5 of 41 tasks in a log, e.g.
+  `lttz_ll_find_doctor`, `devushka_1_give`). `pdax_task_giver.script` wraps `task_manager.CRandomTask.give_task` and
+  remembers the NPC in the open dialog (new tasks only, saved in `pdax_task_givers`), for display and the level /
+  faction groups (Expand, 2026-12-16). Never write `task_giver_id` itself: `giver_dead` checks and rewards read it.
+- Unknown giver: `ui_pdax_giver_unknown`, a painted render like the 01 pictures, not a flat symbol (Expand, 2026-12-16;
+  `tools/make_unknown_giver.py`).
+
+## Contacts
+
+- 2.2.0, part 11 since 2.4.0 (Expand, 2026-12-17). `pdax_tasks` holds the task rules shared with the tasklist.
+- Every remote finish and cancel goes through a conversation, with the game's texts. Storyline and blocked tasks, and
+  item tasks with **MCM** `turn_in_item_tasks` off, get an invitation to come; the NPC answers "where" (then "Check
+  location" opens the map) and "coming" (2.5.4).
+- The tasklist acts directly only in Warfare or with a PDA model without the tab. No cancel button for tasks that
+  can't be cancelled.
+- **MCM** `pdax_contacts/nearby_radius` 20-300 m (68; Expand, 2026-12-17). **Fixed**: 7 days, list update 5 s while
+  open (its checkbox is kept in `axr_options.ltx`, `pdax_contacts/refresh`).
+- Phrases: Expand rewrites them himself in a later version. Mockup: `reports/contacts-mockup` in the workspace.
+
+## Sniper reticle
+
+- `ui_inGame2_Odin_vistrel` (Expand, 2026-12-17; 2.4.0): black and white, no reticle in the picture; 06 draws it on
+  taskboard cards, the tasklist and notifications. Notifications fade children by replacing their alpha, so they use
+  `qip_scope_<20..90>.dds` with the opacity baked in (`tools/scope.py`); found by its texture rect in the 01/09 sheet.
+  Not in the message history (XML).
+
+## Layout details
+
+- Notification pictures: the engine crops them to the box in UI units (16:9: 25% of the width); `pdax_news_items` (00)
+  shows wide ones whole. The pictures themselves are fine, don't redraw them (scales; Expand, 2026-12-17). The message
+  history has the same engine crop, not changed.
+- Map top (2.5.4): `modxml_pdax_header` starts the map at y 156 in place of 149 and shortens it, bottom unchanged. The
+  vertical scroll bar's length is the engine's (`scroll_bar.xml`), so it ends 7 units lower.
+- Language change while playing (2.5.4): our cached windows are dropped on `on_localization_change` and built again.
+  The game's own Encyclopedia caches its window too and keeps the old texts until a save is loaded; not ours.
+- Active Task UI Enhancements: `ui_pda_map_tasks` moves its counter to 43, 101 while it is at that mod's default place
+  (its MCM values).
+- 3t buttons: a Lua `SetWndSize` doesn't resize their background (engine), so buttons get XML nodes of their own size
+  (`btn_<w>x<h>` in 11).
 
 ## Waypoint and Map Pins
 
