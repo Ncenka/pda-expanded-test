@@ -57,7 +57,7 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
    Keep the denoiser off (Expand says the PC crashes are fixed, 2026-12-13).
 4. Marked pictures: `blender.exe --background --python tools/render_people.py -- <names>` (dict `S`, several per run), then `python tools/compose.py [id part]`; faction patches: `python tools/patches.py [id part]`; 2026-12-16 touch-ups: `python tools/marked2.py` (needs `render/masks/swiss_knife.png`).
 5. `python tools/pack.py` (`tools/sheet.py` = before/after contact sheets), then `python tools/scanlines.py`.
-6. Storyline compass (`ui_iconsTotal_storyline`, drawn by `tools/story_compass.py`): `pack.py` doesn't know its ids, so put it in
+6. Storyline compass (`ui_iconsTotal_storyline`, our own model rendered in Blender by `tools/story_compass.py`; Expand, 2026-12-18: few details, no glint, not cartoony): `pack.py` doesn't know its ids, so put it in
    again after a full rebuild with `tools/put_picture.py` (one picture into a finished 01 / 02 sheet), then run `scanlines.py`.
 
 ## Lower key

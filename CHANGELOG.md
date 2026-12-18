@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.6.2
+
+Not tested in game.
+
+- HD pictures: the compass of storyline tasks is redone as a worn field compass, darker and closer to the game's own picture.
+- Better Taskboard: an offer without a picture of its own, such as "Recover Sidorovich's Shipment" before you take it, shows this compass instead of the game's tiny blurry one. The shipment's own picture comes once the task is taken, because only then the quest picks the item.
+
 ## 2.6.1
 
 Not tested in game.

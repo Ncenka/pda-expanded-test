@@ -4,6 +4,8 @@ The overhaul's own changelog is `CHANGELOG.md`.
 
 ## Open in-game checks (moved from CLAUDE.md, 2026-12-18)
 
+- 2.6.2 (compass, taskboard): not tested in game. Check: the PDA taskboard shows the worn field compass for "Recover Sidorovich's
+  Shipment" before it is taken, the case after; storyline tasks in Better Tasklist show the same compass.
 - 2.6.1 (quest item pictures): not tested in game. Check: take "Recover Sidorovich's shipment", Petrenko's and Sakharov's
   corpse quests; the item's picture (`rioc_*`) shows on the taskboard and in the quest messages, with and without the
   scanline option (09). Fetch quests for guitar, harmonica, hand watch and NV headlamps show the new pictures.
