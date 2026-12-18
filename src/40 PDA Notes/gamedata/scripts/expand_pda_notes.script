@@ -113,12 +113,13 @@ local paused_by_us = false
 local selected_note, selected_section
 local confirm_delete = false
 local focus_name = false
+local editing_text = false -- note text: false = wrapped reading view, true = edit box
 local opacity = 100 -- percent, of the window and field backgrounds; the text stays solid
 local text = {}
 
 local function load_texts()
 	local ids = {
-		"title", "new_note", "new_section", "name", "section", "no_section", "text", "unnamed",
+		"title", "edit_text", "view_text", "new_note", "new_section", "name", "section", "no_section", "text", "unnamed",
 		"delete_note", "delete_section", "delete_section_start", "delete_all", "confirm", "cancel", "empty", "esc", "opacity",
 	}
 	for i = 1, #ids do
@@ -128,6 +129,7 @@ end
 
 local function select_note(id)
 	selected_note, selected_section = id, nil
+	editing_text = false
 	confirm_delete = false
 end
 
@@ -359,9 +361,18 @@ local function draw_note(note, width, height)
 	end
 
 	ImGui.TextDisabled(text.text)
-	local value, changed = ImGui.InputTextMultiline("##text" .. note.id, note.text, TEXT_SIZE, v2(width, math.max(60, height - 160)), 0)
-	if changed then
-		note.text = value
+	ImGui.SameLine()
+	if ImGui.SmallButton((editing_text and text.view_text or text.edit_text) .. "##toggle_text") then
+		editing_text = not editing_text
+	end
+	if editing_text or note.text == "" then
+		local value, changed = ImGui.InputTextMultiline("##text" .. note.id, note.text, TEXT_SIZE, v2(width, math.max(60, height - 160)), 0)
+		if changed then
+			note.text = value
+		end
+	else
+		-- the edit box (ImGui 1.91) cannot wrap: reading view wraps at the window edge
+		ImGui.TextWrapped(note.text)
 	end
 
 	if confirm_delete then

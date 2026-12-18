@@ -39,6 +39,12 @@
 	<string id="expn_ui_text">
 		<text>Текст</text>
 	</string>
+	<string id="expn_ui_edit_text">
+		<text>Править</text>
+	</string>
+	<string id="expn_ui_view_text">
+		<text>Просмотр</text>
+	</string>
 	<string id="expn_ui_unnamed">
 		<text>(без названия)</text>
 	</string>

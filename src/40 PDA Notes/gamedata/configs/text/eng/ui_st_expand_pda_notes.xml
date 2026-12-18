@@ -39,6 +39,12 @@
 	<string id="expn_ui_text">
 		<text>Note</text>
 	</string>
+	<string id="expn_ui_edit_text">
+		<text>Edit text</text>
+	</string>
+	<string id="expn_ui_view_text">
+		<text>Read view</text>
+	</string>
 	<string id="expn_ui_unnamed">
 		<text>(unnamed)</text>
 	</string>
