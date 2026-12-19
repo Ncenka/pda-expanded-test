@@ -3,6 +3,7 @@
 local TAG = "[PDAX Contacts]"
 local tr = function(id) return game.translate_string("st_pdax_ct_" .. id) end
 local MAX_REPLIES = 8
+local REFRESH_INTERVAL = 5000
 
 local CLR = {
     white = GetARGB(255, 225, 226, 222),
@@ -87,6 +88,7 @@ function pdax_contacts_tab:__init() super()
     self.registered = {}
     self.talk = nil
     self.pending = false
+    self.refresh_at = 0
     self:InitControls()
 end
 
@@ -244,9 +246,16 @@ end
 
 function pdax_contacts_tab:Update()
     CUIScriptWnd.Update(self)
+    local now = time_global()
     if self.pending then
         self.pending = false
         self:Draw()
+        self.refresh_at = now + REFRESH_INTERVAL
+    elseif now >= self.refresh_at then
+        self.refresh_at = now + REFRESH_INTERVAL
+        self:DrawList()
+        self:DrawContact()
+        if not self.talk then self:DrawBody() end
     end
 end
 
