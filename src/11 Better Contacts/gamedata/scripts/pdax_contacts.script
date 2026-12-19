@@ -97,7 +97,11 @@ end
 function remove_contact(id)
     if id == nil then return false end
     local key = tostring(id)
-    if not contacts[key] then return false end
+    local contact = contacts[key]
+    if not contact then return false end
+    if contact.dialog_id and pdax_dialog and pdax_dialog.remove_dialog then
+        pdax_dialog.remove_dialog(contact.dialog_id)
+    end
     contacts[key] = nil
     return true
 end
