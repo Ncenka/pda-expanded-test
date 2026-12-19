@@ -162,3 +162,106 @@ function choose(talk, i)
 		invite(talk, "npc_story")
 	end
 end
+
+
+------------------------------------------------------------------------------------------------------------------
+-- CUSTOM CONTACT DIALOGS
+--
+-- Public API:
+--   pdax_dialog.create_dialog(npc_icon, message, answers, answers_string, priority)
+--   npc_icon: UI texture path / texture id for the portrait
+--   message: text shown as the NPC's first line
+--   answers: array of callback functions, one for each answer
+--   answers_string: matching array of localization string ids for the answer labels
+--   priority: optional number; higher values are shown higher among custom dialogs
+--
+-- The returned id can be passed to remove_dialog(). These dialogs contain Lua callbacks and are
+-- intentionally runtime-only; register them again after loading a save.
+local custom_dialogs = {}
+local next_custom_dialog_id = -1
+local MAX_CUSTOM_REPLIES = 8
+local DEFAULT_CUSTOM_ICON = "ui\\ui_noise"
+
+function get_custom_dialogs()
+	local list = {}
+	for _, dialog in pairs(custom_dialogs) do
+		list[#list + 1] = dialog
+	end
+	table.sort(list, function(a, b)
+		if a.priority ~= b.priority then
+			return a.priority > b.priority
+		end
+		return a.id > b.id	-- older dialogs first when priorities are equal
+	end)
+	return list
+end
+
+function remove_dialog(id)
+	custom_dialogs[id] = nil
+end
+
+function create_dialog(npc_icon, message, answers, answers_string, priority)
+	if type(message) ~= "string" then
+		printf("! [PDAX Dialog] create_dialog: message must be a string")
+		return nil
+	end
+	if answers ~= nil and type(answers) ~= "table" then
+		printf("! [PDAX Dialog] create_dialog: answers must be an array of functions")
+		return nil
+	end
+	if answers_string ~= nil and type(answers_string) ~= "table" then
+		printf("! [PDAX Dialog] create_dialog: answers_string must be an array of localization ids")
+		return nil
+	end
+
+	local options, callbacks = {}, answers or {}
+	local strings = answers_string or {}
+	for i, callback in ipairs(callbacks) do
+		if i > MAX_CUSTOM_REPLIES then
+			printf("! [PDAX Dialog] create_dialog: only the first %s answers are displayed", MAX_CUSTOM_REPLIES)
+			break
+		end
+		if type(callback) == "function" and type(strings[i]) == "string" then
+			options[#options + 1] = { text = tr(strings[i]), callback = callback }
+		else
+			printf("! [PDAX Dialog] create_dialog: answer %s needs a function and a localization id", i)
+		end
+	end
+
+	local id = next_custom_dialog_id
+	next_custom_dialog_id = next_custom_dialog_id - 1
+	local p = tonumber(priority) or 0
+	if p ~= p then
+		p = 0
+	end
+	custom_dialogs[id] = {
+		id = id,
+		name = tr("st_pdax_ct_dialog_name"),
+		icon = type(npc_icon) == "string" and npc_icon ~= "" and npc_icon or DEFAULT_CUSTOM_ICON,
+		message = message,
+		answers = options,
+		priority = p,
+	}
+	return id
+end
+
+function start_custom(id)
+	local dialog = custom_dialogs[id]
+	if not dialog then
+		return nil
+	end
+	local talk = {
+		custom = true,
+		dialog_id = id,
+		title = dialog.name,
+		giver = { id = id, name = dialog.name, community = "", alive = true },
+		log = {},
+		replies = {},
+	}
+	say(talk, false, dialog.message)
+	for _, option in ipairs(dialog.answers) do
+		reply(talk, option.text, "custom_answer")
+		talk.replies[#talk.replies].callback = option.callback
+	end
+	return talk
+end
