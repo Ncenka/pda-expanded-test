@@ -193,7 +193,7 @@ function pdax_contacts_tab:DrawBody()
     for i = 1, MAX_REPLIES do self.replies[i]:Show(false) end
 
     if not talk then
-        self.caption:SetText(self.entry and tr("select_contact") or "")
+        self.caption:SetText(self.entry and tr("contact_info") or "")
         return
     end
 
