@@ -1,345 +1,174 @@
--- PDA Expanded 2.7.5 by Expand: Contacts, the conversation about a task
--- A copy of the game's own finish and cancel dialogues (dialog_manager.dm_init_dynamic_task_completed_dialog and
--- ..._cancel_dialog), which need the NPC to be near. Same texts, and the task is finished or cancelled at the same line.
--- Tasks that can't be finished remotely get an invitation to come in person instead.
---
--- Conversation: { task_id, giver, log = { { me, text } }, replies = { { text, act } }, closed, show_map, processing }
+-- Better Contacts: script-created PDA conversations.
+-- Conversation callbacks are runtime-only; contact descriptions are saved by pdax_contacts.
 
 local tr = game.translate_string
-
-local function say(talk, me, text)
-	talk.log[#talk.log + 1] = { me = me, text = text }
+local function say(talk, me, message)
+    talk.log[#talk.log + 1] = { me = me, text = message }
 end
 
-local function reply(talk, text, act)
-	talk.replies[#talk.replies + 1] = { text = text, act = act }
+local function make_answers(answers, answers_string)
+    local options = {}
+    for i, callback in ipairs(answers or {}) do
+        if i > 8 then
+            printf("! [PDAX Dialog] only the first 8 answers are displayed")
+            break
+        end
+        local string_id = answers_string and answers_string[i]
+        if type(callback) == "function" and type(string_id) == "string" then
+            options[#options + 1] = { text = tr(string_id), callback = callback }
+        else
+            printf("! [PDAX Dialog] answer %s needs a function and a localization id", i)
+        end
+    end
+    return options
 end
 
--- Title as the in-person cancel dialogue shows it (dialogs.text_npc_has_cancel_task)
-function cancel_title(task)
-	local task_ini = task_manager.task_ini
-	local title = task_ini:r_string_ex(task.id, "title")
-	local text = title and tr(title) or task.obj.current_title and tr(task.obj.current_title)
-	if not text then
-		return tr("st_task_none_active")
-	end
-	if task_ini:r_string_ex(task.id, "fetch_descr") then
-		local sec = load_var(db.actor, task.id .. "_fetch")
-		return sec and strformat(text, ui_item.get_sec_name(sec) or "") or text
-	end
-	return text
-end
-
--- The NPC wants to see the player, who can agree to come or ask where to; the NPC answers both (choose)
-local function invite(talk, kind)
-	local me = get_actor_true_community()
-	say(talk, false, pdax_contacts.line(kind, talk.giver.community))
-	reply(talk, pdax_contacts.line("me_ok", me), "coming")
-	if talk.giver.id ~= 0 then
-		reply(talk, pdax_contacts.line("me_where", me), "where")
-	end
-end
-
--- The giver is dead or gone
-local function no_answer(talk, task, mode)
-	say(talk, false, tr("st_pdax_ct_no_answer"))
-	if mode == "cancel" and pdax_tasks.can_cancel(task) then
-		reply(talk, tr("st_pmap_cancel_confirm"), "drop")
-	end
-	reply(talk, tr("st_pdax_ct_close"), "close")
-end
-
-local function finish(talk, task)
-	say(talk, true, tr("st_ordered_task_query_finished"))
-	local ok, reason = pdax_tasks.can_turn_in(task)
-	reason = tostring(reason)
-	if reason == "pda_tier" then -- Fatal Error: this PDA cannot turn in tasks (part 80 adds the rule)
-		say(talk, false, tr("st_pdax_ct_pda_tier"))
-		reply(talk, tr("st_pdax_ct_close"), "close")
-		return
-	end
-	if reason:find("^giver_") then
-		no_answer(talk, task, "finish")
-		return
-	end
-	if ok then
-		-- Read before the task is finished: its texts and saved data are dropped with it
-		local text = axr_task_manager.get_task_complete_text(task.id) or tr("st_default_task_finished_" .. math.random(1, 3))
-		if pdax_tasks.turn_in(task.id) then
-			talk.processing = task.id
-			say(talk, false, text)
-			reply(talk, tr("dm_universal_actor_exit_thanks"), "close")
-			return
-		end
-	end
-	invite(talk, reason:find("^takes_items_") and "npc_items" or "npc_story")
-end
-
--- "Which job?": the NPC names the task, the player confirms, moves on to the next one or leaves
-local function offer_cancel(talk)
-	local task = pdax_tasks.get_task(talk.queue[1])
-	while talk.queue[1] and not (task and pdax_tasks.can_cancel(task)) do
-		table.remove(talk.queue, 1)
-		task = pdax_tasks.get_task(talk.queue[1])
-	end
-	if not task then
-		say(talk, false, tr("st_task_none_active"))
-		reply(talk, tr("dm_universal_actor_exit"), "close")
-		return
-	end
-	talk.task_id = task.id
-	-- The game's own dialogue says only the task's name here, which reads like a bug
-	say(talk, false, strformat(tr("st_pdax_ct_which_task"), cancel_title(task)))
-	local excuse = task_manager.task_ini:r_string_ex(task.id, "abandoned_reason")
-	reply(talk, tr(excuse or "st_task_default_excuse_cancel_job"), "cancel")
-	reply(talk, tr("st_ordered_task_query_cancel_next_job"), "next")
-	reply(talk, tr("dm_universal_actor_exit"), "close")
-end
-
--- giver: entry of pdax_contacts.build_list(); mode: "finish" or "cancel". nil when the task is gone.
-function start(task_id, mode, giver)
-	local task = pdax_tasks.get_task(task_id)
-	if not (task and giver) then
-		return nil
-	end
-	local talk = { task_id = task_id, giver = giver, log = {}, replies = {} }
-	if not giver.alive then
-		no_answer(talk, task, mode)
-	elseif mode == "finish" then
-		finish(talk, task)
-	else
-		-- The chosen task first, then the giver's other ones
-		talk.queue = { task_id }
-		for _, t in ipairs(giver.tasks) do
-			if t.id ~= task_id then
-				talk.queue[#talk.queue + 1] = t.id
-			end
-		end
-		say(talk, true, tr("st_ordered_task_query_cancel"))
-		offer_cancel(talk)
-	end
-	return talk
-end
-
-function choose(talk, i)
-	local r = talk.replies[i]
-	if not r then
-		return
-	end
-
-	-- In custom conversations the selected answer is added to the transcript. The callback
-	-- can append NPC lines and replace the available answers for the next dialogue step.
-	if talk.custom then
-		if r.act == "custom_close" then
-			close_dialog(talk)
-			return
-		end
-		say(talk, true, r.text)
-		talk.replies = {}
-		local ok, err = pcall(r.callback, talk, talk.dialog_id)
-		if not ok then
-			printf("! [PDAX Dialog] callback for custom dialog %s failed: %s", tostring(talk.dialog_id), tostring(err))
-			talk.replies = { { text = tr("st_pdax_ct_close"), act = "custom_close" } }
-		end
-		return
-	end
-	if r.act == "close" or r.act == "map" then
-		talk.closed = true
-		talk.show_map = r.act == "map"
-		return
-	end
-
-	if r.act == "drop" then
-		talk.processing = pdax_tasks.cancel(talk.task_id) and talk.task_id or nil
-		talk.closed = true
-		return
-	end
-
-	say(talk, true, r.text)
-	talk.replies = {}
-	if r.act == "coming" or r.act == "where" then
-		say(talk, false, pdax_contacts.line(r.act == "where" and "npc_here" or "npc_wait", talk.giver.community))
-		if r.act == "where" then
-			reply(talk, tr("st_pdax_ct_check_location"), "map")
-		end
-		reply(talk, tr("st_pdax_ct_close"), "close")
-		return
-	end
-	if r.act == "next" then
-		table.remove(talk.queue, 1)
-		offer_cancel(talk)
-		return
-	end
-	local answer = task_manager.task_ini:r_string_ex(talk.task_id, "abandoned_reply")
-	if pdax_tasks.cancel(talk.task_id) then
-		talk.processing = talk.task_id
-		say(talk, false, tr(answer or "st_default_task_cancel_" .. math.random(1, 3)))
-		reply(talk, tr("dm_universal_actor_exit_sorry"), "close")
-	else
-		invite(talk, "npc_story")
-	end
-end
-
-
-------------------------------------------------------------------------------------------------------------------
--- CUSTOM CONTACT DIALOGS
---
--- Public API:
---   pdax_dialog.create_dialog(npc_icon, message, answers, answers_string, priority)
---   pdax_dialog.add_line(talk, is_player, message)
---   pdax_dialog.set_answers(talk, answers, answers_string)
---   pdax_dialog.close_dialog(talk)
---   pdax_dialog.remove_dialog(id)
---
--- Selecting an answer adds the player's selected text to the transcript and calls its callback.
--- The callback can append one or more lines with add_line() and set the next choices with set_answers().
--- The conversation remains in Contacts until close_dialog() is called. Closing the window with the
--- built-in Close button only hides it; reopening the contact resumes the same transcript and choices.
---
--- Dialogs contain Lua callbacks and are runtime-only. Register them again after loading a save.
 local custom_dialogs = {}
-local next_custom_dialog_id = -1
-local MAX_CUSTOM_REPLIES = 8
-local DEFAULT_CUSTOM_ICON = "ui\\ui_noise"
+local next_dialog_id = -1
+local DEFAULT_ICON = "ui\\ui_noise"
 
-local function make_custom_answers(answers, answers_string)
-	local options = {}
-	local callbacks = answers or {}
-	local strings = answers_string or {}
-	for i, callback in ipairs(callbacks) do
-		if i > MAX_CUSTOM_REPLIES then
-			printf("! [PDAX Dialog] only the first %s answers are displayed", MAX_CUSTOM_REPLIES)
-			break
-		end
-		if type(callback) == "function" and type(strings[i]) == "string" then
-			options[#options + 1] = { text = tr(strings[i]), callback = callback }
-		else
-			printf("! [PDAX Dialog] answer %s needs a function and a localization id", i)
-		end
-	end
-	return options
+local function register_dialog_contact(npc, npc_name)
+    if type(npc) == "string" then
+        return pdax_contacts.add_contact({ name = npc_name or tr("st_pdax_ct_unknown"), icon = npc })
+    end
+    if npc ~= nil then return pdax_contacts.add_contact(npc) end
+    return pdax_contacts.add_contact({ name = npc_name or tr("st_pdax_ct_unknown"), icon = DEFAULT_ICON })
+end
+
+-- npc may be a live object, a descriptor table, or an icon string (legacy form).
+-- Optional seventh argument attaches the conversation to an existing contact_id.
+function create_dialog(npc, message, answers, answers_string, priority, npc_name, contact_id)
+    if type(message) ~= "string" then
+        printf("! [PDAX Dialog] create_dialog: message must be a string")
+        return nil
+    end
+    if answers ~= nil and type(answers) ~= "table" then
+        printf("! [PDAX Dialog] create_dialog: answers must be an array of functions")
+        return nil
+    end
+    if answers_string ~= nil and type(answers_string) ~= "table" then
+        printf("! [PDAX Dialog] create_dialog: answers_string must be an array of localization ids")
+        return nil
+    end
+
+    local id = next_dialog_id
+    next_dialog_id = next_dialog_id - 1
+    local contact_id_value = contact_id and tostring(contact_id) or register_dialog_contact(npc, npc_name)
+    local contact = pdax_contacts.get_contact(contact_id_value)
+    if not contact then
+        printf("! [PDAX Dialog] create_dialog: could not register contact")
+        return nil
+    end
+
+    local p = tonumber(priority) or contact.priority or 0
+    if p ~= p then p = 0 end
+    contact.priority = p
+
+    local talk = {
+        custom = true,
+        dialog_id = id,
+        contact_id = contact_id_value,
+        title = contact.name,
+        giver = { id = contact_id_value, name = contact.name, community = contact.community, alive = true },
+        log = {},
+        replies = {},
+    }
+    say(talk, false, message)
+    custom_dialogs[id] = {
+        id = id,
+        contact_id = contact_id_value,
+        name = contact.name,
+        icon = contact.icon,
+        priority = p,
+        talk = talk,
+    }
+    contact.dialog_id = id
+    set_answers(talk, answers, answers_string)
+    return id
 end
 
 function get_custom_dialogs()
-	local list = {}
-	for _, dialog in pairs(custom_dialogs) do
-		list[#list + 1] = dialog
-	end
-	table.sort(list, function(a, b)
-		if a.priority ~= b.priority then
-			return a.priority > b.priority
-		end
-		return a.id > b.id	-- older dialogs first when priorities are equal
-	end)
-	return list
+    local list = {}
+    for _, dialog in pairs(custom_dialogs) do list[#list + 1] = dialog end
+    table.sort(list, function(a, b)
+        if a.priority ~= b.priority then return a.priority > b.priority end
+        return a.id > b.id
+    end)
+    return list
 end
 
--- Add a new line to an active custom conversation. is_player=true displays it as the player's line.
+function get_dialog_for_contact(contact_id)
+    if contact_id == nil then return nil end
+    for _, dialog in pairs(custom_dialogs) do
+        if dialog.contact_id == tostring(contact_id) then return dialog end
+    end
+    return nil
+end
+
 function add_line(talk, is_player, message)
-	if not (type(talk) == "table" and talk.custom and type(talk.log) == "table" and type(message) == "string") then
-		printf("! [PDAX Dialog] add_line: expected a custom talk and a string message")
-		return false
-	end
-	say(talk, is_player == true, message)
-	return true
+    if not (type(talk) == "table" and talk.custom and type(talk.log) == "table" and type(message) == "string") then
+        printf("! [PDAX Dialog] add_line: expected a custom talk and a string message")
+        return false
+    end
+    say(talk, is_player == true, message)
+    return true
 end
 
--- Replace the current answer buttons. Each callback must have a matching localization id.
 function set_answers(talk, answers, answers_string)
-	if not (type(talk) == "table" and talk.custom) then
-		printf("! [PDAX Dialog] set_answers: expected a custom talk")
-		return false
-	end
-	if answers ~= nil and type(answers) ~= "table" then
-		printf("! [PDAX Dialog] set_answers: answers must be a table")
-		return false
-	end
-	if answers_string ~= nil and type(answers_string) ~= "table" then
-		printf("! [PDAX Dialog] set_answers: answers_string must be a table")
-		return false
-	end
-	talk.replies = make_custom_answers(answers, answers_string)
-	return true
+    if not (type(talk) == "table" and talk.custom) then
+        printf("! [PDAX Dialog] set_answers: expected a custom talk")
+        return false
+    end
+    if answers ~= nil and type(answers) ~= "table" then return false end
+    if answers_string ~= nil and type(answers_string) ~= "table" then return false end
+    talk.replies = make_answers(answers, answers_string)
+    return true
 end
 
 function remove_dialog(id)
-	local dialog = custom_dialogs[id]
-	if not dialog then
-		return false
-	end
-	if dialog.talk then
-		dialog.talk.closed = true
-	end
-	custom_dialogs[id] = nil
-	return true
+    local dialog = custom_dialogs[id]
+    if not dialog then return false end
+    if dialog.talk then dialog.talk.closed = true end
+    local contact = pdax_contacts.get_contact(dialog.contact_id)
+    if contact and contact.dialog_id == id then contact.dialog_id = nil end
+    custom_dialogs[id] = nil
+    return true
 end
 
--- Finish the conversation and remove the contact from the Contacts list.
+-- Ends the conversation but leaves the registered contact in the list.
 function close_dialog(talk)
-	if not (type(talk) == "table" and talk.custom) then
-		return false
-	end
-	remove_dialog(talk.dialog_id)
-	talk.closed = true
-	return true
-end
-
-function create_dialog(npc_icon, message, answers, answers_string, priority)
-	if type(message) ~= "string" then
-		printf("! [PDAX Dialog] create_dialog: message must be a string")
-		return nil
-	end
-	if answers ~= nil and type(answers) ~= "table" then
-		printf("! [PDAX Dialog] create_dialog: answers must be an array of functions")
-		return nil
-	end
-	if answers_string ~= nil and type(answers_string) ~= "table" then
-		printf("! [PDAX Dialog] create_dialog: answers_string must be an array of localization ids")
-		return nil
-	end
-
-	local id = next_custom_dialog_id
-	next_custom_dialog_id = next_custom_dialog_id - 1
-	local p = tonumber(priority) or 0
-	if p ~= p then
-		p = 0
-	end
-
-	local dialog = {
-		id = id,
-		name = tr("st_pdax_ct_unknown"),
-		icon = type(npc_icon) == "string" and npc_icon ~= "" and npc_icon or DEFAULT_CUSTOM_ICON,
-		priority = p,
-	}
-	local talk = {
-		custom = true,
-		dialog_id = id,
-		title = dialog.name,
-		giver = { id = id, name = dialog.name, community = "", alive = true },
-		log = {},
-		replies = {},
-	}
-	say(talk, false, message)
-	custom_dialogs[id] = dialog
-	dialog.talk = talk
-	set_answers(talk, answers, answers_string)
-	return id
+    if not (type(talk) == "table" and talk.custom) then return false end
+    remove_dialog(talk.dialog_id)
+    talk.closed = true
+    return true
 end
 
 function start_custom(id)
-	local dialog = custom_dialogs[id]
-	if not dialog then
-		return nil
-	end
-	-- Keep the same talk object so closing and reopening the window resumes the current step.
-	dialog.talk.closed = false
-	return dialog.talk
+    local dialog = custom_dialogs[id]
+    if not dialog then return nil end
+    dialog.talk.closed = false
+    return dialog.talk
+end
+
+function choose(talk, index)
+    local reply = talk and talk.replies and talk.replies[index]
+    if not (talk and talk.custom and reply) then return end
+    if reply.act == "custom_close" then
+        close_dialog(talk)
+        return
+    end
+    say(talk, true, reply.text)
+    talk.replies = {}
+    local ok, err = pcall(reply.callback, talk, talk.dialog_id)
+    if not ok then
+        printf("! [PDAX Dialog] callback for custom dialog %s failed: %s", tostring(talk.dialog_id), tostring(err))
+        talk.replies = { { text = tr("st_pdax_ct_close"), act = "custom_close" } }
+    end
 end
 
 function on_game_start()
-	-- Callbacks cannot be restored from a save, and dialogs from another save must not leak into it.
-	RegisterScriptCallback("load_state", function()
-		custom_dialogs = {}
-		next_custom_dialog_id = -1
-	end)
+    RegisterScriptCallback("load_state", function()
+        custom_dialogs = {}
+        next_dialog_id = -1
+    end)
 end
