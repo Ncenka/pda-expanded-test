@@ -7,7 +7,7 @@
     and one of ten icons (the player enables them in MCM; the last icon used is the next default).
     LCtrl + right-click sets or moves the waypoint, LAlt + right-click adds or edits a pin.
 -- ===================================================================--]]
-script_version          = "2.7.4"
+script_version          = "2.7.5"
 release_date            = 20261216
 --[[======================================================================
     Original by Catspaw: "You may alter any part of this mod and do whatever
@@ -111,6 +111,7 @@ action_codes        = {}
 action              = {}
 valid_clsids        = {}
 map_labels          = {}
+pins_loaded         = false -- load_state ran: "wipe all" must not run before the saved pins are there
 local script_zones  = {}
 local saved_zones   = nil
 local pawdata = {
@@ -640,12 +641,8 @@ function func_pn_clr(args)
     local wipe_all = args and args.wipe_all
     for k,v in pairs(pins) do
         destroy_pin_label(k)
-        if remove_all_mapspots and not is_current_waypoint(k) then
-            remove_all_mapspots(k)
-        else
-            local icon = v.icon
-            remove_mapspot(k,icon)
-        end
+        -- only our own spot: remove_all_object_spots would also take the game's marks and task markers of the object
+        remove_mapspot(k,v.icon)
         pins[k] = nil
         if script_zones[k] and not is_current_waypoint(k) then
             deregister_script_zone(k)
@@ -882,7 +879,7 @@ function on_option_change()
     if #pin_icons_enabled == 0 then
         pin_icons_enabled[1] = pin_icon_by_spot[default_mapspot]
     end
-    if ui_mcm and load_mcm_default("wipe_all") then
+    if ui_mcm and load_mcm_default("wipe_all") and pins_loaded then
         ui_mcm.set("pdax/pawsys/pawgen/wipe_all", false)
         dl("MCM: Wiping all pin data per player request")
         func_pn_clr({wipe_all=true})
@@ -893,14 +890,29 @@ end
 -- get the default icon. Old pins also carry colours, lock and label flags that nothing reads now.
 local function fix_saved_pins()
     for id,pin in pairs(pins) do
-        if not valid_pin_icon(pin.icon) then
+        -- the object is gone, or its id now belongs to another object: the pin goes (no label: spots are not shown yet)
+        local se_obj = alife_object(id)
+        if not (se_obj and (pin.oname == nil or se_obj:name() == pin.oname)) then
+            pins[id] = nil
+        elseif not valid_pin_icon(pin.icon) then
             remove_mapspot(id,pin.icon)
             pin.icon = default_mapspot
         end
-        pin.name = pin.name or ""
-        pin.text = pin.text or ""
-        pin.colors, pin.custom_colors, pin.locked, pin.hud, pin.show_label = nil, nil, nil, nil, nil
-        pin.tooltip, pin.backpack, pin.converted, pin.label = nil, nil, nil, nil
+        if pins[id] then
+            pin.name = pin.name or ""
+            pin.text = pin.text or ""
+            pin.colors, pin.custom_colors, pin.locked, pin.hud, pin.show_label = nil, nil, nil, nil, nil
+            pin.tooltip, pin.backpack, pin.converted, pin.label = nil, nil, nil, nil
+        end
+    end
+end
+
+-- Runs before the engine deletes the object's map spots (and our label, a child of the spot): drop the pin and its label.
+local function on_entity_unregister(se_obj)
+    local id = se_obj and se_obj.id
+    if id and pins[id] then
+        destroy_pin_label(id)
+        pins[id] = nil
     end
 end
 
@@ -1478,6 +1490,14 @@ function npc_on_death_callback(victim,killer)
 end
 
 
+-- menu entries are found by their translated text: rebuilt when the language changes
+local function rebuild_actions()
+    action = {}
+    for w, ac in pairs(action_codes) do
+        action[ts(ac.text)] = w
+    end
+end
+
 function load_file_data()
     local pairs_ = pairs
     local tonum = tonumber
@@ -1590,6 +1610,7 @@ local function restore_script_zones()
 end
 
 function actor_on_first_update()
+    pins_loaded = true
     on_option_change()
     if not paw_enabled then
         UnregisterScriptCallback("actor_on_update",actor_on_update)
@@ -1624,6 +1645,7 @@ function unregister_all_callbacks()
     UnregisterScriptCallback("on_loading_screen_dismissed",on_loading_screen_dismissed)
     UnregisterScriptCallback("load_state",load_state)
     UnregisterScriptCallback("save_state",save_state)
+    UnregisterScriptCallback("server_entity_on_unregister",on_entity_unregister)
     UnregisterScriptCallback("map_spot_menu_add_property",map_spot_menu_add_property)
     UnregisterScriptCallback("map_spot_menu_property_clicked",map_spot_menu_property_clicked)
     UnregisterScriptCallback("on_map_right_click",on_map_right_click)
@@ -1638,6 +1660,7 @@ function register_all_callbacks()
     RegisterScriptCallback("on_loading_screen_dismissed",on_loading_screen_dismissed)
     RegisterScriptCallback("load_state",load_state)
     RegisterScriptCallback("save_state",save_state)
+    RegisterScriptCallback("server_entity_on_unregister",on_entity_unregister)
     RegisterScriptCallback("map_spot_menu_add_property",map_spot_menu_add_property)
     RegisterScriptCallback("map_spot_menu_property_clicked",map_spot_menu_property_clicked)
     RegisterScriptCallback("on_map_right_click",on_map_right_click)
@@ -1648,6 +1671,7 @@ end
 function on_game_start()
     if load_failed then return end
     RegisterScriptCallback("on_option_change", on_option_change)
+    RegisterScriptCallback("on_localization_change", rebuild_actions)
     register_all_callbacks()
     on_option_change()
 end

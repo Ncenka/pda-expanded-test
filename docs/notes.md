@@ -140,3 +140,30 @@ Work folder `reports/pda-hd` (generated). Needs `external/unpacked/textures_ui` 
   opposite corners) after Expand's choice B/C (2026-12-16); MCM `pda_frames` (on). Pieces by `tools/make_pda_frames.py`. The statistics tab of our `soc-style-pda` (leaderboard: NPC frame, achievements: notched ring) is framed too
   (2026-12-16, wraps `socpda_stats_tab:InitControls/OnOpen`; not tested in game). The engine's own Statistics tab is built from XML: not framed. Message history: `modxml_zzz_hpio_log_frames.script`
   adds the notification frame as `auto_static` children of the picture node (DXML; MCM `pda_frames`, applies after a load).
+
+
+## HD Map polish
+
+less grain and sharpness at 30% strength; worn roads, concrete and
+  overgrowth stay. `tools/hdmap/mix_hd_sets.py 0.3 <new package>` mixes the old maps (HD-Map 0.2.4) with the full polish (HD-Map 0.3.0,
+  `build_hd_sets.py`, rejected at 100%), mip levels included. Another strength: example first (`example_strength.py`). Check:
+  `check_mix.py`. Keep both packages in `reports/`. `check_hd_sets.py` and `compare_light.py` fit the 0.2.4 builder (git) only.
+
+## Installer pictures
+
+game screenshots (`src/fomod/images/shot_*.jpg`, 1280x700, shared by EN and RU; one picture per option, a FOMOD plugin cannot show more) for tasklist, contacts, taskboard, sounds (MCM), statistic, relations, notes, zoom, Living Devices and the far-away portraits; the rest are drawn by `tools/installer/pictures.py`. Missing real shots: `docs/installer-screenshots.md`.
+
+
+## Picture decisions
+
+- Painted HD pictures only (Expand, 2026-12-16). `hand_watch`, `device_torch_nv_1/2`, `rioc_*`: our own models after
+  GRIP's icons; `guitar_a`, `harmonica_a`: the game's models, fixed up (`tools/quest-items/models.py`; `docs/quest-pictures.md`).
+- **Fixed**: frame corner colours (`taskboard_icon_frames.script`). Notifications: the bevel (default) shows a dark triangle over the game picture, accepted (Expand, 2026-12-17). Contacts portraits: plain frame, no cut corner.
+- Notification pictures: the engine crops wide ones; `pdax_news_items` (00) shows them whole. **Fixed**. Don't redraw
+  the pictures for that (Expand, 2026-12-17). The message history keeps the engine crop.
+- 04 also frames the task cards of PDA My Tasks (wraps `pda_map_tasks_row:Fill`; MCM `frames`); a squad giver gets
+  its first member's portrait (`offline_portraits`).
+- 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
+
+- Storyline compass: `tools/story_compass.py`; put it in again after a full rebuild (`docs/notes.md`, "Rebuild").
+

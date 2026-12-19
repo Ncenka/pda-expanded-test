@@ -23,7 +23,10 @@ def save(img, name):
 def rows(img, top, bottom):
     return img.crop((0, top, 1180, bottom))
 
-save(rows(shot, 0, 776), 'frames')
+# Icon frames: a current 1920x1080 game screenshot (HD pictures), cropped to five cards; the mouse cursor is painted over
+frames_shot = Image.open(os.path.join(os.path.dirname(__file__), 'frames_shot.png')).convert('RGB')
+ImageDraw.Draw(frames_shot).rectangle((1150, 568, 1195, 612), fill=frames_shot.getpixel((1250, 600)))
+save(frames_shot.crop((475, 160, 1445, 808)), 'frames')
 
 gray = shot.copy()
 for box in TARGETS:  # same weights as shaders/r3/hud_tbif_gray.ps (PIL's "L" is ITU-R 601)

@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.4 by Expand: PDA Notes, note storage and the ImGui notes window
+-- PDA Expanded 2.7.5 by Expand: PDA Notes, note storage and the ImGui notes window
 --
 -- Lua cannot close the engine's ImGui overlay (modded exes MT-TEST_2026.11.27), so the
 -- hotkey only opens the window and the player closes it with Esc.
@@ -369,10 +369,12 @@ local function draw_note(note, width, height)
 		local value, changed = ImGui.InputTextMultiline("##text" .. note.id, note.text, TEXT_SIZE, v2(width, math.max(60, height - 160)), 0)
 		if changed then
 			note.text = value
+			editing_text = true -- the box stays while typing, also for a new or emptied note
 		end
 	else
 		-- the edit box (ImGui 1.91) cannot wrap: reading view wraps at the window edge
-		ImGui.TextWrapped(note.text)
+		-- the engine passes the text as a printf format: "%" is doubled (outer brackets drop gsub's count)
+		ImGui.TextWrapped((note.text:gsub("%%", "%%%%")))
 	end
 
 	if confirm_delete then

@@ -14,7 +14,7 @@ All my PDA mods in one, for S.T.A.L.K.E.R. Anomaly **G.A.M.M.A.** Pick the parts
 - **PDA Notes**: your own notes on the Home key; opacity MCM configurable.
 - **Expanded Notification Sounds**: sound and volume of every PDA notification, MCM configurable.
 - **Waypoint and Map Pins**: set them by right-clicking the PDA map (a cut-down Personal Adjustable Waypoint).
-- **Map**: closer zoom (limit MCM configurable) and HD maps of all levels and the whole Zone (upscaled, with clouds; optional extra map for Redux × Meadow, only with that mod) (DirectX 10/11).
+- **Map**: closer zoom (limit MCM configurable) and HD maps of all levels and the whole Zone (upscaled, with clouds; optional extra map for Redux × Meadow, only with that mod) (DirectX 10/11). The HD maps have mip levels: the game option `texture_lod` of 2 or more loads them at half size or less.
 - **HD pictures**: icons, task and quest item pictures, portraits, frames; *Item received / lost* notifications show the item's icon.
 - A key lowers the raised 3D PDA so you can walk (R by default, MCM configurable).
 - Patches for Fatal Error 1.7.9.6 and Living Devices v1.6.

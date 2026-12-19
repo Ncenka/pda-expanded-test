@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.4 by Expand: Contacts, the conversation about a task
+-- PDA Expanded 2.7.5 by Expand: Contacts, the conversation about a task
 -- A copy of the game's own finish and cancel dialogues (dialog_manager.dm_init_dynamic_task_completed_dialog and
 -- ..._cancel_dialog), which need the NPC to be near. Same texts, and the task is finished or cancelled at the same line.
 -- Tasks that can't be finished remotely get an invitation to come in person instead.
@@ -53,6 +53,11 @@ local function finish(talk, task)
 	say(talk, true, tr("st_ordered_task_query_finished"))
 	local ok, reason = pdax_tasks.can_turn_in(task)
 	reason = tostring(reason)
+	if reason == "pda_tier" then -- Fatal Error: this PDA cannot turn in tasks (part 80 adds the rule)
+		say(talk, false, tr("st_pdax_ct_pda_tier"))
+		reply(talk, tr("st_pdax_ct_close"), "close")
+		return
+	end
 	if reason:find("^giver_") then
 		no_answer(talk, task, "finish")
 		return

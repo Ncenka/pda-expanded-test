@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.4 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
+-- PDA Expanded 2.7.5 by Expand: quest item pictures: "bring item" quests show the requested item, mutant hunts the mutant.
 -- Pictures: textures ids "qip_<item section>" or "qip_hunt_<species>", listed in configs\items\settings\qip_pictures.ltx.
 -- Items not listed there keep the quest's own picture.
 
@@ -92,21 +92,23 @@ local function corpse_item(task_id)
 		return
 	end
 	local key = task_id .. "_qip_item"
-	local saved = load_var(db.actor, key)
-	if saved then
-		return saved
-	end
+	local saved = load_var(db.actor, key) -- { id = item id, section = ... }; older saves hold the section alone
 	local module = tasks_recover_item_on_corpse
 	if not (module and module.save_state) then
-		return
+		return type(saved) == "table" and saved.section or nil
 	end
 	local data = {}
 	module.save_state(data)
 	local tdata = type(data.tasks_rioc) == "table" and data.tasks_rioc[task_id]
-	local obj = type(tdata) == "table" and tdata.item_id and alife_object(tdata.item_id)
+	local item_id = type(tdata) == "table" and tdata.item_id
+	-- the quest repeats and may pick another item: the saved section counts only for the same item id
+	if type(saved) == "table" and (not item_id or saved.id == item_id) then
+		return saved.section
+	end
+	local obj = item_id and alife_object(item_id)
 	local section = obj and obj:section_name()
 	if section then
-		save_var(db.actor, key, section)
+		save_var(db.actor, key, { id = item_id, section = section })
 		return section
 	end
 end

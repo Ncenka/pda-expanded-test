@@ -31,10 +31,19 @@ end
 T.test("corpse quest shows its item's picture and keeps it after the item is gone", function()
 	local class, vars, calls = setup("af_fireball", "af_fireball")
 	T.eq(class.get_icon_name({ id = "rioc_task" }), "qip_af_fireball")
-	T.eq(vars["rioc_task_qip_item"], "af_fireball")
+	T.eq(vars["rioc_task_qip_item"].section, "af_fireball")
+	T.eq(vars["rioc_task_qip_item"].id, 77)
 	T.eq(calls(), 1)
 	T.eq(class.get_icon_name({ id = "rioc_task" }), "qip_af_fireball")
 	T.eq(calls(), 1)
+end)
+
+T.test("repeated corpse quest with another item shows the new item", function()
+	local class, vars, calls, state = setup("af_fireball", "af_fireball")
+	T.eq(class.get_icon_name({ id = "rioc_task" }), "qip_af_fireball")
+	state["rioc_task"].item_id = 78 -- the quest ran again with item 78 (same section lookup is stubbed per id below)
+	vars["rioc_task_qip_item"].section = "af_old" -- what the first run left behind
+	T.eq(class.get_icon_name({ id = "rioc_task" }), "ui_iconsTotal_storyline") -- item 78 unknown: no stale picture of the old item
 end)
 
 T.test("corpse quest keeps the quest's own picture for an item without one, or before the item exists", function()

@@ -15,10 +15,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `tools/hdmap/import_maps.py <package>`, never edit by hand). Page "HD Map": checkbox "HD Map"; off = we don't touch the maps.
   Next page "Redux × Meadow HD Map" (only with HD Map on): adds `71 HD Map Redux X Meadow` over 70; NotUsable unless the mod "Redux X Meadow" (not base GAMMA, not
   the stock Meadow map) is active in MO2 (file dependency `zzzzz_for_level_add_redux.script`). Dropped: other resolutions, no clouds, "None".
-- HD Map polish (Expand, 2026-12-19, accepted from examples): less grain and sharpness at 30% strength; worn roads, concrete and
-  overgrowth stay. `tools/hdmap/mix_hd_sets.py 0.3 <new package>` mixes the old maps (HD-Map 0.2.4) with the full polish (HD-Map 0.3.0,
-  `build_hd_sets.py`, rejected at 100%), mip levels included. Another strength: example first (`example_strength.py`). Check:
-  `check_mix.py`. Keep both packages in `reports/`. `check_hd_sets.py` and `compare_light.py` fit the 0.2.4 builder (git) only.
+- HD Map polish (Expand, 2026-12-19): 30% strength, mixed by `tools/hdmap/mix_hd_sets.py`; steps and checks: `docs/notes.md`, "HD Map polish". Keep both packages in `reports/`.
 - A key lowers a raised 3D PDA (Expand, 2026-12-16): **MCM** `hpio/lower_pda_key` (R). Not the aim key (right click is used in the map)
   and not Esc or the PDA key (2.1.2, crash). Why R: `docs/notes.md`, "Lower key".
 - MCM: one entry `pdax` (2.1.3). Option paths in this file are written without that prefix. `hpio_mcm` collects the parts' `mcm_page()`,
@@ -62,6 +59,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 - 35: replaces `ui_pda_relations_tab.get_ui`, so `pdax_pda`'s caption removal
   only matters without it. Layout and colours **fixed**; no MCM. Marks: `tools/make_relations_marks.py`.
 - 65: **MCM** `pawsys/pawgen/` (Catspaw's names; one `icon_<key>` switch per pin icon); pin = optional name + description + one of ten icons; details: `docs/notes.md`, "Waypoint and Map Pins".
+- 80 also wraps `pdax_tasks.can_turn_in` (low tier PDA: reason `pda_tier`; Contacts shows `st_pdax_ct_pda_tier`; Expand, 2026-12-19).
 - 80 is installed only with "Fatal Error: Yes": its `mac_mcm.script` is a full copy of Fatal Error 1.7.9.6's launcher
   (its MCM texts are copied in `st_pdax_fe_launcher.xml`).
 - Lower key (`pdax_pda.script`): presses the bound reload action; keys other mods send meanwhile are dropped with
@@ -87,18 +85,8 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
   `offline_portraits`, `frames`, `notify_frames`, `pda_frames`, `crosshair` (all on), `notify_frame_style` "bevel" / "plain" (bevel), `portrait_scale` 0.5-3 (2),
   `brightness` 60-220 (140), `crosshair_opacity` 20-100 (60). `00 Core` (`hpio_mcm`, strings) is always installed;
   the page lists only installed parts; without the core the parts stay off.
-- Painted HD pictures only (Expand, 2026-12-16). `hand_watch`, `device_torch_nv_1/2`, `rioc_*`: our own models after
-  GRIP's icons; `guitar_a`, `harmonica_a`: the game's models, fixed up (`tools/quest-items/models.py`; `docs/quest-pictures.md`).
-- **Fixed**: frame corner colours (`taskboard_icon_frames.script`). Notifications: the bevel (default) shows a dark triangle over the game picture, accepted (Expand, 2026-12-17). Contacts portraits: plain frame, no cut corner.
-- Notification pictures: the engine crops wide ones; `pdax_news_items` (00) shows them whole. **Fixed**. Don't redraw
-  the pictures for that (Expand, 2026-12-17). The message history keeps the engine crop.
+- Painted HD pictures only (Expand, 2026-12-16); item models, frame corners, notification pictures: `docs/notes.md`, "Picture decisions".
 - 04 also frames Contacts portraits, Encyclopedia pictures, our statistics tab and the message history (MCM `pda_frames`); details: `docs/notes.md`, "PDA frames".
-- 04 also frames the task cards of PDA My Tasks (wraps `pda_map_tasks_row:Fill`; MCM `frames`); a squad giver gets
-  its first member's portrait (`offline_portraits`).
-- 04 and 05 are independent scripts on the same cards: each acts once per picture; 05 keeps the cut texture rect.
-
-- Storyline compass: `tools/story_compass.py`; put it in again after a full rebuild (`docs/notes.md`, "Rebuild").
-
 Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), `tools/scope.py` (06), `tools/npc-map/` (08).
 
 ## Dependencies and conflicts
@@ -123,12 +111,12 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
   Everything else from 2.0.0 to 2.6.3 is not, the MO2 installer included; what to check per version:
   `docs/history.md`, "Open in-game checks".
 - Quest pictures: all fetch and corpse quest items are done (2.6.1, accepted by Expand). Other task types (multifetch, delivery, fate, stash, scanner): audit not done.
-- Review 2026-12-17 (`docs/reviews/2026-12-17-2.5.6.md`): findings 4 and 7 open.
+- Reviews: 2026-12-17 (`docs/reviews/2026-12-17-2.5.6.md`) findings 4 and 7 open; 2026-12-19 (`...-2.7.4.md`) fixed except 10 (leftovers).
 - MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)` needs links for 11 and 12 too.
 - Merged mods' folders archived in `D:\Claude Mods\_retired-mods`. Their MO2 live mods `PDA Notification Sounds` and
   `SoC style PDA statistic window (Claude live)` point at nothing: Expand removes them. GitHub repos unchanged.
 - GitHub: `expand0501/pda-expanded`, public (Expand, 2026-12-16); 2.1.6 is a prerelease.
-- Installer pictures: game screenshots (`src/fomod/images/shot_*.jpg`, 1280x700, shared by EN and RU; one picture per option, a FOMOD plugin cannot show more) for tasklist, contacts, taskboard, sounds (MCM), statistic, relations, notes, zoom, Living Devices and the far-away portraits; the rest are drawn by `tools/installer/pictures.py`. Missing real shots: `docs/installer-screenshots.md`.
+- Installer pictures: `src/fomod/images/shot_*.jpg` (game screenshots, one per option) and `tools/installer/pictures.py`; missing real shots: `docs/installer-screenshots.md`.
 
 ## More detail
 

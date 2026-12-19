@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.7.5
+
+Not tested in game.
+
+- Installer: the "Icon frames" picture is a current game screenshot with the HD portraits and task pictures.
+- PDA Notes: the edit box of a new note no longer disappears after the first typed letter; a "%" in a note no longer breaks the reading view.
+- Waypoint and Map Pins: a pin's name label is dropped with its object (it could be used after the engine freed it); "wipe all" removes only our own map spots and does nothing before the saved pins are loaded; pins whose object id now belongs to another object are removed; the pin menu works again after a language change.
+- Quest item pictures: a repeated corpse quest no longer shows the previous item's picture.
+- Contacts and Fatal Error: a PDA that cannot turn in tasks (tier limit) cannot turn them in from Contacts either, and says so.
+- Statistic: a later PDA that reuses an object id is counted again.
+
 ## 2.7.4
 
 Not tested in game.

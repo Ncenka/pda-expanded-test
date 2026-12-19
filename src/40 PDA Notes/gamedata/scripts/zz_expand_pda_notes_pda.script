@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.4 by Expand: PDA Notes, PDA encyclopedia category and MAC launcher app
+-- PDA Expanded 2.7.5 by Expand: PDA Notes, PDA encyclopedia category and MAC launcher app
 -- The zz_ prefix only keeps this file's hooks outside other mods' encyclopedia patches.
 
 -- luacheck: globals expand_pda_notes expand_pda_notes_mcm mac_mcm

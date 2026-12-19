@@ -1,5 +1,5 @@
 --[[
-	PDA Expanded 2.7.4 by Expand: Expanded PDA Statistic
+	PDA Expanded 2.7.5 by Expand: Expanded PDA Statistic
 	Shadow of Chernobyl PDA features for Anomaly / G.A.M.M.A.:
 	- death counter of the player (survives save loading),
 	- detailed kill statistics (mutants by kind, people by faction and rank),
@@ -577,6 +577,9 @@ local function on_entity_unregister(entity)
 	if id then
 		ground_items[id] = nil
 		weapon_hits[id] = nil
+		-- ids are reused: a later PDA with this id must count again
+		local ids = data and data.pdaid
+		if ids then ids[tostring(id)] = nil end
 	end
 end
 

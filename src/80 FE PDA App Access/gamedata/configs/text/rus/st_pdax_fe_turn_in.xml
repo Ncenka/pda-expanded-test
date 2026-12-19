@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="windows-1251"?>
+<string_table>
+	<string id="st_pdax_ct_pda_tier">
+		<text>(Ваш КПК слишком простой, чтобы отправить отчёт о задании. Нужен HP iPAQ h1945 или лучше.)</text>
+	</string>
+</string_table>

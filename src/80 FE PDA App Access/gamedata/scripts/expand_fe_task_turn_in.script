@@ -41,6 +41,19 @@ local function install()
 		end
 		return turn_in(self, ...)
 	end
+
+	-- One rule for every window: Contacts (11) and pdax_tasks.turn_in ask pdax_tasks.can_turn_in, which has no tier check.
+	-- The tasklist keeps its own copy of the function (taken at load) and is handled above.
+	local rules = rawget(_G, "pdax_tasks")
+	local can_turn_in = rules and rules.can_turn_in
+	if type(can_turn_in) == "function" then
+		rules.can_turn_in = function(...)
+			if not expand_fe_pda_app_access.supported_pda() then
+				return false, "pda_tier"
+			end
+			return can_turn_in(...)
+		end
+	end
 	patched = true
 end
 
