@@ -60,6 +60,7 @@ function create_dialog(npc, message, answers, answers_string, priority, npc_name
         return nil
     end
 
+    if contact.dialog_id then remove_dialog(contact.dialog_id) end
     local p = tonumber(priority) or contact.priority or 0
     if p ~= p then p = 0 end
     contact.priority = p
