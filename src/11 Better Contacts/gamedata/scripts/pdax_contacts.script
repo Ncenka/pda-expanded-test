@@ -219,6 +219,9 @@ function sort_entries(list)
 		if a.name ~= b.name then
 			return a.name < b.name
 		end
+		if a.custom and b.custom then
+			return a.id > b.id	-- older dialogs first when priorities are equal
+		end
 		return a.id < b.id
 	end)
 	return list
