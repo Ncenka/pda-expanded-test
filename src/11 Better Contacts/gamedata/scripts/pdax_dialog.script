@@ -92,16 +92,6 @@ function create_dialog(npc, message, answers, answers_string, priority, npc_name
     return id
 end
 
-function get_custom_dialogs()
-    local list = {}
-    for _, dialog in pairs(custom_dialogs) do list[#list + 1] = dialog end
-    table.sort(list, function(a, b)
-        if a.priority ~= b.priority then return a.priority > b.priority end
-        return a.id > b.id
-    end)
-    return list
-end
-
 function get_dialog_for_contact(contact_id)
     if contact_id == nil then return nil end
     for _, dialog in pairs(custom_dialogs) do
