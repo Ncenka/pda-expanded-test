@@ -84,49 +84,6 @@ def language():
         save(im, 'lang_' + code)
 
 
-def sounds(l, r):
-    im, d = canvas('Expanded Notification Sounds')
-    for x, t in zip((46, 400, 680), r(['Notification', 'Sound', 'Volume'], ['Уведомление', 'Звук', 'Громкость'])):
-        d.text((x, 78), t, DIM, font(20))
-    rows = r([('New task', 'Default', 100), ('Task completed', 'Double chirp', 80), ('Stash coordinates', 'Attention', 100),
-              ('NPC message', 'Vibration 1', 60), ('Zone news', 'Off', 0), ('Map discovery', 'Custom 1', 120)],
-             [('Новое задание', 'По умолчанию', 100), ('Задание выполнено', 'Двойной писк', 80), ('Координаты тайника', 'Внимание', 100),
-              ('Сообщение NPC', 'Вибрация 1', 60), ('Новости Зоны', 'Выключен', 0), ('Новое место', 'Свой 1', 120)])
-    for i, (a, b, v) in enumerate(rows):
-        y = 112 + i * 76
-        panel(d, (30, y, 970, y + 64))
-        d.text((46, y + 32), a, TEXT, font(23), anchor='lm')
-        panel(d, (400, y + 12, 640, y + 52), (20, 23, 24))
-        d.text((414, y + 32), b, AMBER if v else RED, font(20), anchor='lm')
-        end = 680 + v * 1.2
-        d.rounded_rectangle((680, y + 28, 860, y + 36), 4, (60, 66, 68))
-        if v:
-            d.rounded_rectangle((680, y + 28, end, y + 36), 4, GREEN)
-        d.ellipse((end - 10, y + 22, end + 10, y + 42), TEXT)
-        d.polygon([(905, y + 18), (905, y + 46), (930, y + 32)], TEXT if v else LINE)
-    save(im, 'sounds_' + l)
-
-
-MAPS = SRC + '/71 HD Map Sharp/gamedata/textures/map/'
-
-
-def pins(l, r):
-    im, d = canvas(r('Waypoint and Map Pins', 'Путевая точка и метки'))
-    m = Image.new('RGBA', (2048, 4096), (0, 0, 0, 255))
-    m.alpha_composite(dds(MAPS + 'map_l05_bar.dds'))
-    cx, cy = m.width // 2, m.height // 2
-    im.paste(fit(m.crop((cx - 470, cy - 247, cx + 470, cy + 247)).convert('RGB'), 940, 494), (30, 76))
-    icons = dds(SRC + '/65 Waypoint and Map Pins/gamedata/textures/ui/paw/ui_icons_paw.dds')
-    for i, (x, y) in enumerate(((210, 190), (330, 420), (800, 250))):
-        pin = icons.crop(((i + 2) * 32, 0, (i + 3) * 32, 32)).resize((64, 64), Image.LANCZOS)
-        im.paste(pin, (x, y), pin)
-    panel(d, (470, 200, 790, 392), (30, 34, 36))
-    for i, t in enumerate(r(['Set waypoint', 'Add pin to map here', 'Rename this pin', 'Remove this pin'],
-                            ['Поставить путевую точку', 'Добавить метку здесь', 'Переименовать метку', 'Удалить метку'])):
-        button(d, (480, 208 + i * 45, 780, 248 + i * 45), t, i == 1)
-    save(im, 'pins_' + l)
-
-
 def ground(m, x=.34, y=.48, s=.14):
     return m.crop((int(m.width * x), int(m.height * y), int(m.width * (x + s)), int(m.height * (y + s)))).convert('RGB')
 
@@ -242,6 +199,6 @@ if __name__ == '__main__':
         language()
     for lang in ('en', 'ru'):
         tr = (lambda en, ru: ru) if lang == 'ru' else (lambda en, ru: en)
-        for draw in (sounds, pins, map_none, map_res, meadow, clouds, npcfix, portraits, choice, milspec, tiers, resolution):
+        for draw in (map_none, map_res, meadow, clouds, npcfix, portraits, choice, milspec, tiers, resolution):
             if len(sys.argv) < 2 or draw.__name__ in sys.argv[1:]:   # names of pictures to draw, all by default
                 draw(lang, tr)

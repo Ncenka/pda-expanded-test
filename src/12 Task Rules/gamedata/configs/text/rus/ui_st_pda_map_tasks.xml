@@ -120,4 +120,7 @@
 	<string id="ui_mcm_pda_map_tasks_turn_in_item_tasks_desc">
 		<text>Разрешить сдавать из КПК задания, которые при сдаче забирают предметы из инвентаря: принести предмет, курьер, замеры, квестовые предметы. Если выключено, такие задания сдаются только лично.</text>
 	</string>
+	<string id="ui_mcm_pda_map_tasks_credits">
+		<text>Better Tasklist от Expand. Основано на PDA My Tasks2 от ONLYTILT.</text>
+	</string>
 </string_table>

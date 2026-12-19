@@ -44,4 +44,7 @@
 	<string id="ui_mcm_pda_taskboard_debug_mode">
 		<text>Включить режим отладки</text>
 	</string>
+	<string id="ui_mcm_pda_taskboard_credits">
+		<text>Better Taskboard от Expand. Основано на PDA Taskboard Redesign от 1xaxa.</text>
+	</string>
 </string_table>

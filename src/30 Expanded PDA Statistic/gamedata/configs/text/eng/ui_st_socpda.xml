@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- PDA Expanded 2.7.1 by Expand: Expanded PDA Statistic -->
+<!-- PDA Expanded 2.7.2 by Expand: Expanded PDA Statistic -->
 <string_table>
 	<string id="ui_mcm_menu_socpda">
 		<text>Expanded PDA Statistic</text>
@@ -17,7 +17,7 @@
 		<text>Expanded PDA Statistic</text>
 	</string>
 	<string id="ui_mcm_socpda_credits">
-		<text>Expanded PDA Statistic by Expand. Shadow of Chernobyl PDA features: death counter, detailed kill statistics and read marks in the encyclopedia. Changes apply at once.</text>
+		<text>Expanded PDA Statistic by Expand, co-author: qqq (SoC style PDA statistic window). Shadow of Chernobyl PDA features: death counter, detailed kill statistics and read marks in the encyclopedia. Changes apply at once.</text>
 	</string>
 	<string id="ui_mcm_socpda_socpda_general_debug">
 		<text>Debug log</text>

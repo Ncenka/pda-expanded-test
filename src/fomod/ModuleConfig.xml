@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.7.1 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.7.2 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
+    <folder source="03 Offline portraits fix\gamedata" destination="gamedata" priority="0" />
+    <folder source="07 Larger message portraits\gamedata" destination="gamedata" priority="0" />
     <folder source="99 FE Transparent Task Board Icon\gamedata" destination="gamedata" priority="0" />
     <file source="README_EN.txt" destination="README_EN.txt" priority="0" />
     <file source="README_RU.txt" destination="README_RU.txt" priority="0" />
@@ -37,7 +39,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Tasks in the PDA" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Tasklist">
-            <description>Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. With Better Contacts the Turn in and Cancel buttons open the conversation with the giver there; without it they act at once. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.</description>
+            <description>Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. With Better Contacts the Turn in and Cancel buttons open the conversation with the giver there; without it they act at once. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2 by ONLYTILT; disable that mod.</description>
             <image path="fomod\images\shot_tasklist_a.jpg" />
             <conditionFlags><flag name="en_tasklist">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -60,22 +62,16 @@
       <optionalFileGroups order="Explicit">
         <group name="Taskboard" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Taskboard">
-            <description>A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, and a choice of bounty targets and stashes. Tasks are cancelled in Better Tasklist, Better Contacts or in person. Fixes are included: long text stays inside its box, fetch tasks name the right item. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.</description>
-            <image path="fomod\images\frames.jpg" />
+            <description>A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, and a choice of bounty targets and stashes. Tasks are cancelled in Better Tasklist, Better Contacts or in person. Fixes are included: long text stays inside its box, fetch tasks name the right item. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3 by 1xaxa; disable that mod and Taskboard Redesign Fixes.</description>
+            <image path="fomod\images\shot_taskboard.jpg" />
             <conditionFlags><flag name="en_taskboard">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
         <group name="Task cards" type="SelectAny"><plugins order="Explicit">
-          <plugin name="Portraits of far away quest givers">
-            <description>Task cards show the portrait of a quest giver who is far away instead of grey noise, and taken assassination tasks show the target.</description>
-            <image path="fomod\images\shot_tasklist_b.jpg" />
-            <conditionFlags><flag name="en_offline">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
           <plugin name="Icon frames">
             <description>A thin frame with a cut corner around portraits and pictures on task cards, PDA notifications, the Contacts tab and the Encyclopedia.</description>
-            <image path="fomod\images\shot_contacts_list.jpg" />
+            <image path="fomod\images\frames.jpg" />
             <conditionFlags><flag name="en_frames">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -97,7 +93,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Expanded PDA Statistic" type="SelectAny"><plugins order="Explicit">
           <plugin name="Expanded PDA Statistic">
-            <description>A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Replaces SoC style PDA statistic window; its saved data is kept.</description>
+            <description>A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Co-author: qqq (SoC style PDA statistic window). Replaces SoC style PDA statistic window; its saved data is kept.</description>
             <image path="fomod\images\shot_stat_main.jpg" />
             <conditionFlags><flag name="en_statistic">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -149,24 +145,23 @@
         <group name="Expanded Notification Sounds" type="SelectAny"><plugins order="Explicit">
           <plugin name="Expanded Notification Sounds">
             <description>Choose the sound and volume of every type of PDA notification in MCM, or mute it. 11 new sounds and 15 slots for your own. Nothing changes until you pick a sound.</description>
-            <image path="fomod\images\sounds_en.jpg" />
+            <image path="fomod\images\shot_sounds.jpg" />
             <conditionFlags><flag name="en_sounds">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
     </installStep>
-    <installStep name="Waypoint and Map Pins">
+    <installStep name="Simplified Personal Adjustable Waypoints">
       <visible>
         <dependencies operator="And">
           <flagDependency flag="lang" value="en" />
         </dependencies>
       </visible>
       <optionalFileGroups order="Explicit">
-        <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
-          <plugin name="Waypoint and Map Pins">
-            <description>Right-click the PDA map to set a waypoint, or a pin with an optional name (shown above it), an optional description (shown when the mouse is over it) and one of ten icons, and to edit or remove them. A cut-down Personal Adjustable Waypoint by Catspaw: HUD markers, hotkeys, cartography mode, map ping, the autotag reticle, pin colours, locks and the big icon sets are removed, and Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".</description>
-            <image path="fomod\images\pins_en.jpg" />
+        <group name="Simplified Personal Adjustable Waypoints" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Simplified Personal Adjustable Waypoints">
+            <description>A lighter version of the mod "Personal Adjustable Waypoint" by CatsPaw (original mod: CatsPaw). I kept only the waypoint and the pins on the map and left out the features of the original that I find excessive, to my own taste: HUD markers, hotkeys, cartography mode, map ping, the autotag reticle, pin colours, locks and the big icon sets. Right-click the PDA map to set, move or cancel a waypoint, or to add a pin with an optional name (shown above it), an optional description (shown when the mouse is over it) and one of ten icons; edit or remove pins the same way. Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".</description>
             <conditionFlags><flag name="en_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -183,7 +178,7 @@
         <group name="Map Zoom" type="SelectAny"><plugins order="Explicit">
           <plugin name="Map Zoom">
             <description>Lets you zoom the PDA map in much closer. The limit is set in MCM, page PDA Expanded, from 6 (unmodded) to 30; 27 by default. A change works after a game restart. Replaces Advanced map scale in the PDA.</description>
-            <image path="fomod\images\shot_zoom_out.jpg" />
+            <image path="fomod\images\shot_map_zoom.jpg" />
             <conditionFlags><flag name="en_zoom">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -205,13 +200,13 @@
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
           <plugin name="HD maps, default resolution">
-            <description>Improved PDA maps of all levels and of the whole Zone in the resolution of the game's maps: level maps up to 2048 px, the global map 4096x8192. Takes less video memory. Needs DirectX 10/11.</description>
+            <description>Improved PDA maps of all levels and of the whole Zone in the resolution of the game's maps: level maps up to 2048 px, the global map 4096x8192. Takes less video memory. Needs DirectX 10/11. HD Map by Invertlook.</description>
             <image path="fomod\images\map_res_en.jpg" />
             <conditionFlags><flag name="en_map_light">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
           <plugin name="HD maps, upscaled resolution">
-            <description>The same maps in up to twice the resolution on each side: level maps up to 4096 px, the global map 8192x16384. Sharper when you zoom in, takes about four times the video memory. Needs DirectX 10/11.</description>
+            <description>The same maps in up to twice the resolution on each side: level maps up to 4096 px, the global map 8192x16384. Sharper when you zoom in, takes about four times the video memory. Needs DirectX 10/11. HD Map by Invertlook.</description>
             <image path="fomod\images\map_res_en.jpg" />
             <conditionFlags><flag name="en_map_sharp">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -224,7 +219,7 @@
             <conditionFlags><flag name="en_meadow_default">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
-          <plugin name="Redux X Meadow">
+          <plugin name='GAMMA + mod "Redux X Meadow" (enable ONLY with "RxM" mod)'>
             <description>The Meadow map made for the level of "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.</description>
             <image path="fomod\images\meadow_en.jpg" />
             <conditionFlags><flag name="en_meadow_redux">on</flag></conditionFlags>
@@ -265,12 +260,6 @@
             <description>"Bring item" quests show the exact item, hunting quests show the mutant.</description>
             <image path="fomod\images\quest_items.jpg" />
             <conditionFlags><flag name="en_quest">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name="Larger message portraits">
-            <description>The NPC portrait in PDA messages on the HUD is twice as big. The size is set in MCM.</description>
-            <image path="fomod\images\shot_hud_messages.jpg" />
-            <conditionFlags><flag name="en_portraits">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="NPC portraits fix">
@@ -448,7 +437,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Задания в КПК" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Tasklist (список заданий)">
-            <description>Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. С Better Contacts кнопки «Сдать» и «Отменить» открывают там разговор с заказчиком, без него срабатывают сразу. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.</description>
+            <description>Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. С Better Contacts кнопки «Сдать» и «Отменить» открывают там разговор с заказчиком, без него срабатывают сразу. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2 от ONLYTILT, отключите этот мод.</description>
             <image path="fomod\images\shot_tasklist_a.jpg" />
             <conditionFlags><flag name="ru_tasklist">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -471,22 +460,16 @@
       <optionalFileGroups order="Explicit">
         <group name="Доска заданий" type="SelectAny"><plugins order="Explicit">
           <plugin name="Better Taskboard (доска заданий)">
-            <description>Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника. Задания отменяются в Better Tasklist, Better Contacts или лично. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.</description>
-            <image path="fomod\images\frames.jpg" />
+            <description>Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника. Задания отменяются в Better Tasklist, Better Contacts или лично. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3 от 1xaxa, отключите его и Taskboard Redesign Fixes.</description>
+            <image path="fomod\images\shot_taskboard.jpg" />
             <conditionFlags><flag name="ru_taskboard">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
         <group name="Карточки заданий" type="SelectAny"><plugins order="Explicit">
-          <plugin name="Портреты далёких заказчиков">
-            <description>На карточках вместо серого шума показывается портрет далёкого заказчика, а во взятых заказах на убийство показана цель.</description>
-            <image path="fomod\images\shot_tasklist_b.jpg" />
-            <conditionFlags><flag name="ru_offline">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
           <plugin name="Рамки для картинок">
             <description>Тонкая рамка со срезанным углом вокруг портретов и картинок на карточках заданий, в уведомлениях КПК, на вкладке «Контакты» и в справочнике.</description>
-            <image path="fomod\images\shot_contacts_list.jpg" />
+            <image path="fomod\images\frames.jpg" />
             <conditionFlags><flag name="ru_frames">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -508,7 +491,7 @@
       <optionalFileGroups order="Explicit">
         <group name="Expanded PDA Statistic" type="SelectAny"><plugins order="Explicit">
           <plugin name="Expanded PDA Statistic (статистика)">
-            <description>Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Заменяет SoC style PDA statistic window, накопленные данные сохраняются.</description>
+            <description>Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Соавтор: qqq (SoC style PDA statistic window). Заменяет SoC style PDA statistic window, накопленные данные сохраняются.</description>
             <image path="fomod\images\shot_stat_main.jpg" />
             <conditionFlags><flag name="ru_statistic">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -560,24 +543,23 @@
         <group name="Expanded Notification Sounds" type="SelectAny"><plugins order="Explicit">
           <plugin name="Expanded Notification Sounds (звуки)">
             <description>В MCM можно выбрать звук и громкость для каждого типа уведомлений КПК или выключить его. 11 новых звуков и 15 мест для своих. Пока вы ничего не выбрали, звуки остаются прежними.</description>
-            <image path="fomod\images\sounds_ru.jpg" />
+            <image path="fomod\images\shot_sounds.jpg" />
             <conditionFlags><flag name="ru_sounds">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
     </installStep>
-    <installStep name="Waypoint and Map Pins: метки на карте">
+    <installStep name="Simplified Personal Adjustable Waypoints: метки на карте">
       <visible>
         <dependencies operator="And">
           <flagDependency flag="lang" value="ru" />
         </dependencies>
       </visible>
       <optionalFileGroups order="Explicit">
-        <group name="Waypoint and Map Pins" type="SelectAny"><plugins order="Explicit">
-          <plugin name="Waypoint and Map Pins (метки)">
-            <description>Правой кнопкой по карте КПК ставится путевая точка или метка с необязательным названием (над меткой), необязательным описанием (при наведении мыши) и одним из десяти значков; их можно изменить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw: убраны метки на экране, горячие клавиши, режим картографии, «пинг» карты, прицел автометок, цвета меток, замки и большие наборы значков, а Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».</description>
-            <image path="fomod\images\pins_ru.jpg" />
+        <group name="Simplified Personal Adjustable Waypoints" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Simplified Personal Adjustable Waypoints (метки)">
+            <description>Облегчённая версия мода «Personal Adjustable Waypoint» от CatsPaw (оригинальный мод: CatsPaw). Я оставил только путевую точку и метки на карте, а всё, что в оригинале на мой вкус лишнее, убрал: метки на экране, горячие клавиши, режим картографии, «пинг» карты, прицел автометок, цвета меток, замки и большие наборы значков. Правой кнопкой по карте КПК ставится, переносится и отменяется путевая точка, а также добавляется метка с необязательным названием (над меткой), необязательным описанием (при наведении мыши) и одним из десяти значков; метки меняются и удаляются так же. Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».</description>
             <conditionFlags><flag name="ru_pins">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -594,7 +576,7 @@
         <group name="Map Zoom" type="SelectAny"><plugins order="Explicit">
           <plugin name="Map Zoom (приближение карты)">
             <description>Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.</description>
-            <image path="fomod\images\shot_zoom_out.jpg" />
+            <image path="fomod\images\shot_map_zoom.jpg" />
             <conditionFlags><flag name="ru_zoom">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
@@ -616,13 +598,13 @@
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
           <plugin name="HD карты, обычное разрешение">
-            <description>Улучшенные карты КПК всех локаций и всей Зоны в разрешении карт игры: локации до 2048 px, общая карта 4096x8192. Занимают меньше видеопамяти. Нужен DirectX 10/11.</description>
+            <description>Улучшенные карты КПК всех локаций и всей Зоны в разрешении карт игры: локации до 2048 px, общая карта 4096x8192. Занимают меньше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.</description>
             <image path="fomod\images\map_res_ru.jpg" />
             <conditionFlags><flag name="ru_map_light">on</flag></conditionFlags>
             <typeDescriptor><type name="Optional" /></typeDescriptor>
           </plugin>
           <plugin name="HD карты, увеличенное разрешение">
-            <description>Те же карты в разрешении до двух раз выше по каждой стороне: локации до 4096 px, общая карта 8192x16384. Чётче при приближении, занимают примерно вчетверо больше видеопамяти. Нужен DirectX 10/11.</description>
+            <description>Те же карты в разрешении до двух раз выше по каждой стороне: локации до 4096 px, общая карта 8192x16384. Чётче при приближении, занимают примерно вчетверо больше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.</description>
             <image path="fomod\images\map_res_ru.jpg" />
             <conditionFlags><flag name="ru_map_sharp">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
@@ -635,7 +617,7 @@
             <conditionFlags><flag name="ru_meadow_default">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
-          <plugin name="Redux X Meadow">
+          <plugin name="GAMMA + мод «Redux X Meadow» (включать ТОЛЬКО с модом «RxM»)">
             <description>Карта Поляны для локации из мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.</description>
             <image path="fomod\images\meadow_ru.jpg" />
             <conditionFlags><flag name="ru_meadow_redux">on</flag></conditionFlags>
@@ -676,12 +658,6 @@
             <description>В заданиях «принеси предмет» показан именно нужный предмет, в заданиях на охоту показан сам мутант.</description>
             <image path="fomod\images\quest_items.jpg" />
             <conditionFlags><flag name="ru_quest">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name="Крупные портреты в сообщениях">
-            <description>Портрет NPC в сообщениях КПК на экране вдвое крупнее. Размер настраивается в MCM.</description>
-            <image path="fomod\images\shot_hud_messages.jpg" />
-            <conditionFlags><flag name="ru_portraits">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
           <plugin name="Исправление портретов NPC">
@@ -885,15 +861,6 @@
       <pattern>
         <dependencies operator="And">
           <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_offline" value="on" />
-        </dependencies>
-        <files>
-          <folder source="03 Offline portraits fix\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
           <flagDependency flag="en_frames" value="on" />
         </dependencies>
         <files>
@@ -979,15 +946,6 @@
         </dependencies>
         <files>
           <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_portraits" value="on" />
-        </dependencies>
-        <files>
-          <folder source="07 Larger message portraits\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>
@@ -1307,15 +1265,6 @@
       <pattern>
         <dependencies operator="And">
           <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_offline" value="on" />
-        </dependencies>
-        <files>
-          <folder source="03 Offline portraits fix\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
           <flagDependency flag="ru_frames" value="on" />
         </dependencies>
         <files>
@@ -1401,15 +1350,6 @@
         </dependencies>
         <files>
           <folder source="02 Quest item pictures\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_portraits" value="on" />
-        </dependencies>
-        <files>
-          <folder source="07 Larger message portraits\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
       <pattern>

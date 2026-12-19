@@ -28,6 +28,7 @@ end
 
 function mcm_page()
     local gr = {
+        { id = "credits", type = "desc", text = "ui_mcm_pawsys_credits" },
         { id = "wp_clear_dist", type = "track", val = 2, min = 0, max = 50, step = 1, def = defaults.wp_clear_dist },
         { id = "uisound",       type = "check", val = 1, def = defaults.uisound },
         { id = "wipe_all",      type = "check", val = 1, def = defaults.wipe_all },

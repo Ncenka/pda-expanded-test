@@ -22,8 +22,8 @@ def o(key, default, picture, name, text, *folders):
 PAGES = [
     (('Better Tasklist and Better Contacts', 'Better Tasklist и Better Contacts'), {}, [('Tasks in the PDA', 'Задания в КПК', ANY, [
         o('tasklist', REC, 'shot_tasklist_a.jpg', ('Better Tasklist', 'Better Tasklist (список заданий)'), (
-            'Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. With Better Contacts the Turn in and Cancel buttons open the conversation with the giver there; without it they act at once. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2; disable that mod.',
-            'Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. С Better Contacts кнопки «Сдать» и «Отменить» открывают там разговор с заказчиком, без него срабатывают сразу. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2, отключите этот мод.'),
+            'Adds a list of your tasks to the PDA map tab, with filters. You can make a task active, show it on the map, turn it in or abandon it. With Better Contacts the Turn in and Cancel buttons open the conversation with the giver there; without it they act at once. A task turned in from the PDA pays money in place of reward items: the whole reward comes in one message, rounded up to 50. All patches are included. Based on PDA My Tasks2 by ONLYTILT; disable that mod.',
+            'Добавляет на вкладку карты КПК список ваших заданий с фильтрами. Задание можно сделать активным, показать на карте, сдать или отменить. С Better Contacts кнопки «Сдать» и «Отменить» открывают там разговор с заказчиком, без него срабатывают сразу. При сдаче из КПК вместо предметов выплачиваются деньги: вся награда приходит одним сообщением и округляется вверх до 50. Все патчи уже включены. Основано на PDA My Tasks2 от ONLYTILT, отключите этот мод.'),
           '10 Better Tasklist', '12 Task Rules'),
         o('contacts', REC, 'shot_contacts_list.jpg', ('Better Contacts', 'Better Contacts (контакты)'), (
             'A new Contacts tab: the people who gave you tasks, people you talked to and people nearby, with role, place, reputation and restock time, "Show on map" and pins. Tasks are turned in and cancelled there in a conversation with the NPC, with the lines of the talk in person; storyline tasks ask you to come in person. A task turned in from the PDA pays money in place of reward items, as in Better Tasklist. Works with or without Better Tasklist.',
@@ -31,15 +31,12 @@ PAGES = [
           '11 Better Contacts', '12 Task Rules')])]),
     (('Better Taskboard', 'Better Taskboard'), {}, [
         ('Taskboard', 'Доска заданий', ANY, [
-            o('taskboard', REC, 'frames.jpg', ('Better Taskboard', 'Better Taskboard (доска заданий)'), (
-                'A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, and a choice of bounty targets and stashes. Tasks are cancelled in Better Tasklist, Better Contacts or in person. Fixes are included: long text stays inside its box, fetch tasks name the right item. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3; disable that mod and Taskboard Redesign Fixes.',
-                'Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника. Задания отменяются в Better Tasklist, Better Contacts или лично. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3, отключите его и Taskboard Redesign Fixes.'),
+            o('taskboard', REC, 'shot_taskboard.jpg', ('Better Taskboard', 'Better Taskboard (доска заданий)'), (
+                'A redesigned PDA taskboard: task cards with portraits, pictures and reward estimates, and a choice of bounty targets and stashes. Tasks are cancelled in Better Tasklist, Better Contacts or in person. Fixes are included: long text stays inside its box, fetch tasks name the right item. Pictures of kill targets are black and white. Based on PDA Taskboard Redesign 1.3 by 1xaxa; disable that mod and Taskboard Redesign Fixes.',
+                'Переделанная доска заданий КПК: карточки с портретами, картинками и примерной наградой, выбор цели охоты и тайника. Задания отменяются в Better Tasklist, Better Contacts или лично. Исправления включены: длинный текст не вылезает за рамку, в заданиях «принеси предмет» указан верный предмет. Картинки целей в заказах на убийство чёрно-белые. Основано на PDA Taskboard Redesign 1.3 от 1xaxa, отключите его и Taskboard Redesign Fixes.'),
               '20 Better Taskboard', '05 Black and white targets')]),
         ('Task cards', 'Карточки заданий', ANY, [
-            o('offline', REC, 'shot_tasklist_b.jpg', ('Portraits of far away quest givers', 'Портреты далёких заказчиков'), (
-                'Task cards show the portrait of a quest giver who is far away instead of grey noise, and taken assassination tasks show the target.',
-                'На карточках вместо серого шума показывается портрет далёкого заказчика, а во взятых заказах на убийство показана цель.'), '03 Offline portraits fix'),
-            o('frames', REC, 'shot_contacts_list.jpg', ('Icon frames', 'Рамки для картинок'), (
+            o('frames', REC, 'frames.jpg', ('Icon frames', 'Рамки для картинок'), (
                 'A thin frame with a cut corner around portraits and pictures on task cards, PDA notifications, the Contacts tab and the Encyclopedia.',
                 'Тонкая рамка со срезанным углом вокруг портретов и картинок на карточках заданий, в уведомлениях КПК, на вкладке «Контакты» и в справочнике.'), '04 Icon frames'),
             o('crosshair', REC, 'crosshair.jpg', ('Kill target crosshair', 'Прицел на цели'), (
@@ -47,8 +44,8 @@ PAGES = [
                 'Прицельная сетка на лице цели в заказах на убийство. Нужен Better Taskboard.'), '06 Kill target crosshair')])]),
     (('Expanded PDA Statistic', 'Expanded PDA Statistic'), {}, [('Expanded PDA Statistic', 'Expanded PDA Statistic', ANY, [
         o('statistic', REC, 'shot_stat_main.jpg', ('Expanded PDA Statistic', 'Expanded PDA Statistic (статистика)'), (
-            'A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Replaces SoC style PDA statistic window; its saved data is kept.',
-            'Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Заменяет SoC style PDA statistic window, накопленные данные сохраняются.'),
+            'A new Statistics tab like in Shadow of Chernobyl: kills by mutant, faction and rank, deaths, money and more. The Encyclopedia marks articles you have read. Co-author: qqq (SoC style PDA statistic window). Replaces SoC style PDA statistic window; its saved data is kept.',
+            'Новая вкладка статистики, как в «Тени Чернобыля»: убийства по видам мутантов, группировкам и рангам, смерти, деньги и другое. В справочнике отмечаются прочитанные статьи. Соавтор: qqq (SoC style PDA statistic window). Заменяет SoC style PDA statistic window, накопленные данные сохраняются.'),
           '30 Expanded PDA Statistic')])]),
     (('PDA Relations Redesign', 'PDA Relations Redesign: отношения'), {}, [('PDA Relations Redesign', 'PDA Relations Redesign', ANY, [
         o('relations', REC, 'shot_relations_a.jpg', ('PDA Relations Redesign', 'PDA Relations Redesign (отношения)'), (
@@ -61,17 +58,17 @@ PAGES = [
             'Пишите свои заметки и раскладывайте их по разделам. Окно открывается клавишей Home (меняется в MCM), прочитать заметки можно и в справочнике КПК. Заметки хранятся в сохранении.'),
           '40 PDA Notes')])]),
     (('Expanded Notification Sounds', 'Expanded Notification Sounds'), {}, [('Expanded Notification Sounds', 'Expanded Notification Sounds', ANY, [
-        o('sounds', REC, 'sounds_{l}.jpg', ('Expanded Notification Sounds', 'Expanded Notification Sounds (звуки)'), (
+        o('sounds', REC, 'shot_sounds.jpg', ('Expanded Notification Sounds', 'Expanded Notification Sounds (звуки)'), (
             'Choose the sound and volume of every type of PDA notification in MCM, or mute it. 11 new sounds and 15 slots for your own. Nothing changes until you pick a sound.',
             'В MCM можно выбрать звук и громкость для каждого типа уведомлений КПК или выключить его. 11 новых звуков и 15 мест для своих. Пока вы ничего не выбрали, звуки остаются прежними.'),
           '50 Expanded Notification Sounds')])]),
-    (('Waypoint and Map Pins', 'Waypoint and Map Pins: метки на карте'), {}, [('Waypoint and Map Pins', 'Waypoint and Map Pins', ANY, [
-        o('pins', REC, 'pins_{l}.jpg', ('Waypoint and Map Pins', 'Waypoint and Map Pins (метки)'), (
-            'Right-click the PDA map to set a waypoint, or a pin with an optional name (shown above it), an optional description (shown when the mouse is over it) and one of ten icons, and to edit or remove them. A cut-down Personal Adjustable Waypoint by Catspaw: HUD markers, hotkeys, cartography mode, map ping, the autotag reticle, pin colours, locks and the big icon sets are removed, and Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".',
-            'Правой кнопкой по карте КПК ставится путевая точка или метка с необязательным названием (над меткой), необязательным описанием (при наведении мыши) и одним из десяти значков; их можно изменить и удалить. Урезанный Personal Adjustable Waypoint от Catspaw: убраны метки на экране, горячие клавиши, режим картографии, «пинг» карты, прицел автометок, цвета меток, замки и большие наборы значков, а Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».'),
+    (('Simplified Personal Adjustable Waypoints', 'Simplified Personal Adjustable Waypoints: метки на карте'), {}, [('Simplified Personal Adjustable Waypoints', 'Simplified Personal Adjustable Waypoints', ANY, [
+        o('pins', REC, None, ('Simplified Personal Adjustable Waypoints', 'Simplified Personal Adjustable Waypoints (метки)'), (
+            'A lighter version of the mod "Personal Adjustable Waypoint" by CatsPaw (original mod: CatsPaw). I kept only the waypoint and the pins on the map and left out the features of the original that I find excessive, to my own taste: HUD markers, hotkeys, cartography mode, map ping, the autotag reticle, pin colours, locks and the big icon sets. Right-click the PDA map to set, move or cancel a waypoint, or to add a pin with an optional name (shown above it), an optional description (shown when the mouse is over it) and one of ten icons; edit or remove pins the same way. Fair Fast Travel cannot travel to new pins. Disable "330- Personal Adjustable Waypoint - Catspaw".',
+            'Облегчённая версия мода «Personal Adjustable Waypoint» от CatsPaw (оригинальный мод: CatsPaw). Я оставил только путевую точку и метки на карте, а всё, что в оригинале на мой вкус лишнее, убрал: метки на экране, горячие клавиши, режим картографии, «пинг» карты, прицел автометок, цвета меток, замки и большие наборы значков. Правой кнопкой по карте КПК ставится, переносится и отменяется путевая точка, а также добавляется метка с необязательным названием (над меткой), необязательным описанием (при наведении мыши) и одним из десяти значков; метки меняются и удаляются так же. Fair Fast Travel не может перемещаться к новым меткам. Отключите «330- Personal Adjustable Waypoint - Catspaw».'),
           '65 Waypoint and Map Pins')])]),
     (('Map Zoom', 'Map Zoom: приближение карты'), {}, [('Map Zoom', 'Map Zoom', ANY, [
-        o('zoom', REC, 'shot_zoom_out.jpg', ('Map Zoom', 'Map Zoom (приближение карты)'), (
+        o('zoom', REC, 'shot_map_zoom.jpg', ('Map Zoom', 'Map Zoom (приближение карты)'), (
             'Lets you zoom the PDA map in much closer. The limit is set in MCM, page PDA Expanded, from 6 (unmodded) to 30; 27 by default. A change works after a game restart. Replaces Advanced map scale in the PDA.',
             'Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.'),
           '60 Map Zoom')])]),
@@ -81,16 +78,16 @@ PAGES = [
                 'No map is installed: the game keeps the maps it has. The two choices below do nothing.',
                 'Карты не ставятся: в игре остаются те, что есть. Два следующих выбора ничего не меняют.')),
             o('map_light', OPT, 'map_res_{l}.jpg', ('HD maps, default resolution', 'HD карты, обычное разрешение'), (
-                "Improved PDA maps of all levels and of the whole Zone in the resolution of the game's maps: level maps up to 2048 px, the global map 4096x8192. Takes less video memory. Needs DirectX 10/11.",
-                'Улучшенные карты КПК всех локаций и всей Зоны в разрешении карт игры: локации до 2048 px, общая карта 4096x8192. Занимают меньше видеопамяти. Нужен DirectX 10/11.')),
+                "Improved PDA maps of all levels and of the whole Zone in the resolution of the game's maps: level maps up to 2048 px, the global map 4096x8192. Takes less video memory. Needs DirectX 10/11. HD Map by Invertlook.",
+                'Улучшенные карты КПК всех локаций и всей Зоны в разрешении карт игры: локации до 2048 px, общая карта 4096x8192. Занимают меньше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.')),
             o('map_sharp', REC, 'map_res_{l}.jpg', ('HD maps, upscaled resolution', 'HD карты, увеличенное разрешение'), (
-                'The same maps in up to twice the resolution on each side: level maps up to 4096 px, the global map 8192x16384. Sharper when you zoom in, takes about four times the video memory. Needs DirectX 10/11.',
-                'Те же карты в разрешении до двух раз выше по каждой стороне: локации до 4096 px, общая карта 8192x16384. Чётче при приближении, занимают примерно вчетверо больше видеопамяти. Нужен DirectX 10/11.'))]),
+                'The same maps in up to twice the resolution on each side: level maps up to 4096 px, the global map 8192x16384. Sharper when you zoom in, takes about four times the video memory. Needs DirectX 10/11. HD Map by Invertlook.',
+                'Те же карты в разрешении до двух раз выше по каждой стороне: локации до 4096 px, общая карта 8192x16384. Чётче при приближении, занимают примерно вчетверо больше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.'))]),
         ('Meadow (Pole) level', 'Локация «Поляна»', ONE, [
             o('meadow_default', REC, 'meadow_{l}.jpg', ('Default GAMMA Meadow', 'Поляна из обычной GAMMA'), (
                 'Pick this if you do not use the mod "S.T.A.L.K.E.R. Anomaly Redux X Meadow".',
                 'Выбирайте, если у вас нет мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow».')),
-            o('meadow_redux', OPT, 'meadow_{l}.jpg', ('Redux X Meadow', 'Redux X Meadow'), (
+            o('meadow_redux', OPT, 'meadow_{l}.jpg', ('GAMMA + mod "Redux X Meadow" (enable ONLY with "RxM" mod)', 'GAMMA + мод «Redux X Meadow» (включать ТОЛЬКО с модом «RxM»)'), (
                 'The Meadow map made for the level of "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.',
                 'Карта Поляны для локации из мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.'))]),
         ('Clouds', 'Облака', ONE, [
@@ -106,9 +103,6 @@ PAGES = [
             o('quest', REC, 'quest_items.jpg', ('Exact quest item pictures', 'Картинки нужных предметов'), (
                 '"Bring item" quests show the exact item, hunting quests show the mutant.',
                 'В заданиях «принеси предмет» показан именно нужный предмет, в заданиях на охоту показан сам мутант.'), '02 Quest item pictures'),
-            o('portraits', REC, 'shot_hud_messages.jpg', ('Larger message portraits', 'Крупные портреты в сообщениях'), (
-                'The NPC portrait in PDA messages on the HUD is twice as big. The size is set in MCM.',
-                'Портрет NPC в сообщениях КПК на экране вдвое крупнее. Размер настраивается в MCM.'), '07 Larger message portraits'),
             o('npcfix', REC, 'npc_portraits_{l}.jpg', ('NPC portraits fix', 'Исправление портретов NPC'), (
                 "NPCs from Dux's Innemurable Characters Kit (base GAMMA) get a face of the same faction instead of an emblem. Works after a game restart.",
                 "NPC из Dux's Innemurable Characters Kit (есть в базовой GAMMA) получают лицо своей группировки вместо эмблемы. Действует после перезапуска игры."), '08 NPC portraits fix')]),
@@ -185,11 +179,12 @@ def flags(depth, lang, keys):
 
 def option(lang, opt, flag):
     i = 0 if lang == 'en' else 1
-    picture = opt['picture'].replace('{l}', lang)
-    assert os.path.exists(os.path.join(ROOT, 'src', 'fomod', 'images', picture)), picture
+    picture = opt['picture'] and opt['picture'].replace('{l}', lang)    # None: the option has no picture
+    assert picture is None or os.path.exists(os.path.join(ROOT, 'src', 'fomod', 'images', picture)), picture
     w(5, '<plugin name=%s>' % quoteattr(opt['name'][i]))
     w(6, '<description>%s</description>' % escape(opt['text'][i]))
-    w(6, '<image path="fomod\\images\\%s" />' % picture)
+    if picture:
+        w(6, '<image path="fomod\\images\\%s" />' % picture)
     w(6, '<conditionFlags><flag name="%s">%s</flag></conditionFlags>' % flag)
     w(6, '<typeDescriptor><type name="%s" /></typeDescriptor>' % opt['default'])
     w(5, '</plugin>')
@@ -225,7 +220,7 @@ def pattern(lang, keys, folders):
     w(4, '</files>')
     w(3, '</pattern>')
 
-ALWAYS = ['00 Core', '99 FE Transparent Task Board Icon']    # 99: only a launcher (Fatal Error, MAC) shows this icon
+ALWAYS = ['00 Core', '03 Offline portraits fix', '07 Larger message portraits', '99 FE Transparent Task Board Icon']    # 03, 07: always (MCM sets them); 99: only a launcher (Fatal Error, MAC) shows this icon
 used = set(ALWAYS)
 w(0, '<?xml version="1.0" encoding="UTF-8"?>')
 w(0, '<!-- Written by tools/installer/make_fomod.py: change the table there -->')

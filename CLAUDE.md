@@ -6,7 +6,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 ## Decisions (Expand, 2026-12-16)
 
 - Page order: Language, Better Tasklist, Better Taskboard, Expanded PDA Statistic, PDA Relations Redesign, PDA Notes,
-  Expanded Notification Sounds, Waypoint and Map Pins, Map Zoom, HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has a picture and text.
+  Expanded Notification Sounds, Simplified Personal Adjustable Waypoints (part 65; credit CatsPaw), Map Zoom, HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has text and one picture (65 has none). Always installed, no option: 03 Offline portraits fix and 07 Larger message portraits (MCM sets them). Credits in the FOMOD text, README and MCM: ONLYTILT (Better Tasklist), 1xaxa (Better Taskboard), qqq (Statistic co-author), Invertlook (HD Map), CatsPaw (65).
 - All authors gave permission for the merged parts (Expand, 2026-12-16), Catspaw (65) and DeadEnvoy (map ground, 70-79) included.
 - Reward: only tasks turned in from the PDA. **MCM** `pda_map_tasks/compensation_percent` (40); **fixed**: one message,
   round up to 50 (`better_tasklist_reward.script`). No money = no message, no rounding. Money paid later by a timer is separate.
@@ -123,7 +123,7 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 - Merged mods' folders archived in `D:\Claude Mods\_retired-mods`. Their MO2 live mods `PDA Notification Sounds` and
   `SoC style PDA statistic window (Claude live)` point at nothing: Expand removes them. GitHub repos unchanged.
 - GitHub: `expand0501/pda-expanded`, public (Expand, 2026-12-16); 2.1.6 is a prerelease.
-- Installer pictures: game screenshots (`src/fomod/images/shot_*.jpg`, 1280x700, shared by EN and RU; one picture per option, a FOMOD plugin cannot show more) for tasklist, contacts, statistic, relations, notes, zoom, Living Devices and the far-away portraits; the rest are drawn by `tools/installer/pictures.py`. Missing real shots: `docs/installer-screenshots.md`.
+- Installer pictures: game screenshots (`src/fomod/images/shot_*.jpg`, 1280x700, shared by EN and RU; one picture per option, a FOMOD plugin cannot show more) for tasklist, contacts, taskboard, sounds (MCM), statistic, relations, notes, zoom, Living Devices and the far-away portraits; the rest are drawn by `tools/installer/pictures.py`. Missing real shots: `docs/installer-screenshots.md`.
 
 ## More detail
 

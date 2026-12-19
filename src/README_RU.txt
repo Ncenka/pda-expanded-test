@@ -1,4 +1,4 @@
-PDA Expanded 2.7.1 by Expand
+PDA Expanded 2.7.2 by Expand
 Для S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 и новее.
 
 Один мод для КПК. Нужные части выбираются в установщике:
@@ -12,7 +12,7 @@ PDA Expanded 2.7.1 by Expand
 - PDA Relations Redesign: понятная вкладка отношений с нашивками группировок, значками или числами.
 - PDA Notes: ваши заметки (клавиша Home, закрыть - Esc). В окне есть ползунок непрозрачности.
 - Expanded Notification Sounds: звук и громкость каждого уведомления КПК.
-- Waypoint and Map Pins: путевая точка и метки по правому клику на карте КПК.
+- Simplified Personal Adjustable Waypoints (облегчённая версия Personal Adjustable Waypoint от CatsPaw): путевая точка и метки по правому клику на карте КПК.
   Убрано из оригинала: метки на экране, горячие клавиши, режим картографии, «пинг» карты и прицел автометок. Fair Fast
   Travel не может перемещаться к новым меткам (быстрые метки, уже лежащие в сохранении, работают).
 - Map Zoom: карту КПК можно приближать сильнее, предел настраивается в MCM.
@@ -48,6 +48,7 @@ Expanded PDA Statistic, Заметки КПК, Expanded Notification Sounds, Personal Adju
 
 БЛАГОДАРНОСТИ
 Catspaw (Personal Adjustable Waypoint: скрипты, тексты и графика путевой точки и меток).
+ONLYTILT (PDA My Tasks2), 1xaxa (PDA Taskboard Redesign), qqq (соавтор SoC style PDA statistic window), Invertlook (HD Map).
 DeadEnvoy (Global Map Rework: местность на HD картах). Авторы PDA My Tasks2, PDA Taskboard Redesign, IL BetterMaps Grey, Advanced map scale in the PDA и
 S.T.A.L.K.E.R. Anomaly Redux X Meadow. iTheon и lizzardman (PDA Taskboard), Ncenka (Fatal Error),
 Erandis (Living Devices), Kos (значки тиров из GRIP). HD картинки и карты: Real-ESRGAN и рендеры моделей Anomaly.

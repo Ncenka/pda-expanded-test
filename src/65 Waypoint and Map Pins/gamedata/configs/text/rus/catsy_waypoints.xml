@@ -20,7 +20,7 @@
 		<text>Размещенный маркер точки маршрута отсутствовал в текущем сохранении, поэтому он был удален во избежании сбоя. Это сделано в целях безопастности и не должно повториться после вашего следующего сохранения.</text>
 	</string>
 	<string id ="ui_mcm_menu_pawsys">
-		<text>PAW</text>
+		<text>Simplified Personal Adjustable Waypoints</text>
 	</string>
 	<string id ="ui_mcm_menu_pawgen">
 		<text>Общие настройки</text>
@@ -697,5 +697,8 @@
 	</string>
 	<string id="ui_paw_hide_intro_header">
 		<text>$clr_tgrБольше не показывайте это сообщение</text>
+	</string>
+	<string id="ui_mcm_pawsys_credits">
+		<text>Облегчённая версия мода «Personal Adjustable Waypoint» от CatsPaw (оригинальный мод: CatsPaw). Оставлены только путевая точка и метки на карте.</text>
 	</string>
 </string_table>

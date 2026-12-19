@@ -93,4 +93,7 @@
 	<string id="ui_mcm_hpio_lower_pda_key_alone_desc">
 		<text>The lower key presses the game's reload key for you. On: keys that other mods send in answer to that press are dropped, because some answer it with Escape, which puts the PDA away instead. Off: those keys go through as usual.</text>
 	</string>
+	<string id="ui_mcm_hpio_credits">
+		<text>Credits: the HD maps of the installer are HD Map by Invertlook.</text>
+	</string>
 </string_table>

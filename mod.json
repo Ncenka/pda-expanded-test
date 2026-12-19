@@ -1,6 +1,6 @@
 {
   "name": "PDA Expanded",
-  "version": "2.7.1",
+  "version": "2.7.2",
   "zip": "PDA_Expanded_by_Expand_{version}",
   "versionFiles": [
     "src/README_EN.txt",

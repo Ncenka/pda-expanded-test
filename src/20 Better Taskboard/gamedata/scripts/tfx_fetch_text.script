@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.1 by Expand: Better Taskboard, fetch text
+-- PDA Expanded 2.7.2 by Expand: Better Taskboard, fetch text
 -- PDA Taskboard Redesign fills the "%s" of a fetch task description from the global dialogs._FETCH_TEXT,
 -- the item of the LAST fetch setup. Every card can then show the same item (e.g. "Rog himery") while the
 -- title and the real objective use the item saved for that task. Fill it from the task's own saved item.

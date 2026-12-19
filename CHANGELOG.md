@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.2
+
+Not tested in game.
+
+- Installer: new pictures for Better Contacts, Better Tasklist, Better Taskboard, Expanded Notification Sounds and Map Zoom; Icon frames show their frames picture again.
+- Installer: credits in the option text and in MCM: ONLYTILT (PDA My Tasks2), 1xaxa (PDA Taskboard Redesign), qqq (co-author of the statistic window), Invertlook (HD Map), CatsPaw (Personal Adjustable Waypoint).
+- Waypoint and Map Pins is now called "Simplified Personal Adjustable Waypoints" (installer, MCM page, readme); its text says it is a lighter version of CatsPaw's mod. It has no installer picture.
+- Portraits of far away quest givers and Larger message portraits are always installed, the installer options are gone (both are set in MCM: "offline portraits" switch and the portrait size).
+- Installer: the Redux X Meadow choice is renamed to GAMMA + mod "Redux X Meadow" (enable ONLY with "RxM" mod).
+
 ## 2.7.1
 
 Not tested in game.

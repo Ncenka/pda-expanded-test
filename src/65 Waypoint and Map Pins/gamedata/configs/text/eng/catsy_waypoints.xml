@@ -20,7 +20,7 @@
 		<text>Placed waypoint was missing from current save, so the task was cancelled to avoid a crash. This is a safety catch and shouldn't happen again after your next save.</text>
 	</string>
 	<string id ="ui_mcm_menu_pawsys">
-		<text>Adjustable Waypoint</text>
+		<text>Simplified Personal Adjustable Waypoints</text>
 	</string>
 	<string id ="ui_mcm_menu_pawgen">
 		<text>General Settings</text>
@@ -695,5 +695,8 @@ This message won't bother you again. Good hunting, %s.</text>
 	</string>
 	<string id="ui_paw_hide_intro_header">
 		<text>$clr_tgrDon't show this intro message again</text>
+	</string>
+	<string id="ui_mcm_pawsys_credits">
+		<text>A lighter version of the mod "Personal Adjustable Waypoint" by CatsPaw (original mod: CatsPaw). Only the waypoint and the map pins are kept.</text>
 	</string>
 </string_table>

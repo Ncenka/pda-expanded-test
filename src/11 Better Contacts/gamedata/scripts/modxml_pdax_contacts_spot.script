@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.1 by Expand: Contacts, the map marker of "Show on map" and "Check location"
+-- PDA Expanded 2.7.2 by Expand: Contacts, the map marker of "Show on map" and "Check location"
 -- A spot type of our own (picture of the game's VIP spot): the game gives ui_pda2_quest_npc_location to story NPCs, and
 -- the engine can't tell two spots of one type on one object apart, so moving our marker could take theirs away.
 

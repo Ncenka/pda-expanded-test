@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="windows-1251"?>
-<!-- PDA Expanded 2.7.1 by Expand: Expanded PDA Statistic -->
+<!-- PDA Expanded 2.7.2 by Expand: Expanded PDA Statistic -->
 <string_table>
 	<string id="ui_mcm_menu_socpda">
 		<text>Expanded PDA Statistic</text>
@@ -17,7 +17,7 @@
 		<text>Expanded PDA Statistic</text>
 	</string>
 	<string id="ui_mcm_socpda_credits">
-		<text>Expanded PDA Statistic, автор Expand. Возможности ПДА из Теней Чернобыля: счётчик смертей, подробная статистика убийств и пометки прочитанных статей в справочнике. Изменения применяются сразу.</text>
+		<text>Expanded PDA Statistic от Expand, соавтор: qqq (SoC style PDA statistic window). Возможности КПК из Теней Чернобыля: счётчик смертей, подробная статистика убийств и пометки прочитанных статей в справочнике. Изменения применяются сразу.</text>
 	</string>
 	<string id="ui_mcm_socpda_socpda_general_debug">
 		<text>Отладочный лог</text>

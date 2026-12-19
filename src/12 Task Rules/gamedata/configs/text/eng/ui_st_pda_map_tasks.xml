@@ -120,4 +120,7 @@
 	<string id="ui_mcm_pda_map_tasks_turn_in_item_tasks_desc">
 		<text>Allow turning in from the PDA the tasks that take items from the inventory when completed: fetch, courier, measurements, quest items. When off, such tasks are turned in personally only.</text>
 	</string>
+	<string id="ui_mcm_pda_map_tasks_credits">
+		<text>Better Tasklist by Expand. Based on PDA My Tasks2 by ONLYTILT.</text>
+	</string>
 </string_table>

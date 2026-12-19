@@ -1,4 +1,4 @@
-PDA Expanded 2.7.1 by Expand
+PDA Expanded 2.7.2 by Expand
 For S.T.A.L.K.E.R. Anomaly / G.A.M.M.A. 0.9.5.1 or newer.
 
 One mod for the PDA. Pick the parts in the installer:
@@ -13,7 +13,7 @@ One mod for the PDA. Pick the parts in the installer:
 - PDA Relations Redesign: a clearer Relations tab with faction patches, symbols or numbers.
 - PDA Notes: your own notes (Home key, Esc closes). The window has an opacity slider.
 - Expanded Notification Sounds: sound and volume of every PDA notification.
-- Waypoint and Map Pins: set a waypoint and map pins by right-clicking the PDA map.
+- Simplified Personal Adjustable Waypoints (a lighter version of Personal Adjustable Waypoint by CatsPaw): set a waypoint and map pins by right-clicking the PDA map.
   Removed from the original: HUD markers, hotkeys, cartography mode, map ping and the autotag reticle. Fair Fast Travel
   cannot travel to new pins (quick pins already in your save still work).
 - Map Zoom: zoom the PDA map in closer, limit in MCM.
@@ -48,6 +48,7 @@ removing it with a picture quest active has not been tested.
 
 CREDITS
 Catspaw (Personal Adjustable Waypoint: scripts, strings and art of the waypoint and pins).
+ONLYTILT (PDA My Tasks2), 1xaxa (PDA Taskboard Redesign), qqq (co-author of SoC style PDA statistic window), Invertlook (HD Map).
 DeadEnvoy (Global Map Rework: the ground of the HD maps). The authors of PDA My Tasks2, PDA Taskboard Redesign,
 IL BetterMaps Grey, Advanced map scale in the PDA and
 S.T.A.L.K.E.R. Anomaly Redux X Meadow. iTheon and lizzardman (PDA Taskboard), Ncenka (Fatal Error),
