@@ -5,5 +5,6 @@
 	<string id="st_pdax_ct_you"><text>You</text></string>
 	<string id="st_pdax_ct_close"><text>Close</text></string>
 	<string id="st_pdax_ct_caption_talk"><text>Conversation: %s</text></string>
+	<string id="st_pdax_ct_contact_info"><text>Contact registered</text></string>
 	<string id="st_pdax_ct_select_contact"><text>Select a contact on the left</text></string>
 </string_table>
