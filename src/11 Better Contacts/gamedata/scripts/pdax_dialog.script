@@ -1,9 +1,16 @@
--- Better Contacts: script-created PDA conversations.
--- Conversation callbacks are runtime-only; contact descriptions are saved by pdax_contacts.
+-- Better Contacts: table-driven PDA conversations.
+-- Contact descriptions are persistent; phrase callbacks and conversation state are runtime-only.
 
 local tr = game.translate_string
-local function say(talk, me, message)
-    talk.log[#talk.log + 1] = { me = me, text = message }
+
+local function say(talk, is_player, message)
+    talk.log[#talk.log + 1] = { me = is_player == true, text = message }
+end
+
+local function resolve_text(value)
+    if type(value) ~= "string" then return "" end
+    local ok, result = pcall(tr, value)
+    return ok and result or value
 end
 
 local function make_answers(answers, answers_string)
@@ -15,7 +22,7 @@ local function make_answers(answers, answers_string)
         end
         local string_id = answers_string and answers_string[i]
         if type(callback) == "function" and type(string_id) == "string" then
-            options[#options + 1] = { text = tr(string_id), callback = callback }
+            options[#options + 1] = { text = resolve_text(string_id), callback = callback }
         else
             printf("! [PDAX Dialog] answer %s needs a function and a localization id", i)
         end
@@ -26,41 +33,228 @@ end
 local custom_dialogs = {}
 local next_dialog_id = -1
 local DEFAULT_ICON = "ui\\ui_noise"
+local MAX_AUTO_PHRASES = 100
 
 local function register_dialog_contact(npc, npc_name)
     if type(npc) == "string" then
         return pdax_contacts.add_contact({
             id = npc_name and ("custom_" .. npc_name) or nil,
-            name = npc_name and tr(npc_name) or tr("st_pdax_ct_unknown"),
+            name = npc_name and resolve_text(npc_name) or resolve_text("st_pdax_ct_unknown"),
             icon = npc,
         })
     end
     if npc ~= nil then return pdax_contacts.add_contact(npc) end
-    return pdax_contacts.add_contact({ name = npc_name and tr(npc_name) or tr("st_pdax_ct_unknown"), icon = DEFAULT_ICON })
+    return pdax_contacts.add_contact({
+        name = npc_name and resolve_text(npc_name) or resolve_text("st_pdax_ct_unknown"),
+        icon = DEFAULT_ICON,
+    })
 end
 
--- npc may be a live object, a descriptor table, or an icon string (legacy form).
--- Optional seventh argument attaches the conversation to an existing contact_id.
-function create_dialog(npc, message, answers, answers_string, priority, npc_name, contact_id)
-    if type(message) ~= "string" then
-        printf("! [PDAX Dialog] create_dialog: message must be a string")
+-- Convert { phrase_0 = { id, text_id, functions, next_ids, is_player }, ... }
+-- into an id-indexed table. Text values are localization ids (or literal strings).
+local function index_phrases(source)
+    if type(source) ~= "table" then
+        printf("! [PDAX Dialog] create_dialog: phrases must be a table")
         return nil
     end
-    if answers ~= nil and type(answers) ~= "table" then
-        printf("! [PDAX Dialog] create_dialog: answers must be an array of functions")
-        return nil
+
+    local phrases = {}
+    for key, data in pairs(source) do
+        if type(data) ~= "table" then
+            printf("! [PDAX Dialog] phrase %s must be a table", tostring(key))
+            return nil
+        end
+
+        local id = tonumber(data[1])
+        if id == nil or type(data[2]) ~= "string" or type(data[5]) ~= "boolean" then
+            printf("! [PDAX Dialog] phrase %s must contain id, text and boolean is_player fields", tostring(key))
+            return nil
+        end
+        if phrases[id] then
+            printf("! [PDAX Dialog] duplicate phrase id %s", tostring(id))
+            return nil
+        end
+
+        local functions = data[3]
+        if functions ~= nil and type(functions) ~= "table" and type(functions) ~= "function" then
+            printf("! [PDAX Dialog] phrase %s functions must be a function or a table of functions", tostring(id))
+            return nil
+        end
+
+        local next_ids = data[4]
+        if next_ids ~= nil and type(next_ids) ~= "table" and type(next_ids) ~= "number" then
+            printf("! [PDAX Dialog] phrase %s next ids must be a table or nil", tostring(id))
+            return nil
+        end
+        if type(next_ids) == "number" then next_ids = { next_ids } end
+
+        phrases[id] = {
+            id = id,
+            text = data[2],
+            functions = functions,
+            next_ids = next_ids,
+            is_player = data[5],
+        }
     end
-    if answers_string ~= nil and type(answers_string) ~= "table" then
-        printf("! [PDAX Dialog] create_dialog: answers_string must be an array of localization ids")
+
+    return phrases
+end
+
+local function run_functions(talk, phrase)
+    local functions = phrase.functions
+    if type(functions) == "function" then
+        functions = { functions }
+    end
+    if not functions then return true end
+
+    for index, callback in ipairs(functions) do
+        if type(callback) ~= "function" then
+            printf("! [PDAX Dialog] phrase %s function %s is not callable", tostring(phrase.id), tostring(index))
+        else
+            local ok, err = pcall(callback, talk, phrase.id)
+            if not ok then
+                printf("! [PDAX Dialog] function in phrase %s failed: %s", tostring(phrase.id), tostring(err))
+                return false
+            end
+        end
+    end
+    return true
+end
+
+local process_phrase
+local process_next
+
+local function end_phrase_chain(talk)
+    talk.replies = {}
+    talk.ended = true
+end
+
+local function execute_phrase(talk, phrase, already_said, depth)
+    if not already_said then
+        say(talk, phrase.is_player, resolve_text(phrase.text))
+    end
+
+    if not run_functions(talk, phrase) then
+        end_phrase_chain(talk)
+        return
+    end
+
+    process_next(talk, phrase.next_ids, (depth or 0) + 1)
+end
+
+process_phrase = function(talk, phrase_id, depth)
+    depth = depth or 0
+    if depth > MAX_AUTO_PHRASES then
+        printf("! [PDAX Dialog] too many consecutive automatic phrases; possible phrase loop")
+        end_phrase_chain(talk)
+        return
+    end
+
+    local phrase = talk.phrases[tonumber(phrase_id)]
+    if not phrase then
+        printf("! [PDAX Dialog] phrase %s does not exist", tostring(phrase_id))
+        end_phrase_chain(talk)
+        return
+    end
+
+    if phrase.is_player then
+        talk.ended = false
+        talk.replies = {
+            {
+                text = resolve_text(phrase.text),
+                callback = function(current_talk)
+                    execute_phrase(current_talk, phrase, true, depth)
+                end,
+            }
+        }
+        return
+    end
+
+    execute_phrase(talk, phrase, false, depth)
+end
+
+process_next = function(talk, next_ids, depth)
+    if next_ids == nil or (type(next_ids) == "table" and #next_ids == 0) then
+        end_phrase_chain(talk)
+        return
+    end
+
+    if depth > MAX_AUTO_PHRASES then
+        printf("! [PDAX Dialog] too many consecutive automatic phrases; possible phrase loop")
+        end_phrase_chain(talk)
+        return
+    end
+
+    local ids = type(next_ids) == "number" and { next_ids } or next_ids
+    if type(ids) ~= "table" then
+        printf("! [PDAX Dialog] invalid next phrase list")
+        end_phrase_chain(talk)
+        return
+    end
+
+    local first = talk.phrases[tonumber(ids[1])]
+    if not first then
+        printf("! [PDAX Dialog] next phrase %s does not exist", tostring(ids[1]))
+        end_phrase_chain(talk)
+        return
+    end
+
+    if first.is_player then
+        local options = {}
+        for _, id in ipairs(ids) do
+            local phrase = talk.phrases[tonumber(id)]
+            if not phrase then
+                printf("! [PDAX Dialog] next phrase %s does not exist", tostring(id))
+            elseif not phrase.is_player then
+                printf("! [PDAX Dialog] next phrase list mixes player and NPC phrases")
+                end_phrase_chain(talk)
+                return
+            elseif #options < 8 then
+                options[#options + 1] = {
+                    text = resolve_text(phrase.text),
+                    callback = function(current_talk)
+                        execute_phrase(current_talk, phrase, true, depth)
+                    end,
+                }
+            else
+                printf("! [PDAX Dialog] only the first 8 player choices are displayed")
+            end
+        end
+        talk.replies = options
+        talk.ended = #options == 0
+        return
+    end
+
+    -- An NPC cannot choose between multiple automatic follow-up lines.
+    -- Use one NPC phrase id here; a list of player phrase ids represents player choices.
+    if #ids > 1 then
+        printf("! [PDAX Dialog] NPC phrase %s has multiple automatic next phrases; only the first is used", tostring(first.id))
+    end
+    process_phrase(talk, first.id, depth)
+end
+
+-- New API:
+--   create_dialog(npc, phrases, priority, contact_id, start_phrase_id)
+-- npc is the speaker/contact (NPC object, contact descriptor or legacy icon string).
+-- Phrases use { id, localization_id, functions, next_phrase_ids, is_player }.
+function create_dialog(npc, phrases, priority, contact_id, start_phrase_id)
+    local indexed = index_phrases(phrases)
+    if not indexed then return nil end
+
+    local first_id = start_phrase_id
+    if first_id == nil then first_id = 0 end
+    first_id = tonumber(first_id)
+    if first_id == nil or not indexed[first_id] then
+        printf("! [PDAX Dialog] create_dialog: starting phrase %s does not exist", tostring(start_phrase_id))
         return nil
     end
 
     local id = next_dialog_id
     next_dialog_id = next_dialog_id - 1
-    local contact_id_value = contact_id and tostring(contact_id) or register_dialog_contact(npc, npc_name)
+    local contact_id_value = contact_id and tostring(contact_id) or register_dialog_contact(npc)
     local contact = pdax_contacts.get_contact(contact_id_value)
     if not contact then
-        printf("! [PDAX Dialog] create_dialog: could not register contact")
+        printf("! [PDAX Dialog] create_dialog: could not register or find the speaker contact")
         return nil
     end
 
@@ -77,8 +271,10 @@ function create_dialog(npc, message, answers, answers_string, priority, npc_name
         giver = { id = contact_id_value, name = contact.name, community = contact.community, alive = true },
         log = {},
         replies = {},
+        phrases = indexed,
+        ended = false,
     }
-    say(talk, false, message)
+
     custom_dialogs[id] = {
         id = id,
         contact_id = contact_id_value,
@@ -88,7 +284,8 @@ function create_dialog(npc, message, answers, answers_string, priority, npc_name
         talk = talk,
     }
     contact.dialog_id = id
-    set_answers(talk, answers, answers_string)
+
+    process_phrase(talk, first_id, 0)
     return id
 end
 
@@ -100,12 +297,13 @@ function get_dialog_for_contact(contact_id)
     return nil
 end
 
+-- Manual helpers remain available for scripts that need to append a line or replace choices dynamically.
 function add_line(talk, is_player, message)
     if not (type(talk) == "table" and talk.custom and type(talk.log) == "table" and type(message) == "string") then
         printf("! [PDAX Dialog] add_line: expected a custom talk and a string message")
         return false
     end
-    say(talk, is_player == true, message)
+    say(talk, is_player, message)
     return true
 end
 
@@ -117,6 +315,7 @@ function set_answers(talk, answers, answers_string)
     if answers ~= nil and type(answers) ~= "table" then return false end
     if answers_string ~= nil and type(answers_string) ~= "table" then return false end
     talk.replies = make_answers(answers, answers_string)
+    talk.ended = #talk.replies == 0
     return true
 end
 
@@ -152,12 +351,13 @@ function choose(talk, index)
         close_dialog(talk)
         return
     end
+
     say(talk, true, reply.text)
     talk.replies = {}
     local ok, err = pcall(reply.callback, talk, talk.dialog_id)
     if not ok then
         printf("! [PDAX Dialog] callback for custom dialog %s failed: %s", tostring(talk.dialog_id), tostring(err))
-        talk.replies = { { text = tr("st_pdax_ct_close"), act = "custom_close" } }
+        end_phrase_chain(talk)
     end
 end
 
