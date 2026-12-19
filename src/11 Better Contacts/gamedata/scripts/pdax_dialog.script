@@ -235,10 +235,10 @@ process_next = function(talk, next_ids, depth)
 end
 
 -- New API:
---   create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_name)
+--   create_dialog(npc, phrases, contact_id, start_phrase_id, npc_name)
 -- npc is the speaker/contact (NPC object, contact descriptor or legacy icon string).
 -- Phrases use { id, localization_id, functions, next_phrase_ids, is_player }.
-function create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_name)
+function create_dialog(npc, phrases, contact_id, start_phrase_id, npc_name)
     local indexed = index_phrases(phrases)
     if not indexed then return nil end
 
@@ -260,10 +260,6 @@ function create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_
     end
 
     if contact.dialog_id then remove_dialog(contact.dialog_id) end
-    local p = tonumber(priority) or contact.priority or 0
-    if p ~= p then p = 0 end
-    contact.priority = p
-
     local talk = {
         custom = true,
         dialog_id = id,
@@ -281,7 +277,6 @@ function create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_
         contact_id = contact_id_value,
         name = contact.name,
         icon = contact.icon,
-        priority = p,
         talk = talk,
     }
     contact.dialog_id = id
