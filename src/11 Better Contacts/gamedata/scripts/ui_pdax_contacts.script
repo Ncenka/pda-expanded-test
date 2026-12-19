@@ -12,7 +12,7 @@ local TASK_TIMEOUT = 15000		-- ms, a task still in progress after it is given up
 local REOPEN_GUARD = 500		-- ms, the PDA may ask for the same tab twice while switching to it
 
 local FILTERS = { "all", "tasks", "service", "nearby" }
-local MAX_REPLIES = 3
+local MAX_REPLIES = 8
 local MARKER = "pdax_contact_location"		-- our own spot type: modxml_pdax_contacts_spot.script
 
 local CLR = {
@@ -365,7 +365,7 @@ end
 
 function pdax_contacts_tab:DrawContact()
 	local e = self.entry
-	local person = e ~= nil and e.id ~= 0
+	local person = e ~= nil and e.id > 0 and not e.custom
 	self.icon:Show(e ~= nil)
 	self.name:SetText(e and e.name or "")
 	self.btn_map:Show(person and pdax_contacts.is_place_live(e) and e.alive)
@@ -492,6 +492,10 @@ function pdax_contacts_tab:OnSelect(i)
 	if e then
 		self.selected = e.id
 		self.talk = nil
+		if e.custom then
+			self.talk = pdax_dialog.start_custom(e.id)
+			self:AfterTalkStep()
+		end
 		self.pending = true
 	end
 end
