@@ -56,7 +56,7 @@ local function clean_string(value, fallback)
 end
 
 -- Accepts a live NPC object or a descriptor table:
--- { id, contact_id, object_id, name, icon, community, rank, reputation, description, priority }.
+-- { id, contact_id, object_id, name, icon, community, rank, reputation, description }.
 function add_contact(npc_or_data)
     if npc_or_data == nil then
         printf("! [PDAX Contacts] add_contact: NPC or parameter table is required")
@@ -89,7 +89,6 @@ function add_contact(npc_or_data)
     contact.rank = data.rank ~= nil and tostring(data.rank) or contact.rank
     contact.reputation = tonumber(data.reputation) or contact.reputation or 0
     contact.description = clean_string(data.description, contact.description or "")
-    contact.priority = tonumber(data.priority) or contact.priority or 0
     contacts[key] = contact
     return key
 end
@@ -114,7 +113,6 @@ function get_contacts()
     local list = {}
     for _, contact in pairs(contacts) do list[#list + 1] = contact end
     table.sort(list, function(a, b)
-        if a.priority ~= b.priority then return a.priority > b.priority end
         if a.name ~= b.name then return a.name < b.name end
         return a.id < b.id
     end)
@@ -133,6 +131,10 @@ local function load_state(m_data)
     local data = m_data[SAVE_KEY]
     contacts = data and data.contacts or {}
     next_contact_id = data and data.next_contact_id or 1
+    -- Discard the obsolete field from saves created by versions that supported priorities.
+    for _, contact in pairs(contacts) do
+        contact.priority = nil
+    end
     -- Old entries were automatically discovered NPCs; do not import them into the explicit registry.
     if data and data.version ~= 2 then
         contacts = {}
