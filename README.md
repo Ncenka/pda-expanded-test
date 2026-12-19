@@ -138,13 +138,13 @@ local dialog_id = pdax_dialog.create_dialog(
 )
 \`\`\`
 
-If the NPC object itself should register the contact, pass it as the first argument and omit contact_id. The first argument can also be an icon string; in that case use the sixth npc_name argument for the speaker's localization ID:
+If the NPC object itself should register the contact, pass it as the first argument and omit contact_id. The first argument can also be an icon string; in that case use the fifth npc_name argument for the speaker's localization ID:
 
 \`\`\`lua
 local dialog_id = pdax_dialog.create_dialog(npc, danila_dialog)
 \`\`\`
 
-The starting phrase defaults to ID 0. An alternative starting phrase ID can be passed as the fifth argument:
+The starting phrase defaults to ID 0. An alternative starting phrase ID can be passed as the fourth argument:
 
 \`\`\`lua
 pdax_dialog.create_dialog(npc, danila_dialog, nil, 10)
