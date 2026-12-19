@@ -140,7 +140,7 @@ local dialog_id = pdax_dialog.create_dialog(
 )
 \`\`\`
 
-If the NPC object itself should register the contact, pass it as the first argument and omit contact_id:
+If the NPC object itself should register the contact, pass it as the first argument and omit contact_id. The first argument can also be an icon string; in that case use the sixth npc_name argument for the speaker's localization ID:
 
 \`\`\`lua
 local dialog_id = pdax_dialog.create_dialog(npc, danila_dialog, 100)
@@ -162,11 +162,11 @@ pdax_dialog.create_dialog(npc, danila_dialog, 100, nil, 10)
 - A player phrase can have one next NPC phrase or a list of further player choices. An NPC phrase should point to a single automatic next phrase. A list of player phrase IDs is interpreted as a set of player choices.
 - A maximum of eight player choices is displayed at each step.
 - Every phrase ID must be unique. Phrase text is passed through game.translate_string, so normally use localization IDs.
-- Phrase functions must be function values, not function calls. Use function() give_info("some_info") end, not give_info("some_info") inside the table; the latter would run while the table is being created.
+- Phrase functions must be function values, not function calls. Use function() give_info("some_info") end, not give_info("some_info") inside the table; the latter would run while the table is being created. Each function is called with talk and phrase_id arguments, which can be ignored if they are not needed.
 
 ### Dialogue API
 
-- pdax_dialog.create_dialog(npc, phrases, priority, contact_id, start_phrase_id) — create a phrase-table conversation.
+- pdax_dialog.create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_name) — create a phrase-table conversation.
 - pdax_dialog.get_dialog_for_contact(contact_id) — get the active dialogue attached to a contact.
 - pdax_dialog.start_custom(dialog_id) — get the current conversation object by its id.
 - pdax_dialog.add_line(talk, is_player, message) — append a line manually.
