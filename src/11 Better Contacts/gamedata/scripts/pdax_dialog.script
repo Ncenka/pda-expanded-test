@@ -235,10 +235,10 @@ process_next = function(talk, next_ids, depth)
 end
 
 -- New API:
---   create_dialog(npc, phrases, priority, contact_id, start_phrase_id)
+--   create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_name)
 -- npc is the speaker/contact (NPC object, contact descriptor or legacy icon string).
 -- Phrases use { id, localization_id, functions, next_phrase_ids, is_player }.
-function create_dialog(npc, phrases, priority, contact_id, start_phrase_id)
+function create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_name)
     local indexed = index_phrases(phrases)
     if not indexed then return nil end
 
@@ -252,7 +252,7 @@ function create_dialog(npc, phrases, priority, contact_id, start_phrase_id)
 
     local id = next_dialog_id
     next_dialog_id = next_dialog_id - 1
-    local contact_id_value = contact_id and tostring(contact_id) or register_dialog_contact(npc)
+    local contact_id_value = contact_id and tostring(contact_id) or register_dialog_contact(npc, npc_name)
     local contact = pdax_contacts.get_contact(contact_id_value)
     if not contact then
         printf("! [PDAX Dialog] create_dialog: could not register or find the speaker contact")
