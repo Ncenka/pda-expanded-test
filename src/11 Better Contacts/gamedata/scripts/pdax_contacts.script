@@ -196,6 +196,7 @@ end
 
 -- Order of the list: ready tasks, other tasks, pinned, service people, people nearby, the rest; then by name
 function sort_weight(e)
+	if e.custom then return 0 end
 	if e.ready > 0 then return 1 end
 	if #e.tasks > 0 then return 2 end
 	if e.pinned then return 3 end
@@ -205,6 +206,12 @@ end
 
 function sort_entries(list)
 	table.sort(list, function(a, b)
+		if a.custom and b.custom and a.priority ~= b.priority then
+			return a.priority > b.priority
+		end
+		if a.custom ~= b.custom then
+			return a.custom == true
+		end
 		local wa, wb = sort_weight(a), sort_weight(b)
 		if wa ~= wb then
 			return wa < wb
@@ -268,6 +275,21 @@ function build_list()
 			e.known, e.pinned = true, c.pinned
 			e.seen = c
 		end
+	end
+
+	-- Script-created conversations are shown as contacts above ordinary NPC entries.
+	for _, dialog in ipairs(pdax_dialog.get_custom_dialogs()) do
+		list[#list + 1] = {
+			id = dialog.id,
+			name = dialog.name,
+			icon = dialog.icon,
+			community = "",
+			alive = true,
+			custom = true,
+			priority = dialog.priority,
+			tasks = {},
+			ready = 0,
+		}
 	end
 	return sort_entries(list)
 end
