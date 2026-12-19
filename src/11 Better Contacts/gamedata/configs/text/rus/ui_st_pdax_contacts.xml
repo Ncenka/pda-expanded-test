@@ -5,5 +5,6 @@
 	<string id="st_pdax_ct_you"><text>Вы</text></string>
 	<string id="st_pdax_ct_close"><text>Закрыть</text></string>
 	<string id="st_pdax_ct_caption_talk"><text>Переписка: %s</text></string>
+	<string id="st_pdax_ct_contact_info"><text>Контакт зарегистрирован</text></string>
 	<string id="st_pdax_ct_select_contact"><text>Выберите контакт слева</text></string>
 </string_table>
