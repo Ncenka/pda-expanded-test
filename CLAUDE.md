@@ -6,14 +6,19 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 ## Decisions (Expand, 2026-12-16)
 
 - Page order: Language, Better Tasklist, Better Taskboard, Expanded PDA Statistic, PDA Relations Redesign, PDA Notes,
-  Expanded Notification Sounds, Simplified Personal Adjustable Waypoints (part 65; credit CatsPaw), Map Zoom, HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has text and one picture (65 has none). Always installed, no option: 03 Offline portraits fix and 07 Larger message portraits (MCM sets them). Credits in the FOMOD text, README and MCM: ONLYTILT (Better Tasklist), 1xaxa (Better Taskboard), qqq (Statistic co-author), Invertlook (HD Map), CatsPaw (65).
-- All authors gave permission for the merged parts (Expand, 2026-12-16), Catspaw (65) and DeadEnvoy (map ground, 70-79) included.
+  Expanded Notification Sounds, Simplified Personal Adjustable Waypoints (part 65; credit CatsPaw), Map Zoom, HD Map, Redux × Meadow HD Map, then HD pictures, the Fatal Error pages and Living Devices. Every option has text and one picture (65 has none). Always installed, no option: 03 Offline portraits fix and 07 Larger message portraits (MCM sets them). Credits in the FOMOD text, README and MCM: ONLYTILT (Better Tasklist), 1xaxa (Better Taskboard), qqq (Statistic co-author), Invertlook (HD Map), CatsPaw (65).
+- All authors gave permission for the merged parts (Expand, 2026-12-16), Catspaw (65) and DeadEnvoy (map ground, 70-71) included.
 - Reward: only tasks turned in from the PDA. **MCM** `pda_map_tasks/compensation_percent` (40); **fixed**: one message,
   round up to 50 (`better_tasklist_reward.script`). No money = no message, no rounding. Money paid later by a timer is separate.
 - Map zoom: **MCM** `hpio/map_zoom` 6-30 (27).
-- HD Map (Expand, 2026-12-17): the maps of package HD-Map 0.2.4 (made outside this repo), copied by
-  `tools/hdmap/import_maps.py <package>`; never edit 70-79 by hand. Installer: none, default or upscaled resolution, Meadow of
-  GAMMA or Redux X Meadow, clouds or not. No "whole-Zone map of the Meadow mod" option: the mod ships none (Expand: skip).
+- HD Map (Expand, 2026-12-19): only the sharp maps with clouds ship (`70 HD Map`; package HD-Map 0.3.1, copied by
+  `tools/hdmap/import_maps.py <package>`, never edit by hand). Page "HD Map": checkbox "HD Map"; off = we don't touch the maps.
+  Next page "Redux × Meadow HD Map" (only with HD Map on): adds `71 HD Map Redux X Meadow` over 70; NotUsable unless the mod "Redux X Meadow" (not base GAMMA, not
+  the stock Meadow map) is active in MO2 (file dependency `zzzzz_for_level_add_redux.script`). Dropped: other resolutions, no clouds, "None".
+- HD Map polish (Expand, 2026-12-19, accepted from examples): less grain and sharpness at 30% strength; worn roads, concrete and
+  overgrowth stay. `tools/hdmap/mix_hd_sets.py 0.3 <new package>` mixes the old maps (HD-Map 0.2.4) with the full polish (HD-Map 0.3.0,
+  `build_hd_sets.py`, rejected at 100%), mip levels included. Another strength: example first (`example_strength.py`). Check:
+  `check_mix.py`. Keep both packages in `reports/`. `check_hd_sets.py` and `compare_light.py` fit the 0.2.4 builder (git) only.
 - A key lowers a raised 3D PDA (Expand, 2026-12-16): **MCM** `hpio/lower_pda_key` (R). Not the aim key (right click is used in the map)
   and not Esc or the PDA key (2.1.2, crash). Why R: `docs/notes.md`, "Lower key".
 - MCM: one entry `pdax` (2.1.3). Option paths in this file are written without that prefix. `hpio_mcm` collects the parts' `mcm_page()`,
@@ -30,7 +35,7 @@ Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). 
 ## Parts (`src/<folder>/gamedata`)
 
 00 Core (always; `hpio_mcm`: the MCM entry and its General page; `pdax_pda`: lower key and the Relations button), 01-09 pictures, 10 Better Tasklist, 11 Better Contacts, 12 Task Rules (shared by 10 and 11, installed with either), 20 Better Taskboard,
-30 Expanded PDA Statistic, 35 PDA Relations Redesign, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 65 Waypoint and Map Pins, 70-79 HD Map, 80-99 Fatal Error,
+30 Expanded PDA Statistic, 35 PDA Relations Redesign, 40 PDA Notes, 50 Expanded Notification Sounds, 60 Map Zoom, 65 Waypoint and Map Pins, 70 HD Map, 71 HD Map Redux X Meadow, 80-99 Fatal Error,
 100 Living Devices patch. Folder numbers are not the page order.
 
 - Installer: `tools/installer/make_fomod.py` writes `src/fomod/*.xml` (edit its table, never the XML) and must run again

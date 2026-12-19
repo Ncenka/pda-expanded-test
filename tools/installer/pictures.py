@@ -88,18 +88,11 @@ def ground(m, x=.34, y=.48, s=.14):
     return m.crop((int(m.width * x), int(m.height * y), int(m.width * (x + s)), int(m.height * (y + s)))).convert('RGB')
 
 
-def map_none(l, r):
-    im, d = canvas(r('Your maps stay', 'Карты не меняются'))
-    im.paste(fit(ground(dds(OLD + 'map/map_l07_military.dds')), 940, 450), (30, 116))
-    d.text((30, 76), r('GAMMA map', 'Карта GAMMA'), DIM, font(24, True))
-    save(im, 'map_none_' + l)
-
-
 def map_res(l, r):
-    def cut(folder):
-        return ground(Image.open(SRC + '/' + folder + '/gamedata/textures/map/map_l07_military.dds'), .39, .53, .05)
-    pair(r('HD maps, zoomed in', 'HD карты, приближение'), cut('72 HD Map Light Clouds'), cut('74 HD Map Sharp Clouds'),
-         r('Default resolution', 'Обычное разрешение'), r('Upscaled resolution', 'Увеличенное разрешение'), 'map_res_' + l)
+    folder = SRC + '/70 HD Map/gamedata/textures/'
+    zone = Image.open(folder + 'ui/ui_global_map.dds').convert('RGB')
+    level = ground(Image.open(folder + 'map/map_pripyat.dds'), .45, .45, .15)
+    pair(r('HD Map', 'HD Map'), zone, level, r('The whole Zone', 'Вся Зона'), r('A level, zoomed in', 'Локация, приближение'), 'map_res_' + l)
 
 
 def meadow(l, r):
@@ -108,21 +101,8 @@ def meadow(l, r):
         base = Image.new('RGBA', m.size, (20, 20, 20, 255))
         base.alpha_composite(m)
         return ground(base, .48, .2, .24)
-    pair(r('Meadow (Pole) level', 'Локация «Поляна»'), mid('78 HD Map Sharp Meadow'), mid('79 HD Map Sharp Meadow Redux X'),
+    pair(r('Meadow (Pole) level', 'Локация «Поляна»'), mid('70 HD Map'), mid('71 HD Map Redux X Meadow'),
          r('Default GAMMA', 'Обычная GAMMA'), 'Redux X Meadow', 'meadow_' + l)
-
-
-def clouds(l, r):
-    def whole(folder):
-        return Image.open(SRC + '/' + folder + '/gamedata/textures/ui/ui_global_map.dds').convert('RGB')
-    a, b = whole('74 HD Map Sharp Clouds'), whole('75 HD Map Sharp Clear')
-    # the part of the Zone where the two differ most
-    diff = np.abs(np.asarray(a.resize((256, 512)), np.int16) - np.asarray(b.resize((256, 512)), np.int16)).sum(2).astype(float)
-    w, h = 80, 96
-    y, x = max(((y, x) for y in range(0, 512 - h, 8) for x in range(0, 256 - w, 8)), key=lambda p: diff[p[0]:p[0] + h, p[1]:p[1] + w].sum())
-    box = tuple(v * a.width // 256 for v in (x, y, x + w, y + h))
-    pair(r('Clouds on the maps', 'Облака на картах'), a.crop(box), b.crop(box),
-         r('With clouds', 'С облаками'), r('Without clouds', 'Без облаков'), 'clouds_' + l)
 
 
 def npcfix(l, r):
@@ -199,6 +179,6 @@ if __name__ == '__main__':
         language()
     for lang in ('en', 'ru'):
         tr = (lambda en, ru: ru) if lang == 'ru' else (lambda en, ru: en)
-        for draw in (map_none, map_res, meadow, clouds, npcfix, portraits, choice, milspec, tiers, resolution):
+        for draw in (map_res, meadow, npcfix, portraits, choice, milspec, tiers, resolution):
             if len(sys.argv) < 2 or draw.__name__ in sys.argv[1:]:   # names of pictures to draw, all by default
                 draw(lang, tr)

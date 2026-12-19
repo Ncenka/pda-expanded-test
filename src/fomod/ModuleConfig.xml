@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Written by tools/installer/make_fomod.py: change the table there -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>PDA Expanded 2.7.2 by Expand</moduleName>
+  <moduleName>PDA Expanded 2.7.4 by Expand</moduleName>
   <moduleImage path="fomod\images\lang_en.jpg" />
   <requiredInstallFiles>
     <folder source="00 Core\gamedata" destination="gamedata" priority="0" />
@@ -192,52 +192,33 @@
         </dependencies>
       </visible>
       <optionalFileGroups order="Explicit">
-        <group name="Maps" type="SelectExactlyOne"><plugins order="Explicit">
-          <plugin name="None: keep your maps">
-            <description>No map is installed: the game keeps the maps it has. The two choices below do nothing.</description>
-            <image path="fomod\images\map_none_en.jpg" />
-            <conditionFlags><flag name="en_map_none">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="HD maps, default resolution">
-            <description>Improved PDA maps of all levels and of the whole Zone in the resolution of the game's maps: level maps up to 2048 px, the global map 4096x8192. Takes less video memory. Needs DirectX 10/11. HD Map by Invertlook.</description>
+        <group name="HD Map" type="SelectAny"><plugins order="Explicit">
+          <plugin name="HD Map">
+            <description>Improved PDA maps of all levels and of the whole Zone, with clouds over parts of the maps: level maps up to 4096 px, the global map 8192x16384. Sharp when you zoom in, takes about five times the video memory of the game's maps. Needs DirectX 10/11. Leave it off and PDA Expanded does not touch the maps at all. HD Map by Invertlook.</description>
             <image path="fomod\images\map_res_en.jpg" />
-            <conditionFlags><flag name="en_map_light">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="HD maps, upscaled resolution">
-            <description>The same maps in up to twice the resolution on each side: level maps up to 4096 px, the global map 8192x16384. Sharper when you zoom in, takes about four times the video memory. Needs DirectX 10/11. HD Map by Invertlook.</description>
-            <image path="fomod\images\map_res_en.jpg" />
-            <conditionFlags><flag name="en_map_sharp">on</flag></conditionFlags>
+            <conditionFlags><flag name="en_map">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
-        <group name="Meadow (Pole) level" type="SelectExactlyOne"><plugins order="Explicit">
-          <plugin name="Default GAMMA Meadow">
-            <description>Pick this if you do not use the mod "S.T.A.L.K.E.R. Anomaly Redux X Meadow".</description>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Redux × Meadow HD Map">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Redux × Meadow HD Map" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Redux × Meadow HD Map">
+            <description>The HD map of the Meadow (Pole) level for the mod "S.T.A.L.K.E.R. Anomaly Redux X Meadow", in place of the HD map of the Meadow in GAMMA. Available only when that mod is installed and enabled in MO2; the mod is not part of base GAMMA, and this is not the stock GAMMA Meadow map.</description>
             <image path="fomod\images\meadow_en.jpg" />
-            <conditionFlags><flag name="en_meadow_default">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name='GAMMA + mod "Redux X Meadow" (enable ONLY with "RxM" mod)'>
-            <description>The Meadow map made for the level of "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.</description>
-            <image path="fomod\images\meadow_en.jpg" />
-            <conditionFlags><flag name="en_meadow_redux">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-        </plugins></group>
-        <group name="Clouds" type="SelectExactlyOne"><plugins order="Explicit">
-          <plugin name="With clouds">
-            <description>Clouds lie over parts of the maps.</description>
-            <image path="fomod\images\clouds_en.jpg" />
-            <conditionFlags><flag name="en_clouds">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name="Without clouds">
-            <description>The maps show the whole ground.</description>
-            <image path="fomod\images\clouds_en.jpg" />
-            <conditionFlags><flag name="en_clear">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
+            <conditionFlags><flag name="en_map_redux">on</flag></conditionFlags>
+            <typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern>
+              <dependencies operator="And"><fileDependency file="gamedata\scripts\zzzzz_for_level_add_redux.script" state="Active" /></dependencies>
+              <type name="Optional" />
+            </pattern></patterns></dependencyType></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -590,52 +571,33 @@
         </dependencies>
       </visible>
       <optionalFileGroups order="Explicit">
-        <group name="Карты" type="SelectExactlyOne"><plugins order="Explicit">
-          <plugin name="Не менять карты">
-            <description>Карты не ставятся: в игре остаются те, что есть. Два следующих выбора ничего не меняют.</description>
-            <image path="fomod\images\map_none_ru.jpg" />
-            <conditionFlags><flag name="ru_map_none">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="HD карты, обычное разрешение">
-            <description>Улучшенные карты КПК всех локаций и всей Зоны в разрешении карт игры: локации до 2048 px, общая карта 4096x8192. Занимают меньше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.</description>
+        <group name="HD Map" type="SelectAny"><plugins order="Explicit">
+          <plugin name="HD Map">
+            <description>Улучшенные карты КПК всех локаций и всей Зоны, с облаками над частью карт: локации до 4096 px, общая карта 8192x16384. Чёткие при приближении, занимают примерно впятеро больше видеопамяти, чем карты игры. Нужен DirectX 10/11. Если не выбрать, PDA Expanded не трогает карты совсем. HD Map: Invertlook.</description>
             <image path="fomod\images\map_res_ru.jpg" />
-            <conditionFlags><flag name="ru_map_light">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-          <plugin name="HD карты, увеличенное разрешение">
-            <description>Те же карты в разрешении до двух раз выше по каждой стороне: локации до 4096 px, общая карта 8192x16384. Чётче при приближении, занимают примерно вчетверо больше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.</description>
-            <image path="fomod\images\map_res_ru.jpg" />
-            <conditionFlags><flag name="ru_map_sharp">on</flag></conditionFlags>
+            <conditionFlags><flag name="ru_map">on</flag></conditionFlags>
             <typeDescriptor><type name="Recommended" /></typeDescriptor>
           </plugin>
         </plugins></group>
-        <group name="Локация «Поляна»" type="SelectExactlyOne"><plugins order="Explicit">
-          <plugin name="Поляна из обычной GAMMA">
-            <description>Выбирайте, если у вас нет мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow».</description>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Redux × Meadow HD Map">
+      <visible>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map" value="on" />
+        </dependencies>
+      </visible>
+      <optionalFileGroups order="Explicit">
+        <group name="Redux × Meadow HD Map" type="SelectAny"><plugins order="Explicit">
+          <plugin name="Redux × Meadow HD Map">
+            <description>HD карта локации «Поляна» для мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow» вместо HD карты Поляны из GAMMA. Доступна, только если этот мод установлен и включён в MO2; он не входит в базовую GAMMA, и это не стандартная карта Поляны из GAMMA.</description>
             <image path="fomod\images\meadow_ru.jpg" />
-            <conditionFlags><flag name="ru_meadow_default">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name="GAMMA + мод «Redux X Meadow» (включать ТОЛЬКО с модом «RxM»)">
-            <description>Карта Поляны для локации из мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.</description>
-            <image path="fomod\images\meadow_ru.jpg" />
-            <conditionFlags><flag name="ru_meadow_redux">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
-          </plugin>
-        </plugins></group>
-        <group name="Облака" type="SelectExactlyOne"><plugins order="Explicit">
-          <plugin name="С облаками">
-            <description>Части карт закрыты облаками.</description>
-            <image path="fomod\images\clouds_ru.jpg" />
-            <conditionFlags><flag name="ru_clouds">on</flag></conditionFlags>
-            <typeDescriptor><type name="Recommended" /></typeDescriptor>
-          </plugin>
-          <plugin name="Без облаков">
-            <description>На картах видна вся местность.</description>
-            <image path="fomod\images\clouds_ru.jpg" />
-            <conditionFlags><flag name="ru_clear">on</flag></conditionFlags>
-            <typeDescriptor><type name="Optional" /></typeDescriptor>
+            <conditionFlags><flag name="ru_map_redux">on</flag></conditionFlags>
+            <typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern>
+              <dependencies operator="And"><fileDependency file="gamedata\scripts\zzzzz_for_level_add_redux.script" state="Active" /></dependencies>
+              <type name="Optional" />
+            </pattern></patterns></dependencyType></typeDescriptor>
           </plugin>
         </plugins></group>
       </optionalFileGroups>
@@ -933,6 +895,25 @@
       <pattern>
         <dependencies operator="And">
           <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
+          <flagDependency flag="en_map" value="on" />
+          <flagDependency flag="en_map_redux" value="on" />
+        </dependencies>
+        <files>
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="en" />
           <flagDependency flag="en_hd" value="on" />
         </dependencies>
         <files>
@@ -1130,110 +1111,6 @@
       </pattern>
       <pattern>
         <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_light" value="on" />
-          <flagDependency flag="en_meadow_default" value="on" />
-          <flagDependency flag="en_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="72 HD Map Light Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="76 HD Map Light Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_light" value="on" />
-          <flagDependency flag="en_meadow_default" value="on" />
-          <flagDependency flag="en_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="73 HD Map Light Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="76 HD Map Light Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_light" value="on" />
-          <flagDependency flag="en_meadow_redux" value="on" />
-          <flagDependency flag="en_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="72 HD Map Light Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="77 HD Map Light Meadow Redux X\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_light" value="on" />
-          <flagDependency flag="en_meadow_redux" value="on" />
-          <flagDependency flag="en_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="73 HD Map Light Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="77 HD Map Light Meadow Redux X\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_sharp" value="on" />
-          <flagDependency flag="en_meadow_default" value="on" />
-          <flagDependency flag="en_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="74 HD Map Sharp Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="78 HD Map Sharp Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_sharp" value="on" />
-          <flagDependency flag="en_meadow_default" value="on" />
-          <flagDependency flag="en_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="75 HD Map Sharp Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="78 HD Map Sharp Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_sharp" value="on" />
-          <flagDependency flag="en_meadow_redux" value="on" />
-          <flagDependency flag="en_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="74 HD Map Sharp Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="79 HD Map Sharp Meadow Redux X\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="en" />
-          <flagDependency flag="en_map_sharp" value="on" />
-          <flagDependency flag="en_meadow_redux" value="on" />
-          <flagDependency flag="en_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="75 HD Map Sharp Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="79 HD Map Sharp Meadow Redux X\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
           <flagDependency flag="lang" value="ru" />
           <flagDependency flag="ru_tasklist" value="on" />
         </dependencies>
@@ -1332,6 +1209,25 @@
         </dependencies>
         <files>
           <folder source="60 Map Zoom\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map" value="on" />
+        </dependencies>
+        <files>
+          <folder source="70 HD Map\gamedata" destination="gamedata" priority="0" />
+        </files>
+      </pattern>
+      <pattern>
+        <dependencies operator="And">
+          <flagDependency flag="lang" value="ru" />
+          <flagDependency flag="ru_map" value="on" />
+          <flagDependency flag="ru_map_redux" value="on" />
+        </dependencies>
+        <files>
+          <folder source="71 HD Map Redux X Meadow\gamedata" destination="gamedata" priority="1" />
         </files>
       </pattern>
       <pattern>
@@ -1530,110 +1426,6 @@
         <files>
           <folder source="95 FE 2x1 With Tier Non-HD\gamedata" destination="gamedata" priority="0" />
           <folder source="97 FE 2x1 Config Non-HD\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_light" value="on" />
-          <flagDependency flag="ru_meadow_default" value="on" />
-          <flagDependency flag="ru_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="72 HD Map Light Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="76 HD Map Light Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_light" value="on" />
-          <flagDependency flag="ru_meadow_default" value="on" />
-          <flagDependency flag="ru_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="73 HD Map Light Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="76 HD Map Light Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_light" value="on" />
-          <flagDependency flag="ru_meadow_redux" value="on" />
-          <flagDependency flag="ru_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="72 HD Map Light Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="77 HD Map Light Meadow Redux X\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_light" value="on" />
-          <flagDependency flag="ru_meadow_redux" value="on" />
-          <flagDependency flag="ru_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="70 HD Map Light\gamedata" destination="gamedata" priority="0" />
-          <folder source="73 HD Map Light Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="77 HD Map Light Meadow Redux X\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_sharp" value="on" />
-          <flagDependency flag="ru_meadow_default" value="on" />
-          <flagDependency flag="ru_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="74 HD Map Sharp Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="78 HD Map Sharp Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_sharp" value="on" />
-          <flagDependency flag="ru_meadow_default" value="on" />
-          <flagDependency flag="ru_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="75 HD Map Sharp Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="78 HD Map Sharp Meadow\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_sharp" value="on" />
-          <flagDependency flag="ru_meadow_redux" value="on" />
-          <flagDependency flag="ru_clouds" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="74 HD Map Sharp Clouds\gamedata" destination="gamedata" priority="0" />
-          <folder source="79 HD Map Sharp Meadow Redux X\gamedata" destination="gamedata" priority="0" />
-        </files>
-      </pattern>
-      <pattern>
-        <dependencies operator="And">
-          <flagDependency flag="lang" value="ru" />
-          <flagDependency flag="ru_map_sharp" value="on" />
-          <flagDependency flag="ru_meadow_redux" value="on" />
-          <flagDependency flag="ru_clear" value="on" />
-        </dependencies>
-        <files>
-          <folder source="71 HD Map Sharp\gamedata" destination="gamedata" priority="0" />
-          <folder source="75 HD Map Sharp Clear\gamedata" destination="gamedata" priority="0" />
-          <folder source="79 HD Map Sharp Meadow Redux X\gamedata" destination="gamedata" priority="0" />
         </files>
       </pattern>
   </patterns></conditionalFileInstalls>

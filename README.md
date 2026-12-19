@@ -14,7 +14,7 @@ All my PDA mods in one, for S.T.A.L.K.E.R. Anomaly **G.A.M.M.A.** Pick the parts
 - **PDA Notes**: your own notes on the Home key; opacity MCM configurable.
 - **Expanded Notification Sounds**: sound and volume of every PDA notification, MCM configurable.
 - **Waypoint and Map Pins**: set them by right-clicking the PDA map (a cut-down Personal Adjustable Waypoint).
-- **Map**: closer zoom (limit MCM configurable) and HD maps of all levels and the whole Zone: default or upscaled resolution, GAMMA or Redux X Meadow, with or without clouds (DirectX 10/11).
+- **Map**: closer zoom (limit MCM configurable) and HD maps of all levels and the whole Zone (upscaled, with clouds; optional extra map for Redux × Meadow, only with that mod) (DirectX 10/11).
 - **HD pictures**: icons, task and quest item pictures, portraits, frames; *Item received / lost* notifications show the item's icon.
 - A key lowers the raised 3D PDA so you can walk (R by default, MCM configurable).
 - Patches for Fatal Error 1.7.9.6 and Living Devices v1.6.
@@ -69,7 +69,7 @@ lizzardman (PDA Taskboard), Ncenka (Fatal Error), Erandis (Living Devices), Kos 
 - **PDA Notes**: свои заметки на клавише Home; прозрачность настраивается в MCM.
 - **Expanded Notification Sounds**: звук и громкость каждого уведомления КПК, настраивается в MCM.
 - **Путевая точка и метки**: ставятся правым кликом по карте (из Personal Adjustable Waypoint).
-- **Карта**: более сильное приближение (предел настраивается в MCM) и HD карты всех уровней и всей Зоны: обычное или увеличенное разрешение, Луг из GAMMA или Redux X Meadow, с облаками или без (DirectX 10/11).
+- **Карта**: более сильное приближение (предел настраивается в MCM) и HD карты всех уровней и всей Зоны (увеличенное разрешение, с облаками; дополнительная карта для Redux × Meadow, только с этим модом) (DirectX 10/11).
 - **HD картинки**: иконки, картинки заданий и предметов, портреты, рамки; уведомления «Получен / потерян предмет» показывают иконку предмета.
 - Клавиша опускает поднятый 3D КПК, чтобы можно было идти (по умолчанию R, настраивается в MCM).
 - Патчи для Fatal Error 1.7.9.6 и Living Devices v1.6.

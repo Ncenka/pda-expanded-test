@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.7.4
+
+Not tested in game.
+
+- HD Map source folders merged: `70 HD Map` (all maps, Meadow of GAMMA included) and `71 HD Map Redux X Meadow` (the Meadow map laid over it). The installer offers the same choices as in 2.7.3.
+- HD Map: all maps, the global map and the Redux × Meadow map included, are slightly less grainy and sharp; worn roads, concrete, cracks and overgrowth stay. The zoomed-out map is calmer, because the files now have mip levels. The maps use about a third more video memory for that.
+- Installer: new pictures for HD Map and Redux × Meadow HD Map, made from the new maps.
+
+## 2.7.3
+
+Not tested in game.
+
+- Installer, HD Map: only two choices are left. "HD Map" (the sharp maps with clouds; with it off the mod does not touch the maps) and, on the next page, the checkbox "Redux × Meadow HD Map". The checkbox is shown only after HD Map is picked and can be ticked only while the mod "Redux X Meadow" is installed and enabled in MO2 (checked by its file `gamedata\scripts\zzzzz_for_level_add_redux.script`). It replaces the Meadow map of GAMMA.
+- Removed: default resolution maps, "without clouds", the "None" choice and the Meadow group (folders 70, 72, 73, 75, 76, 77) and their installer pictures. New picture for HD Map.
+
 ## 2.7.2
 
 Not tested in game.

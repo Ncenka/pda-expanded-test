@@ -12,8 +12,8 @@ ANY, ONE, MAX1, ALL = 'SelectAny', 'SelectExactlyOne', 'SelectAtMostOne', 'Selec
 REC, OPT, REQ = 'Recommended', 'Optional', 'Required'
 
 # option: key, default, picture, (en name, ru name), (en text, ru text), [(folder, priority)]
-def o(key, default, picture, name, text, *folders):
-    return dict(key=key, default=default, picture=picture, name=name, text=text,
+def o(key, default, picture, name, text, *folders, needs_file=None):
+    return dict(key=key, default=default, picture=picture, name=name, text=text, needs_file=needs_file,
                 folders=[f if isinstance(f, tuple) else (f, 0) for f in folders])
 
 # A FOMOD plugin has one picture only (MO2 shows no more), so each option has exactly one.
@@ -73,28 +73,17 @@ PAGES = [
             'Карту КПК можно приближать намного сильнее. Предел настраивается в MCM на странице PDA Expanded: от 6 (как в игре) до 30, по умолчанию 27. Изменение действует после перезапуска игры. Заменяет Advanced map scale in the PDA.'),
           '60 Map Zoom')])]),
     (('HD Map', 'HD Map: карта высокого качества'), {}, [
-        ('Maps', 'Карты', ONE, [
-            o('map_none', OPT, 'map_none_{l}.jpg', ('None: keep your maps', 'Не менять карты'), (
-                'No map is installed: the game keeps the maps it has. The two choices below do nothing.',
-                'Карты не ставятся: в игре остаются те, что есть. Два следующих выбора ничего не меняют.')),
-            o('map_light', OPT, 'map_res_{l}.jpg', ('HD maps, default resolution', 'HD карты, обычное разрешение'), (
-                "Improved PDA maps of all levels and of the whole Zone in the resolution of the game's maps: level maps up to 2048 px, the global map 4096x8192. Takes less video memory. Needs DirectX 10/11. HD Map by Invertlook.",
-                'Улучшенные карты КПК всех локаций и всей Зоны в разрешении карт игры: локации до 2048 px, общая карта 4096x8192. Занимают меньше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.')),
-            o('map_sharp', REC, 'map_res_{l}.jpg', ('HD maps, upscaled resolution', 'HD карты, увеличенное разрешение'), (
-                'The same maps in up to twice the resolution on each side: level maps up to 4096 px, the global map 8192x16384. Sharper when you zoom in, takes about four times the video memory. Needs DirectX 10/11. HD Map by Invertlook.',
-                'Те же карты в разрешении до двух раз выше по каждой стороне: локации до 4096 px, общая карта 8192x16384. Чётче при приближении, занимают примерно вчетверо больше видеопамяти. Нужен DirectX 10/11. HD Map: Invertlook.'))]),
-        ('Meadow (Pole) level', 'Локация «Поляна»', ONE, [
-            o('meadow_default', REC, 'meadow_{l}.jpg', ('Default GAMMA Meadow', 'Поляна из обычной GAMMA'), (
-                'Pick this if you do not use the mod "S.T.A.L.K.E.R. Anomaly Redux X Meadow".',
-                'Выбирайте, если у вас нет мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow».')),
-            o('meadow_redux', OPT, 'meadow_{l}.jpg', ('GAMMA + mod "Redux X Meadow" (enable ONLY with "RxM" mod)', 'GAMMA + мод «Redux X Meadow» (включать ТОЛЬКО с модом «RxM»)'), (
-                'The Meadow map made for the level of "S.T.A.L.K.E.R. Anomaly Redux X Meadow". Pick this only if you use that mod.',
-                'Карта Поляны для локации из мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow». Выбирайте, только если он у вас установлен.'))]),
-        ('Clouds', 'Облака', ONE, [
-            o('clouds', REC, 'clouds_{l}.jpg', ('With clouds', 'С облаками'), (
-                'Clouds lie over parts of the maps.', 'Части карт закрыты облаками.')),
-            o('clear', OPT, 'clouds_{l}.jpg', ('Without clouds', 'Без облаков'), (
-                'The maps show the whole ground.', 'На картах видна вся местность.'))])]),
+        ('HD Map', 'HD Map', ANY, [
+            o('map', REC, 'map_res_{l}.jpg', ('HD Map', 'HD Map'), (
+                'Improved PDA maps of all levels and of the whole Zone, with clouds over parts of the maps: level maps up to 4096 px, the global map 8192x16384. Sharp when you zoom in, takes about five times the video memory of the game\'s maps. Needs DirectX 10/11. Leave it off and PDA Expanded does not touch the maps at all. HD Map by Invertlook.',
+                'Улучшенные карты КПК всех локаций и всей Зоны, с облаками над частью карт: локации до 4096 px, общая карта 8192x16384. Чёткие при приближении, занимают примерно впятеро больше видеопамяти, чем карты игры. Нужен DirectX 10/11. Если не выбрать, PDA Expanded не трогает карты совсем. HD Map: Invertlook.'),
+              '70 HD Map')])]),
+    (('Redux × Meadow HD Map', 'Redux × Meadow HD Map'), {'map': 1}, [
+        ('Redux × Meadow HD Map', 'Redux × Meadow HD Map', ANY, [
+            o('map_redux', OPT, 'meadow_{l}.jpg', ('Redux × Meadow HD Map', 'Redux × Meadow HD Map'), (
+                'The HD map of the Meadow (Pole) level for the mod "S.T.A.L.K.E.R. Anomaly Redux X Meadow", in place of the HD map of the Meadow in GAMMA. Available only when that mod is installed and enabled in MO2; the mod is not part of base GAMMA, and this is not the stock GAMMA Meadow map.',
+                'HD карта локации «Поляна» для мода «S.T.A.L.K.E.R. Anomaly Redux X Meadow» вместо HD карты Поляны из GAMMA. Доступна, только если этот мод установлен и включён в MO2; он не входит в базовую GAMMA, и это не стандартная карта Поляны из GAMMA.'),
+              ('71 HD Map Redux X Meadow', 1), needs_file='gamedata\\scripts\\zzzzz_for_level_add_redux.script')])]),
     (('HD PDA pictures', 'HD картинки КПК'), {}, [
         ('Pictures', 'Картинки', ANY, [
             o('hd', REC, 'hd.jpg', ('HD icons and task pictures', 'HD иконки и картинки заданий'), (
@@ -159,16 +148,6 @@ ICONS = {('notier', 's1', 'r100'): ('81 FE 1x1 No Tier', '86 FE 1x1 Config'), ('
          ('notier', 's1', 'r50'): ('92 FE 1x1 No Tier Non-HD', '96 FE 1x1 Config Non-HD'), ('notier', 's2', 'r50'): ('93 FE 2x1 No Tier Non-HD', '97 FE 2x1 Config Non-HD'),
          ('tier', 's1', 'r50'): ('94 FE 1x1 With Tier Non-HD', '96 FE 1x1 Config Non-HD'), ('tier', 's2', 'r50'): ('95 FE 2x1 With Tier Non-HD', '97 FE 2x1 Config Non-HD')}
 
-# HD Map: (resolution, Meadow level, clouds) -> folders; 'map_none' installs nothing
-def maps(res, meadow, sky):
-    r = 'HD Map ' + res
-    number = dict(Light=(70, 72, 73, 76, 77), Sharp=(71, 74, 75, 78, 79))[res]
-    return [('%d %s' % (number[0], r), 0), ('%d %s %s' % (number[1 if sky == 'Clouds' else 2], r, sky), 0),
-            ('%d %s Meadow%s' % (number[3 if meadow == 'default' else 4], r, '' if meadow == 'default' else ' Redux X'), 0)]
-
-MAPS = {('map_' + res.lower(), 'meadow_' + meadow, sky.lower()): maps(res, meadow, sky)
-        for res in ('Light', 'Sharp') for meadow in ('default', 'redux') for sky in ('Clouds', 'Clear')}
-
 out = []
 def w(depth, text): out.append('  ' * depth + text)
 
@@ -186,7 +165,13 @@ def option(lang, opt, flag):
     if picture:
         w(6, '<image path="fomod\\images\\%s" />' % picture)
     w(6, '<conditionFlags><flag name="%s">%s</flag></conditionFlags>' % flag)
-    w(6, '<typeDescriptor><type name="%s" /></typeDescriptor>' % opt['default'])
+    if opt['needs_file']:    # usable only while the file exists in the MO2 data (the mod is installed and enabled)
+        w(6, '<typeDescriptor><dependencyType><defaultType name="NotUsable" /><patterns><pattern>')
+        w(7, '<dependencies operator="And"><fileDependency file="%s" state="Active" /></dependencies>' % opt['needs_file'])
+        w(7, '<type name="%s" />' % opt['default'])
+        w(6, '</pattern></patterns></dependencyType></typeDescriptor>')
+    else:
+        w(6, '<typeDescriptor><type name="%s" /></typeDescriptor>' % opt['default'])
     w(5, '</plugin>')
 
 def step(name, conditions, groups):
@@ -251,8 +236,6 @@ for lang in ('en', 'ru'):
                     pattern(lang, list(needs) + [opt['key']], opt['folders'])
     for keys, folders in ICONS.items():
         pattern(lang, ['fe', 'icons'] + list(keys), [(f, 0) for f in folders])
-    for keys, folders in MAPS.items():
-        pattern(lang, keys, folders)
 w(1, '</patterns></conditionalFileInstalls>')
 w(0, '</config>')
 

@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.2 by Expand: Contacts, the people behind the tab (the window is ui_pdax_contacts.script)
+-- PDA Expanded 2.7.4 by Expand: Contacts, the people behind the tab (the window is ui_pdax_contacts.script)
 -- People the player has talked to are remembered here; givers of taken tasks and people nearby are added when the list is built.
 
 local SAVE_KEY = "pdax_contacts"

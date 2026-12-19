@@ -13,5 +13,5 @@
 *.zip  binary
 *.7z   binary
 *.xlsx binary
-src/74[[:space:]]HD[[:space:]]Map[[:space:]]Sharp[[:space:]]Clouds/gamedata/textures/ui/ui_global_map.dds filter=lfs diff=lfs merge=lfs -text
+src/70[[:space:]]HD[[:space:]]Map/gamedata/textures/ui/ui_global_map.dds filter=lfs diff=lfs merge=lfs -text
 src/75[[:space:]]HD[[:space:]]Map[[:space:]]Sharp[[:space:]]Clear/gamedata/textures/ui/ui_global_map.dds filter=lfs diff=lfs merge=lfs -text

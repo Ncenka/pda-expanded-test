@@ -1,4 +1,4 @@
--- PDA Expanded 2.7.2 by Expand: PDA Relations Redesign
+-- PDA Expanded 2.7.4 by Expand: PDA Relations Redesign
 -- Own layout for the PDA "Relations" tab. Only ui_pda_relations_tab.get_ui is replaced; the companion
 -- update and tooltips are the stock ones.
 
