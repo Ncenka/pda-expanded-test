@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<string_table>
-	<string id="st_pda_taskboard_cancelled_news">
-		<text>Задание отменено</text>
-	</string>
-	<string id="st_pda_taskboard_cancel_cleanup_failed">
-		<text>Задание отменено, но не все связанные объекты удалось очистить. Подробности записаны в лог.</text>
-	</string>
-</string_table>

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="windows-1251"?>
-<string_table>
-	<string id="st_pda_taskboard_cancelled_news">
-		<text>Task cancelled</text>
-	</string>
-	<string id="st_pda_taskboard_cancel_cleanup_failed">
-		<text>The task was cancelled, but some related objects could not be cleaned up. Details were written to the log.</text>
-	</string>
-</string_table>

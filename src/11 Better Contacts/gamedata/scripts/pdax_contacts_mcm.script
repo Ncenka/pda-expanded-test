@@ -5,6 +5,5 @@ function mcm_page()
 	return { id = "pdax_contacts", sh = true, gr = {
 		{ id = "title", type = "slide", link = "ui_options_slider_player", text = "ui_mcm_pdax_contacts_title", size = {512, 50}, spacing = 20 },
 		{ id = "nearby_radius", type = "track", val = 2, min = 20, max = 300, step = 1, def = NEARBY_RADIUS },
-		{ id = "about_tasks", type = "desc", text = "ui_mcm_pdax_contacts_about_tasks" },
 	} }
 end

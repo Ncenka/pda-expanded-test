@@ -1,9 +1,0 @@
-<w>
-	<!-- Icon of the RF tuner app in the Mod App Creator launcher -->
-	<file name="ui\rf_tuner_app">
-		<texture id="app_rf_tuner_e" x="0" y="0" width="256" height="256" />
-		<texture id="app_rf_tuner_h" x="256" y="0" width="256" height="256" />
-		<texture id="app_rf_tuner_t" x="0" y="256" width="256" height="256" />
-		<texture id="app_rf_tuner_d" x="0" y="256" width="256" height="256" />
-	</file>
-</w>

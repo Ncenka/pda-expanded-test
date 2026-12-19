@@ -1,6 +1,0 @@
-<w>
-	<edit_button x="621" y="684" width="160" height="22" stretch="1">
-		<texture>ui_inGame2_Mp_bigbuttone</texture>
-		<text font="letterica16" r="210" g="210" b="210" align="c" vert_align="c">expn_edit</text>
-	</edit_button>
-</w>
