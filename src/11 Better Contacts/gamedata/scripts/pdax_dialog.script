@@ -187,7 +187,7 @@ end
 --   priority: optional number; higher values are shown higher among custom dialogs
 --
 -- The returned id can be passed to remove_dialog(). These dialogs contain Lua callbacks and are
--- intentionally runtime-only; register them again after loading a save.
+-- intentionally runtime-only; register them again after loading a save (e.g. from actor_on_first_update).
 local custom_dialogs = {}
 local next_custom_dialog_id = -1
 local MAX_CUSTOM_REPLIES = 8
@@ -275,4 +275,12 @@ function start_custom(id)
 		talk.replies[#talk.replies].callback = option.callback
 	end
 	return talk
+end
+
+function on_game_start()
+	-- Callbacks cannot be restored from a save, and dialogs from another save must not leak into it.
+	RegisterScriptCallback("load_state", function()
+		custom_dialogs = {}
+		next_custom_dialog_id = -1
+	end)
 end
