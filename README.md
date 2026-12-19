@@ -21,6 +21,20 @@ All my PDA mods in one, for S.T.A.L.K.E.R. Anomaly **G.A.M.M.A.** Pick the parts
 
 All settings are in MCM under one entry, **PDA Expanded**, with a page for every installed part.
 
+## Screenshots
+
+| Better Tasklist | Better Contacts | Better Taskboard |
+|---|---|---|
+| ![Better Tasklist](src/fomod/images/shot_tasklist_a.jpg) | ![Better Contacts](src/fomod/images/shot_contacts_list.jpg) | ![Better Taskboard](src/fomod/images/shot_taskboard.jpg) |
+
+| Expanded PDA Statistic | PDA Relations Redesign | PDA Notes |
+|---|---|---|
+| ![Statistic](src/fomod/images/shot_stat_main.jpg) | ![Relations](src/fomod/images/shot_relations_a.jpg) | ![Notes](src/fomod/images/shot_notes_window.jpg) |
+
+| Map Zoom | HD Map | Exact quest item pictures |
+|---|---|---|
+| ![Map Zoom](src/fomod/images/shot_map_zoom.jpg) | ![HD Map](src/fomod/images/map_res_en.jpg) | ![Quest items](src/fomod/images/quest_items.jpg) |
+
 ## Install / remove
 
 1. Install the zip with MO2 and place it **below** the taskboard mods, Fatal Error, Living Devices and Redux X Meadow.
@@ -75,6 +89,10 @@ lizzardman (PDA Taskboard), Ncenka (Fatal Error), Erandis (Living Devices), Kos 
 - Патчи для Fatal Error 1.7.9.6 и Living Devices v1.6.
 
 Все настройки в MCM, в одном разделе **PDA Expanded**, со страницей для каждой установленной части.
+
+### Скриншоты
+
+См. таблицу скриншотов выше; в установщике они показываются у каждой части (на русском: `map_res_ru.jpg` и другие `*_ru.jpg` в `src/fomod/images`).
 
 ### Установка / удаление
 

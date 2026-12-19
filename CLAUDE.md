@@ -1,7 +1,7 @@
 # PDA Expanded
 
 Goal: all of Expand's PDA mods in one, with one installer (Expand, 2026-12-16). Continues HD PDA Icons Overhaul 1.0.5
-(git history included) since 2.0.0. Not tested in game.
+(git history included) since 2.0.0. 2.7.5 tested in game by Expand (2026-12-19). Discord texts: `docs/discord_en.md`, `docs/discord_ru.md` (up to 6000 characters each, Expand's OK).
 
 ## Decisions (Expand, 2026-12-16)
 
@@ -107,9 +107,8 @@ Generators: `tools/` (01, 09), `tools/quest-items/` (02), `tools/frames/` (04), 
 
 ## Open items
 
-- In game: only suite `pdaxct` (all 15 scenarios PASS on 2.5.4) and the lower key (works in Expand's game) are tested.
-  Everything else from 2.0.0 to 2.6.3 is not, the MO2 installer included; what to check per version:
-  `docs/history.md`, "Open in-game checks".
+- In game: Expand tested the 2.7.5 build (2026-12-19), covering everything up to it; suite `pdaxct` passed on 2.5.4.
+  Old per-version checks: `docs/history.md`, "Open in-game checks".
 - Quest pictures: all fetch and corpse quest items are done (2.6.1, accepted by Expand). Other task types (multifetch, delivery, fate, stash, scanner): audit not done.
 - Reviews: 2026-12-17 (`docs/reviews/2026-12-17-2.5.6.md`) findings 4 and 7 open; 2026-12-19 (`...-2.7.4.md`) fixed except 10 (leftovers).
 - MO2 live link `PDA Expanded - 10 Better Tasklist (Claude live)` needs links for 11 and 12 too.

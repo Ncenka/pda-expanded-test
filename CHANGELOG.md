@@ -2,7 +2,7 @@
 
 ## 2.7.5
 
-Not tested in game.
+Tested in game (Expand, 2026-12-19).
 
 - Installer: the "Icon frames" picture is a current game screenshot with the HD portraits and task pictures.
 - PDA Notes: the edit box of a new note no longer disappears after the first typed letter; a "%" in a note no longer breaks the reading view.
