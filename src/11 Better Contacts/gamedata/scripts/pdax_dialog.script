@@ -127,13 +127,19 @@ function choose(talk, i)
 		return
 	end
 
-	-- Custom PDA conversations call the registered Lua callback and disappear after a choice.
+	-- In custom conversations the selected answer is added to the transcript. The callback
+	-- can append NPC lines and replace the available answers for the next dialogue step.
 	if talk.custom then
+		if r.act == "custom_close" then
+			close_dialog(talk)
+			return
+		end
+		say(talk, true, r.text)
+		talk.replies = {}
 		local ok, err = pcall(r.callback, talk, talk.dialog_id)
-		remove_dialog(talk.dialog_id)
-		talk.closed = true
 		if not ok then
 			printf("! [PDAX Dialog] callback for custom dialog %s failed: %s", tostring(talk.dialog_id), tostring(err))
+			talk.replies = { { text = tr("st_pdax_ct_close"), act = "custom_close" } }
 		end
 		return
 	end
@@ -180,18 +186,39 @@ end
 --
 -- Public API:
 --   pdax_dialog.create_dialog(npc_icon, message, answers, answers_string, priority)
---   npc_icon: UI texture path / texture id for the portrait
---   message: text shown as the NPC's first line
---   answers: array of callback functions, one for each answer
---   answers_string: matching array of localization string ids for the answer labels
---   priority: optional number; higher values are shown higher among custom dialogs
+--   pdax_dialog.add_line(talk, is_player, message)
+--   pdax_dialog.set_answers(talk, answers, answers_string)
+--   pdax_dialog.close_dialog(talk)
+--   pdax_dialog.remove_dialog(id)
 --
--- The returned id can be passed to remove_dialog(). These dialogs contain Lua callbacks and are
--- intentionally runtime-only; register them again after loading a save (e.g. from actor_on_first_update).
+-- Selecting an answer adds the player's selected text to the transcript and calls its callback.
+-- The callback can append one or more lines with add_line() and set the next choices with set_answers().
+-- The conversation remains in Contacts until close_dialog() is called. Closing the window with the
+-- built-in Close button only hides it; reopening the contact resumes the same transcript and choices.
+--
+-- Dialogs contain Lua callbacks and are runtime-only. Register them again after loading a save.
 local custom_dialogs = {}
 local next_custom_dialog_id = -1
 local MAX_CUSTOM_REPLIES = 8
 local DEFAULT_CUSTOM_ICON = "ui\\ui_noise"
+
+local function make_custom_answers(answers, answers_string)
+	local options = {}
+	local callbacks = answers or {}
+	local strings = answers_string or {}
+	for i, callback in ipairs(callbacks) do
+		if i > MAX_CUSTOM_REPLIES then
+			printf("! [PDAX Dialog] only the first %s answers are displayed", MAX_CUSTOM_REPLIES)
+			break
+		end
+		if type(callback) == "function" and type(strings[i]) == "string" then
+			options[#options + 1] = { text = tr(strings[i]), callback = callback }
+		else
+			printf("! [PDAX Dialog] answer %s needs a function and a localization id", i)
+		end
+	end
+	return options
+end
 
 function get_custom_dialogs()
 	local list = {}
@@ -207,8 +234,54 @@ function get_custom_dialogs()
 	return list
 end
 
+-- Add a new line to an active custom conversation. is_player=true displays it as the player's line.
+function add_line(talk, is_player, message)
+	if not (type(talk) == "table" and talk.custom and type(talk.log) == "table" and type(message) == "string") then
+		printf("! [PDAX Dialog] add_line: expected a custom talk and a string message")
+		return false
+	end
+	say(talk, is_player == true, message)
+	return true
+end
+
+-- Replace the current answer buttons. Each callback must have a matching localization id.
+function set_answers(talk, answers, answers_string)
+	if not (type(talk) == "table" and talk.custom) then
+		printf("! [PDAX Dialog] set_answers: expected a custom talk")
+		return false
+	end
+	if answers ~= nil and type(answers) ~= "table" then
+		printf("! [PDAX Dialog] set_answers: answers must be a table")
+		return false
+	end
+	if answers_string ~= nil and type(answers_string) ~= "table" then
+		printf("! [PDAX Dialog] set_answers: answers_string must be a table")
+		return false
+	end
+	talk.replies = make_custom_answers(answers, answers_string)
+	return true
+end
+
 function remove_dialog(id)
+	local dialog = custom_dialogs[id]
+	if not dialog then
+		return false
+	end
+	if dialog.talk then
+		dialog.talk.closed = true
+	end
 	custom_dialogs[id] = nil
+	return true
+end
+
+-- Finish the conversation and remove the contact from the Contacts list.
+function close_dialog(talk)
+	if not (type(talk) == "table" and talk.custom) then
+		return false
+	end
+	remove_dialog(talk.dialog_id)
+	talk.closed = true
+	return true
 end
 
 function create_dialog(npc_icon, message, answers, answers_string, priority)
@@ -225,42 +298,19 @@ function create_dialog(npc_icon, message, answers, answers_string, priority)
 		return nil
 	end
 
-	local options, callbacks = {}, answers or {}
-	local strings = answers_string or {}
-	for i, callback in ipairs(callbacks) do
-		if i > MAX_CUSTOM_REPLIES then
-			printf("! [PDAX Dialog] create_dialog: only the first %s answers are displayed", MAX_CUSTOM_REPLIES)
-			break
-		end
-		if type(callback) == "function" and type(strings[i]) == "string" then
-			options[#options + 1] = { text = tr(strings[i]), callback = callback }
-		else
-			printf("! [PDAX Dialog] create_dialog: answer %s needs a function and a localization id", i)
-		end
-	end
-
 	local id = next_custom_dialog_id
 	next_custom_dialog_id = next_custom_dialog_id - 1
 	local p = tonumber(priority) or 0
 	if p ~= p then
 		p = 0
 	end
-	custom_dialogs[id] = {
+
+	local dialog = {
 		id = id,
 		name = tr("st_pdax_ct_unknown"),
 		icon = type(npc_icon) == "string" and npc_icon ~= "" and npc_icon or DEFAULT_CUSTOM_ICON,
-		message = message,
-		answers = options,
 		priority = p,
 	}
-	return id
-end
-
-function start_custom(id)
-	local dialog = custom_dialogs[id]
-	if not dialog then
-		return nil
-	end
 	local talk = {
 		custom = true,
 		dialog_id = id,
@@ -269,12 +319,21 @@ function start_custom(id)
 		log = {},
 		replies = {},
 	}
-	say(talk, false, dialog.message)
-	for _, option in ipairs(dialog.answers) do
-		reply(talk, option.text, "custom_answer")
-		talk.replies[#talk.replies].callback = option.callback
+	say(talk, false, message)
+	custom_dialogs[id] = dialog
+	dialog.talk = talk
+	set_answers(talk, answers, answers_string)
+	return id
+end
+
+function start_custom(id)
+	local dialog = custom_dialogs[id]
+	if not dialog then
+		return nil
 	end
-	return talk
+	-- Keep the same talk object so closing and reopening the window resumes the current step.
+	dialog.talk.closed = false
+	return dialog.talk
 end
 
 function on_game_start()
