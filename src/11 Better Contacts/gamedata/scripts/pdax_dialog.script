@@ -126,6 +126,17 @@ function choose(talk, i)
 	if not r then
 		return
 	end
+
+	-- Custom PDA conversations call the registered Lua callback and disappear after a choice.
+	if talk.custom then
+		local ok, err = pcall(r.callback, talk, talk.dialog_id)
+		remove_dialog(talk.dialog_id)
+		talk.closed = true
+		if not ok then
+			printf("! [PDAX Dialog] callback for custom dialog %s failed: %s", tostring(talk.dialog_id), tostring(err))
+		end
+		return
+	end
 	if r.act == "close" or r.act == "map" then
 		talk.closed = true
 		talk.show_map = r.act == "map"
@@ -236,7 +247,7 @@ function create_dialog(npc_icon, message, answers, answers_string, priority)
 	end
 	custom_dialogs[id] = {
 		id = id,
-		name = tr("st_pdax_ct_dialog_name"),
+		name = tr("st_pdax_ct_unknown"),
 		icon = type(npc_icon) == "string" and npc_icon ~= "" and npc_icon or DEFAULT_CUSTOM_ICON,
 		message = message,
 		answers = options,
