@@ -1,414 +1,142 @@
--- PDA Expanded 2.7.5 by Expand: Contacts, the people behind the tab (the window is ui_pdax_contacts.script)
--- People the player has talked to are remembered here; givers of taken tasks and people nearby are added when the list is built.
+-- Better Contacts: explicitly registered PDA contacts.
+-- Contact data is stored in mdata; no proximity scan or dependency on online NPC objects.
 
 local SAVE_KEY = "pdax_contacts"
-local KEEP_SECONDS = 7 * 24 * 3600		-- ordinary stalkers are forgotten after this game time, unless pinned
-local UNKNOWN = 0						-- key of the entry for tasks whose giver is unknown
+local DEFAULT_ICON = "ui\\ui_noise"
+local contacts = {}
+local next_contact_id = 1
 
-local log = pdax_tasks.log_debug
-
-local contacts = {}		-- [server object id] = { name = its object name, time = game seconds, level = level name, pinned, dead }
-local imported = false	-- the game's own list (actor_contacts) was read once for this save
-
--- Role by the name of the object or its section, first match wins
-local ROLES = {
-	{ "barman", "barman" }, { "barmen", "barman" },
-	{ "mechanic", "mechanic" }, { "_tech", "mechanic" },
-	{ "medic", "medic" }, { "doctor", "medic" },
-	{ "leader", "leader" }, { "general", "leader" },
-	{ "trader", "trader" },
-}
-
-function role_of(object_name, section)
-	local text = tostring(section) .. " " .. tostring(object_name)
-	if text:find("sim_default", 1, true) then
-		return nil
-	end
-	for _, r in ipairs(ROLES) do
-		if text:find(r[1], 1, true) then
-			return r[2]
-		end
-	end
-	return nil
+local function safe_call(object, method, fallback)
+    if object and type(object[method]) == "function" then
+        local ok, value = pcall(object[method], object)
+        if ok and value ~= nil then return value end
+    end
+    return fallback
 end
 
--- Game seconds since the start of the playthrough
-local function now_seconds()
-	return game.get_game_time():diffSec(level.get_start_time())
+local function object_id(object)
+    if not object then return nil end
+    local id = object.id
+    if type(id) == "function" then
+        local ok, value = pcall(id, object)
+        if ok then id = value else id = nil end
+    end
+    return tonumber(id)
 end
 
-local function level_of(se_obj)
-	return alife():level_name(pdax_tasks.get_level_id(se_obj))
+local function snapshot_npc(npc)
+    local id = object_id(npc)
+    local rank = nil
+    if ranks and ranks.get_obj_rank_name then
+        local ok, value = pcall(ranks.get_obj_rank_name, npc)
+        if ok then rank = value end
+    end
+    return {
+        id = id and ("npc_" .. tostring(id)) or nil,
+        object_id = id,
+        name = safe_call(npc, "character_name", nil),
+        icon = safe_call(npc, "character_icon", nil),
+        community = safe_call(npc, "character_community", nil),
+        rank = rank,
+        reputation = safe_call(npc, "character_reputation", nil),
+    }
 end
 
--- Server object of a person, nil for anything else. A squad stands for its commander.
-local function get_person(id)
-	local se_obj = id and alife_object(id)
-	if se_obj and se_obj:clsid() == clsid.online_offline_group_s then
-		se_obj = alife_object(se_obj:commander_id())
-	end
-	if se_obj and (IsStalker(nil, se_obj:clsid()) or IsTrader(nil, se_obj:clsid())) then
-		return se_obj
-	end
-	return nil
+local function is_npc_object(value)
+    return type(value) == "userdata"
+        or (type(value) == "table" and (
+            type(value.character_name) == "function"
+            or type(value.character_icon) == "function"
+        ))
 end
 
-local function is_alive(se_obj)
-	return not se_obj.alive or se_obj:alive()	-- trader objects have no alive()
+local function clean_string(value, fallback)
+    if type(value) == "string" and value ~= "" then return value end
+    return fallback
 end
 
--- Traders, mechanics, medics, leaders and other unique characters
-local function is_service(se_obj)
-	return IsTrader(nil, se_obj:clsid()) or role_of(se_obj:name(), se_obj:section_name()) ~= nil
-		or story_objects.story_id_by_object_id[se_obj.id] ~= nil
+-- Accepts a live NPC object or a descriptor table:
+-- { id, contact_id, object_id, name, icon, community, rank, reputation, description, priority }.
+function add_contact(npc_or_data)
+    if npc_or_data == nil then
+        printf("! [PDAX Contacts] add_contact: NPC or parameter table is required")
+        return nil
+    end
+
+    local data
+    if is_npc_object(npc_or_data) then
+        data = snapshot_npc(npc_or_data)
+    elseif type(npc_or_data) == "table" then
+        data = npc_or_data
+    else
+        printf("! [PDAX Contacts] add_contact: expected an NPC object or parameter table")
+        return nil
+    end
+
+    local key = data.contact_id or data.id
+    if key == nil and data.object_id then key = "npc_" .. tostring(data.object_id) end
+    if key == nil then
+        key = "contact_" .. tostring(next_contact_id)
+        next_contact_id = next_contact_id + 1
+    end
+    key = tostring(key)
+
+    local contact = contacts[key] or { id = key }
+    contact.object_id = tonumber(data.object_id) or contact.object_id
+    contact.name = clean_string(data.name, contact.name or game.translate_string("st_pdax_ct_unknown"))
+    contact.icon = clean_string(data.icon, contact.icon or DEFAULT_ICON)
+    contact.community = clean_string(data.community, contact.community or "")
+    contact.rank = data.rank ~= nil and tostring(data.rank) or contact.rank
+    contact.reputation = tonumber(data.reputation) or contact.reputation or 0
+    contact.description = clean_string(data.description, contact.description or "")
+    contact.priority = tonumber(data.priority) or contact.priority or 0
+    contacts[key] = contact
+    return key
 end
 
--- What the tab shows about a person; nil when the object is gone
-function describe(id)
-	local se_obj = get_person(id)
-	if not se_obj then
-		return nil
-	end
-	local npc = level.object_by_id(se_obj.id)
-	local icon = npc and npc:character_icon() or se_obj:character_icon()
-	return {
-		id = se_obj.id,
-		name = npc and npc:character_name() or se_obj:character_name(),
-		community = npc and npc:character_community() or se_obj:community(),
-		icon = (icon and icon ~= "") and icon or "ui\\ui_noise",
-		rank = ranks.get_obj_rank_name(npc or se_obj),
-		reputation = npc and npc:character_reputation() or (se_obj.reputation and se_obj:reputation()) or 0,
-		role = role_of(se_obj:name(), se_obj:section_name()),
-		alive = is_alive(se_obj),
-		service = is_service(se_obj),
-		level = level_of(se_obj),
-	}
+function remove_contact(id)
+    if id == nil then return false end
+    local key = tostring(id)
+    if not contacts[key] then return false end
+    contacts[key] = nil
+    return true
 end
 
--- Whether the Contacts tab can be used for task conversations: not in Warfare (own tab there) and not on a PDA model without the tab
-function available()
-	if _G.WARFARE then
-		return false
-	end
-	local pda_item = db.actor and db.actor:item_in_slot(8)
-	return not (pda_item and ini_sys:r_bool_ex(pda_item:section(), "tab_contacts") == false)
+function get_contact(id)
+    return id ~= nil and contacts[tostring(id)] or nil
 end
 
-------------------------------------------------------------------------------------------------------------------
---							REMEMBERED PEOPLE
-------------------------------------------------------------------------------------------------------------------
-function remember(id)
-	local se_obj = get_person(id)
-	if not se_obj or se_obj.id == AC_ID then
-		return
-	end
-	local c = contacts[se_obj.id]
-	if not c or c.name ~= se_obj:name() then	-- ids are used again after an object is gone
-		c = { name = se_obj:name() }
-		contacts[se_obj.id] = c
-		log("contacts: %s (%s) added", c.name, se_obj.id)
-	end
-	c.time, c.level = now_seconds(), level_of(se_obj)
-end
-
-function is_known(id)
-	return contacts[id] ~= nil
-end
-
-function is_pinned(id)
-	return contacts[id] ~= nil and contacts[id].pinned == true
-end
-
-function toggle_pin(id)
-	if not contacts[id] then
-		remember(id)
-	end
-	if contacts[id] then
-		contacts[id].pinned = not contacts[id].pinned
-	end
-end
-
-function remove(id)
-	contacts[id] = nil
-end
-
--- People that are gone, and ordinary stalkers not met for a week. The dead are kept for one look at the tab.
-local function clean(has_task)
-	local now = now_seconds()
-	for id, c in pairs(contacts) do
-		local se_obj = get_person(id)
-		if not se_obj or se_obj:name() ~= c.name then
-			contacts[id] = nil
-		elseif not is_alive(se_obj) then
-			c.dead = true
-		elseif not c.pinned and not has_task[id] and not is_service(se_obj) and now - c.time > KEEP_SECONDS then
-			contacts[id] = nil
-		end
-	end
-end
-
--- Called when the tab is opened: those seen dead the last time leave the list
-function drop_dead()
-	for id, c in pairs(contacts) do
-		if c.dead then
-			contacts[id] = nil
-		end
-	end
-end
-
-------------------------------------------------------------------------------------------------------------------
---							LIST
-------------------------------------------------------------------------------------------------------------------
--- Server object id of the person who gave a task, UNKNOWN when nobody is recorded or the object is gone
-function get_giver(task)
-	local se_obj = get_person(pdax_task_giver.get_giver_id(task.id, task.obj.task_giver_id))
-	return se_obj and se_obj.id or UNKNOWN
-end
-
-local function nearby_radius()
-	return ui_mcm and ui_mcm.get("pdax/pdax_contacts/nearby_radius") or pdax_contacts_mcm.NEARBY_RADIUS
-end
-
--- Not hostile people within the radius, as on the game's own tab
-local function nearby_ids()
-	local list = {}
-	local actor = db.actor
-	local pos = actor:position()
-	local radius = nearby_radius() ^ 2
-	local function add(id, check_relation)
-		local npc = id and level.object_by_id(id)
-		if npc and npc:alive() and pos:distance_to_sqr(npc:position()) <= radius
-			and not (check_relation and npc:relation(actor) == game_object.enemy) then
-			list[#list + 1] = id
-		end
-	end
-	for i = 1, #db.OnlineStalkers do
-		local id = db.OnlineStalkers[i]
-		local npc = level.object_by_id(id)
-		if npc and IsStalker(npc) then
-			add(id, true)
-		end
-	end
-	add(story_objects.object_id_by_story_id["esc_m_trader"])
-	add(story_objects.object_id_by_story_id["red_tech_forester"])
-	return list
-end
-
--- Order of the list: ready tasks, other tasks, pinned, service people, people nearby, the rest; then by name
-function sort_weight(e)
-	if e.custom then return 0 end
-	if e.ready > 0 then return 1 end
-	if #e.tasks > 0 then return 2 end
-	if e.pinned then return 3 end
-	if e.service then return 4 end
-	return e.nearby and 5 or 6
-end
-
-function sort_entries(list)
-	table.sort(list, function(a, b)
-		if a.custom and b.custom and a.priority ~= b.priority then
-			return a.priority > b.priority
-		end
-		if a.custom ~= b.custom then
-			return a.custom == true
-		end
-		local wa, wb = sort_weight(a), sort_weight(b)
-		if wa ~= wb then
-			return wa < wb
-		end
-		if a.name ~= b.name then
-			return a.name < b.name
-		end
-		if a.custom and b.custom then
-			return a.id > b.id	-- older dialogs first when priorities are equal
-		end
-		return a.id < b.id
-	end)
-	return list
-end
-
-function matches(e, filter)
-	if filter == "tasks" then return #e.tasks > 0 end
-	if filter == "service" then return e.service end
-	if filter == "nearby" then return e.nearby end
-	return true
-end
-
--- Every contact, sorted. Entry: describe() plus tasks, ready (count), nearby, pinned, known, seen (last meeting).
-function build_list()
-	local entries, list = {}, {}
-	local function entry(id)
-		local e = entries[id]
-		if e == nil then
-			if id == UNKNOWN then
-				e = { name = game.translate_string("st_pdax_ct_unknown"), icon = "ui\\ui_pdax_giver_unknown", community = "stalker", alive = true }
-			else
-				e = describe(id) or false
-			end
-			if e then
-				e.id, e.tasks, e.ready = id, {}, 0
-				list[#list + 1] = e
-			end
-			entries[id] = e
-		end
-		return e
-	end
-
-	for _, task in ipairs(pdax_tasks.collect_tasks()) do
-		local e = entry(get_giver(task))
-		if e then
-			task.ready = pdax_tasks.is_task_ready(task)
-			e.tasks[#e.tasks + 1] = task
-			e.ready = e.ready + (task.ready and 1 or 0)
-		end
-	end
-	clean(entries)
-	for _, id in ipairs(nearby_ids()) do
-		local e = entry(id)
-		if e then
-			e.nearby = true
-			if contacts[id] then
-				remember(id)
-			end
-		end
-	end
-	for id, c in pairs(contacts) do
-		local e = entry(id)
-		if e then
-			e.known, e.pinned = true, c.pinned
-			e.seen = c
-		end
-	end
-
-	-- Script-created conversations are shown as contacts above ordinary NPC entries.
-	for _, dialog in ipairs(pdax_dialog.get_custom_dialogs()) do
-		list[#list + 1] = {
-			id = dialog.id,
-			name = dialog.name,
-			icon = dialog.icon,
-			community = "",
-			alive = true,
-			custom = true,
-			priority = dialog.priority,
-			tasks = {},
-			ready = 0,
-		}
-	end
-	return sort_entries(list)
-end
-
--- The place is live for people the player would know about: task givers, service people and people nearby
-function is_place_live(e)
-	return e.nearby or e.service or #e.tasks > 0
-end
-
-function seconds_since(time)
-	return math.max(0, now_seconds() - time)
-end
-
--- Hours until a trader's stock is renewed, 0 when it is due, nil for people without stock
-function restock_hours(id)
-	local last = trade_manager.get_trade_profile(id, "resupply_time")
-	if not last then
-		return nil
-	end
-	local every = game_difficulties.get_eco_factor("restock") or 24
-	local passed = game.get_game_time():diffSec(utils_data.CTime_from_table(last)) / 3600
-	return math.max(0, math.ceil(every - passed))
-end
-
-------------------------------------------------------------------------------------------------------------------
---							FACTION LINES
-------------------------------------------------------------------------------------------------------------------
--- st_pdax_ct_<kind>_<faction>_<n>, written by tools/contacts/make_lines.py
-local VARIANTS = { npc_story = 3, npc_items = 3, npc_here = 3, npc_wait = 3, me_ok = 3, me_where = 2 }
-local FACTIONS = {
-	stalker = true, dolg = true, freedom = true, csky = true, ecolog = true, killer = true, army = true,
-	bandit = true, monolith = true, renegade = true, greh = true, isg = true,
-}
-
-function line_id(kind, faction, n)
-	local npc_trader = faction == "trader" and kind:find("^npc_")
-	if not (FACTIONS[faction] or npc_trader) then
-		faction = "stalker"
-	end
-	return string.format("st_pdax_ct_%s_%s_%d", kind, faction, n or math.random(VARIANTS[kind]))
-end
-
-function line(kind, faction)
-	return game.translate_string(line_id(kind, faction))
-end
-
-------------------------------------------------------------------------------------------------------------------
---							OPENING A CONVERSATION
-------------------------------------------------------------------------------------------------------------------
-local TAB_ID = "eptContacts"
-local request = nil		-- { task_id, mode } for the next time the tab is shown
-
-function take_request()
-	local r = request
-	request = nil
-	return r
-end
-
--- mode: "finish" or "cancel". Deferred to the next frame: called from a button of the window the PDA hides while switching.
-function open_task(task_id, mode)
-	request = { task_id = task_id, mode = mode }
-	CreateTimeEvent("pdax_contacts", "open_task", 0, function()
-		local pda_menu = ActorMenu.get_pda_menu()
-		if not (pda_menu and pda_menu:IsShown()) then
-			request = nil
-			return true
-		end
-		-- The tab control shows the tab and highlights its button
-		local tab_control = pda_menu:GetTabControl()
-		if tab_control then
-			tab_control:SetActiveTab(TAB_ID)
-		end
-		if pda_menu:GetActiveSection() ~= TAB_ID then
-			pda_menu:SetActiveSubdialog(TAB_ID)
-		end
-		log("contacts: opened for task %s (%s), section %s", task_id, mode, pda_menu:GetActiveSection())
-		return true
-	end)
-end
-
-------------------------------------------------------------------------------------------------------------------
---							CALLBACKS
-------------------------------------------------------------------------------------------------------------------
-local function on_leave_dialog(npc_id)
-	if npc_id then
-		remember(npc_id)
-	end
-end
-
--- People from before the mod. The game keeps bare ids, which may belong to someone else by now, so only unique characters.
-local function on_first_update()
-	if imported then
-		return
-	end
-	imported = true
-	for id in pairs(alife_storage_manager.get_state().actor_contacts or {}) do
-		local se_obj = not contacts[id] and story_objects.story_id_by_object_id[id] and get_person(id)
-		if se_obj and is_alive(se_obj) then
-			remember(id)
-		end
-	end
+function get_contacts()
+    local list = {}
+    for _, contact in pairs(contacts) do list[#list + 1] = contact end
+    table.sort(list, function(a, b)
+        if a.priority ~= b.priority then return a.priority > b.priority end
+        if a.name ~= b.name then return a.name < b.name end
+        return a.id < b.id
+    end)
+    return list
 end
 
 local function save_state(m_data)
-	m_data[SAVE_KEY] = { version = 1, list = contacts, imported = imported }
+    m_data[SAVE_KEY] = {
+        version = 2,
+        contacts = contacts,
+        next_contact_id = next_contact_id,
+    }
 end
 
 local function load_state(m_data)
-	local data = m_data[SAVE_KEY]
-	contacts = data and data.list or {}
-	imported = data and data.imported or false
+    local data = m_data[SAVE_KEY]
+    contacts = data and data.contacts or {}
+    next_contact_id = data and data.next_contact_id or 1
+    -- Old entries were automatically discovered NPCs; do not import them into the explicit registry.
+    if data and data.version ~= 2 then
+        contacts = {}
+        next_contact_id = 1
+    end
 end
 
 function on_game_start()
-	RegisterScriptCallback("actor_on_leave_dialog", on_leave_dialog)
-	RegisterScriptCallback("actor_on_first_update", on_first_update)
-	RegisterScriptCallback("save_state", save_state)
-	RegisterScriptCallback("load_state", load_state)
+    RegisterScriptCallback("save_state", save_state)
+    RegisterScriptCallback("load_state", load_state)
 end
