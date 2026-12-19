@@ -25,11 +25,10 @@ local contact_id = pdax_contacts.add_contact({
     rank = "veteran",
     reputation = 500,
     description = "Available for contact",
-    priority = 10,
 })
 \`\`\`
 
-Supported fields: id/contact_id, object_id, name, icon, community, rank, reputation, description and priority. The id is optional; generated ids are used when it is omitted. For a live NPC object, its game object id is used when available.
+Supported fields: id/contact_id, object_id, name, icon, community, rank, reputation, and description. The id is optional; generated ids are used when it is omitted. For a live NPC object, its game object id is used when available.
 
 Registering the same identifier again updates the existing contact. Contact display data is saved in mdata, so the contact remains visible when the NPC is offline or its live object is unavailable.
 
@@ -135,7 +134,6 @@ local contact_id = pdax_contacts.add_contact({
 local dialog_id = pdax_dialog.create_dialog(
     nil,              -- speaker is supplied via the existing contact below
     danila_dialog,    -- phrase table
-    100,              -- contact priority
     contact_id        -- existing contact id
 )
 \`\`\`
@@ -143,13 +141,13 @@ local dialog_id = pdax_dialog.create_dialog(
 If the NPC object itself should register the contact, pass it as the first argument and omit contact_id. The first argument can also be an icon string; in that case use the sixth npc_name argument for the speaker's localization ID:
 
 \`\`\`lua
-local dialog_id = pdax_dialog.create_dialog(npc, danila_dialog, 100)
+local dialog_id = pdax_dialog.create_dialog(npc, danila_dialog)
 \`\`\`
 
 The starting phrase defaults to ID 0. An alternative starting phrase ID can be passed as the fifth argument:
 
 \`\`\`lua
-pdax_dialog.create_dialog(npc, danila_dialog, 100, nil, 10)
+pdax_dialog.create_dialog(npc, danila_dialog, nil, 10)
 \`\`\`
 
 ### Phrase flow rules
@@ -166,7 +164,7 @@ pdax_dialog.create_dialog(npc, danila_dialog, 100, nil, 10)
 
 ### Dialogue API
 
-- pdax_dialog.create_dialog(npc, phrases, priority, contact_id, start_phrase_id, npc_name) — create a phrase-table conversation.
+- pdax_dialog.create_dialog(npc, phrases, contact_id, start_phrase_id, npc_name) — create a phrase-table conversation.
 - pdax_dialog.get_dialog_for_contact(contact_id) — get the active dialogue attached to a contact.
 - pdax_dialog.start_custom(dialog_id) — get the current conversation object by its id.
 - pdax_dialog.add_line(talk, is_player, message) — append a line manually.
@@ -179,7 +177,7 @@ The selected player phrase is added to the transcript automatically. Closing the
 
 ## Persistence and UI
 
-Contact data is saved in mdata. This includes the displayed name, icon, community, rank, reputation, description and priority.
+Contact data is saved in mdata. This includes the displayed name, icon, community, rank, reputation and description.
 
 The PDA tab displays only explicitly registered contacts. It shows contact identity and details, the conversation transcript, and up to eight answer choices. The list refreshes periodically while the tab is open.
 
