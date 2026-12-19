@@ -3,13 +3,8 @@
   "version": "2.7.5",
   "zip": "Better_Contacts_{version}",
   "versionFiles": [
-    "src/11 Better Contacts/gamedata/scripts/pdax_contacts_mcm.script",
     "src/11 Better Contacts/gamedata/scripts/pdax_contacts.script",
     "src/11 Better Contacts/gamedata/scripts/pdax_dialog.script",
-    "src/11 Better Contacts/gamedata/scripts/ui_pdax_contacts.script",
-    "src/11 Better Contacts/gamedata/scripts/modxml_pdax_contacts_spot.script",
-    "src/11 Better Contacts/gamedata/scripts/pdax_tasks.script",
-    "src/11 Better Contacts/gamedata/scripts/pdax_task_giver.script",
-    "src/11 Better Contacts/gamedata/scripts/better_tasklist_reward.script"
+    "src/11 Better Contacts/gamedata/scripts/ui_pdax_contacts.script"
   ]
 }
