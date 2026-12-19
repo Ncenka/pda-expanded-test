@@ -25,7 +25,13 @@ local dialog_id = pdax_dialog.create_dialog(
                     pdax_dialog.set_answers(talk, {
                         function(talk)
                             pdax_dialog.add_line(talk, false, "Ладно. На этом всё.")
-                            pdax_dialog.close_dialog(talk)
+                            pdax_dialog.set_answers(talk, {
+                                function(talk)
+                                    pdax_dialog.close_dialog(talk)
+                                end
+                            }, {
+                                "st_my_dialog_acknowledge"
+                            })
                         end
                     }, {
                         "st_my_dialog_end"
