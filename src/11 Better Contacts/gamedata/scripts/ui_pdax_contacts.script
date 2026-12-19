@@ -220,9 +220,13 @@ function pdax_contacts_tab:OnSelect(index)
     self.selected = contact.id
     self.entry = contact
     self.talk = nil
-    local dialog = contact.dialog_id and pdax_dialog.start_custom(contact.dialog_id)
-        or pdax_dialog.get_dialog_for_contact(contact.id)
-    if dialog then self.talk = dialog.talk or pdax_dialog.start_custom(dialog.id) end
+    if contact.dialog_id then
+        self.talk = pdax_dialog.start_custom(contact.dialog_id)
+    end
+    if not self.talk then
+        local dialog = pdax_dialog.get_dialog_for_contact(contact.id)
+        self.talk = dialog and dialog.talk or nil
+    end
     self.pending = true
 end
 
