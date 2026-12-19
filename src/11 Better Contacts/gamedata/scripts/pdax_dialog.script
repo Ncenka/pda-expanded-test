@@ -29,10 +29,10 @@ local DEFAULT_ICON = "ui\\ui_noise"
 
 local function register_dialog_contact(npc, npc_name)
     if type(npc) == "string" then
-        return pdax_contacts.add_contact({ name = npc_name or tr("st_pdax_ct_unknown"), icon = npc })
+        return pdax_contacts.add_contact({ name = npc_name and tr(npc_name) or tr("st_pdax_ct_unknown"), icon = npc })
     end
     if npc ~= nil then return pdax_contacts.add_contact(npc) end
-    return pdax_contacts.add_contact({ name = npc_name or tr("st_pdax_ct_unknown"), icon = DEFAULT_ICON })
+    return pdax_contacts.add_contact({ name = npc_name and tr(npc_name) or tr("st_pdax_ct_unknown"), icon = DEFAULT_ICON })
 end
 
 -- npc may be a live object, a descriptor table, or an icon string (legacy form).
