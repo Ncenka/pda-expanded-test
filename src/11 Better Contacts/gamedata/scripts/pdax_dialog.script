@@ -210,10 +210,11 @@ process_next = function(talk, next_ids, depth)
                 end_phrase_chain(talk)
                 return
             elseif #options < 8 then
+                local selected_phrase = phrase
                 options[#options + 1] = {
-                    text = resolve_text(phrase.text),
+                    text = resolve_text(selected_phrase.text),
                     callback = function(current_talk)
-                        execute_phrase(current_talk, phrase, true, depth)
+                        execute_phrase(current_talk, selected_phrase, true, depth)
                     end,
                 }
             else
